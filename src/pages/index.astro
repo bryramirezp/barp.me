@@ -4,6 +4,8 @@ import Layout from '../layouts/Layout.astro';
 import Arrow from '../components/Arrow.astro';
 // Official app screenshot from bryramirezp/vox0, commit 5b4a6bc102c0708e0e1baecfc7b46155cf2b8121.
 import vox0Screenshot from '../assets/vox0-screenshot.png';
+// Start screen of the RumboT1 build served at /rumbo-t1/, captured in English.
+import rumbot1Screenshot from '../assets/rumbot1-screenshot.png';
 
 const year = new Date().getFullYear();
 const github = 'https://github.com/bryramirezp';
@@ -96,6 +98,39 @@ const experience = [
                 format="png"
               />
               <figcaption>Your voice stays on your computer.</figcaption>
+            </div>
+          </figure>
+        </article>
+
+        <article class="project" aria-labelledby="rumbot1-heading">
+          <div class="project-copy">
+            <p class="eyebrow project-category">Personal project</p>
+            <h3 id="rumbot1-heading">RumboT1</h3>
+            <p class="project-tagline">From 19 terawatts to Type I.</p>
+            <p class="project-description">An incremental browser game. Starting in 2026, lead humanity to a Type I civilization on the Kardashev scale by balancing mass, energy and intelligence across 13 regions, treaties and crises.</p>
+            <ul class="project-tags" aria-label="RumboT1 features">
+              <li>Browser</li>
+              <li>Incremental game</li>
+              <li>English &amp; Spanish</li>
+            </ul>
+            <div class="project-links">
+              <a class="text-link" href="/rumbo-t1/" aria-label="Play RumboT1">Play <Arrow /></a>
+            </div>
+          </div>
+          <figure class="project-visual">
+            <div class="screenshot-stage">
+              <div class="visual-label eyebrow"><span>RumboT1</span><span>Browser</span></div>
+              <Image
+                src={rumbot1Screenshot}
+                alt="RumboT1’s start screen: the title, the question of how much energy, mass and intelligence it takes to reach Type I, and a dotted globe."
+                width={960}
+                height={600}
+                class="app-screenshot wide"
+                loading="lazy"
+                decoding="async"
+                format="webp"
+              />
+              <figcaption>Your save stays in your browser.</figcaption>
             </div>
           </figure>
         </article>
