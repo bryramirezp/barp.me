@@ -53,15 +53,13 @@ const experience = [
         <p class="eyebrow hero-eyebrow">Bryan Ramírez <span aria-hidden="true">/</span> Chile</p>
         <div class="hero-title-row">
           <h1 id="intro-heading">IT by profession.<br />Builder by curiosity<span class="accent">.</span></h1>
-          <svg class="asterisk" width="74" height="74" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-            <path d="M40 5v70M9.7 22.5l60.6 35M9.7 57.5l60.6-35" stroke="currentColor" stroke-width="9" />
-          </svg>
+          <span class="asterisk" data-three-asterisk aria-hidden="true">
+            <svg width="74" height="74" viewBox="0 0 80 80" fill="none">
+              <path d="M40 5v70M9.7 22.5l60.6 35M9.7 57.5l60.6-35" stroke="currentColor" stroke-width="9" />
+            </svg>
+          </span>
         </div>
         <p class="hero-description">I keep systems running and build useful software.<br class="desktop-break" /> Currently at andBeyond Travel.</p>
-        <div class="hero-actions">
-          <a class="button" href="#work">Explore my work <Arrow direction="right" /></a>
-          <a class="text-link" href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">LinkedIn <Arrow /></a>
-        </div>
       </section>
 
       <section class="work section" id="work" aria-labelledby="work-heading">
@@ -94,6 +92,7 @@ const experience = [
                 width={960}
                 height={600}
                 class="app-screenshot wide"
+                data-three-bend
                 loading="lazy"
                 decoding="async"
                 format="webp"
@@ -127,6 +126,7 @@ const experience = [
                 width={960}
                 height={600}
                 class="app-screenshot wide"
+                data-three-bend
                 loading="lazy"
                 decoding="async"
                 format="webp"
@@ -161,6 +161,7 @@ const experience = [
                 width={320}
                 height={480}
                 class="app-screenshot"
+                data-three-bend
                 loading="lazy"
                 decoding="async"
                 format="png"
@@ -202,6 +203,7 @@ const experience = [
             <a class="text-link" href={github} target="_blank" rel="noopener noreferrer" aria-label="Bryan Ramírez on GitHub (opens in a new tab)">GitHub <Arrow /></a>
           </div>
         </div>
+        <div class="contact-globe" data-three-globe aria-hidden="true"></div>
       </section>
     </main>
 
@@ -211,3 +213,7 @@ const experience = [
     </footer>
   </div>
 </Layout>
+
+<script>
+  import '../scripts/enhance';
+</script>
