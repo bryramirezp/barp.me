@@ -10,6 +10,8 @@ import rumbot1Screenshot from '../assets/rumbot1-screenshot.png';
 import caracaraScreenshot from '../assets/caracara-plancus-screenshot.png';
 // Sonami at /sonami/: a Mw 9.1 rupture held on the Peru-Chile trench off central Chile, +4 h 19 min, captured in English.
 import sonamiScreenshot from '../assets/sonami-screenshot.jpg';
+// Atlas view of https://bateleur.caracara-plancus.workers.dev/, captured on 2026-12-13.
+import bateleurScreenshot from '../assets/bateleur-screenshot.png';
 
 const year = new Date().getFullYear();
 const github = 'https://github.com/bryramirezp';
@@ -39,23 +41,16 @@ const experience = [
 <Layout>
   <div class="page-shell">
     <header class="site-header">
-      <a class="wordmark" href="#" aria-label="barp.me — back to top">
+      <a class="wordmark" href="#about" data-about-link aria-label="barp.me — about Bryan Ramírez">
         <span class="brand-square" aria-hidden="true"></span>
         barp.me
       </a>
-      <nav aria-label="Main navigation">
-        <a href="#work">Work</a>
-        <a href="#experience">Experience</a>
-        <a class="nav-contact" href="#contact">Contact <Arrow direction="right" /></a>
-      </nav>
+      <h1 class="visually-hidden">Bryan Ramírez. IT by profession. Builder by curiosity.</h1>
+      <p class="header-note eyebrow">© {year} Bryan Ramírez</p>
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="work section" id="work" aria-labelledby="work-heading" data-sphere>
-        <div class="section-heading">
-          <h2 class="eyebrow" id="work-heading"><span class="section-number">01 /</span> Selected work</h2>
-          <span class="eyebrow section-year">{year}</span>
-        </div>
+      <section class="work" id="work" aria-label="Selected work" data-sphere>
 
         <div class="sphere-layout">
           <div class="sphere-stage">
@@ -70,11 +65,6 @@ const experience = [
                 <h3 id="sonami-heading">Sonami</h3>
                 <p class="project-tagline">How many minutes do you have?</p>
                 <p class="project-description">Press and hold one of Earth’s real faults to break it, then watch the tsunami cross the globe and light up each city it reaches. The shallow-water equations run on the GPU over NOAA’s ocean floor, from fault geometry in USGS Slab2, checked against 989 tide-gauge and buoy arrivals from NOAA.</p>
-                <ul class="project-tags" aria-label="Sonami features">
-                  <li>Browser</li>
-                  <li>Mapbox</li>
-                  <li>WebGL</li>
-                </ul>
                 <div class="project-links">
                   <a class="text-link" href="/sonami/" aria-label="Open Sonami, the tsunami simulator">Open simulator <Arrow /></a>
                 </div>
@@ -104,11 +94,6 @@ const experience = [
                 <h3 id="caracara-heading">Caracara plancus</h3>
                 <p class="project-tagline">From Patagonia to the Caribbean.</p>
                 <p class="project-description">A content library for travel consultants who design tailor-made journeys in Latin America. Sourced hotel technical sheets and airport connections on one globe, with approximate road and air route estimates.</p>
-                <ul class="project-tags" aria-label="Caracara plancus features">
-                  <li>Web</li>
-                  <li>Mapbox</li>
-                  <li>three.js</li>
-                </ul>
                 <div class="project-links">
                   <a class="text-link" href="https://atlas.caracara-plancus.workers.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visit project: Caracara plancus (opens in a new tab)">Visit project <Arrow /></a>
                 </div>
@@ -138,11 +123,6 @@ const experience = [
                 <h3 id="rumbot1-heading">RumboT1</h3>
                 <p class="project-tagline">From 19 terawatts to Type I.</p>
                 <p class="project-description">An incremental browser game. Starting in 2026, lead humanity to a Type I civilization on the Kardashev scale by balancing mass, energy and intelligence across 13 regions, treaties and crises.</p>
-                <ul class="project-tags" aria-label="RumboT1 features">
-                  <li>Browser</li>
-                  <li>Incremental game</li>
-                  <li>English &amp; Spanish</li>
-                </ul>
                 <div class="project-links">
                   <a class="text-link" href="/rumbo-t1/" aria-label="Play RumboT1">Play <Arrow /></a>
                 </div>
@@ -172,11 +152,6 @@ const experience = [
                 <h3 id="vox0-heading">Vox0</h3>
                 <p class="project-tagline">Your voice. Your words.</p>
                 <p class="project-description">Free, open-source dictation for Windows. Hold a key, speak, and type into any app. Powered by Whisper, running locally on your computer.</p>
-                <ul class="project-tags" aria-label="Vox0 features">
-                  <li>Windows</li>
-                  <li>Offline</li>
-                  <li>Open source</li>
-                </ul>
                 <div class="project-links">
                   <a class="text-link" href="https://vox0.app/" target="_blank" rel="noopener noreferrer" aria-label="Visit project: Vox0 (opens in a new tab)">Visit project <Arrow /></a>
                   <a class="text-link" href="https://github.com/bryramirezp/vox0" target="_blank" rel="noopener noreferrer" aria-label="Vox0 source on GitHub (opens in a new tab)">GitHub <Arrow /></a>
@@ -201,73 +176,74 @@ const experience = [
               </figure>
             </article>
 
-            <article class="project" aria-labelledby="next-heading" data-card data-number="05" data-name="Next" data-soon="true" hidden>
+            <article class="project" aria-labelledby="bateleur-heading" data-card data-number="05" data-name="Bateleur" hidden>
               <div class="project-copy">
-                <p class="eyebrow project-category">On the bench</p>
-                <h3 id="next-heading">Next</h3>
-                <p class="project-tagline">Something new is coming.</p>
-                <p class="project-description">This tile is held for the fifth project.</p>
+                <p class="eyebrow project-category">Web application</p>
+                <h3 id="bateleur-heading">Bateleur</h3>
+                <p class="project-tagline">Every andBeyond property, on one map.</p>
+                <p class="project-description">A content library for the company I work at. All of andBeyond’s lodges, camps and villas on one globe, from South America to Africa and Asia, filterable by property type, with an encyclopedia and a list of trip ideas.</p>
+                <div class="project-links">
+                  <a class="text-link" href="https://bateleur.caracara-plancus.workers.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visit project: Bateleur (opens in a new tab)">Visit project <Arrow /></a>
+                </div>
               </div>
-              <figure class="project-visual" aria-hidden="true">
-                <div class="screenshot-stage sphere-soon eyebrow">Coming soon</div>
+              <figure class="project-visual">
+                <div class="screenshot-stage">
+                  <div class="visual-label eyebrow"><span>Bateleur</span><span>Atlas</span></div>
+                  <Image
+                    src={bateleurScreenshot}
+                    alt="Bateleur Atlas: a globe showing South America and Africa with andBeyond lodges marked, and the headline andBeyond Properties."
+                    width={960}
+                    height={600}
+                    class="app-screenshot wide"
+                    data-three-bend
+                    loading="lazy"
+                    decoding="async"
+                    format="webp"
+                  />
+                  <figcaption>Filter by lodge, camp or villa.</figcaption>
+                </div>
               </figure>
+            </article>
+            <article class="project about" id="about" aria-labelledby="about-heading" data-about hidden>
+              <div class="project-copy">
+                <p class="eyebrow project-category">Bryan Ramírez <span aria-hidden="true">/</span> Chile</p>
+                <h3 id="about-heading" class="about-title">IT by profession.<br />Builder by curiosity<span class="accent">.</span></h3>
+                <p class="project-description">I keep systems running and build useful software. Currently at andBeyond Travel.</p>
+                <div class="about-contact">
+                  <p class="eyebrow about-contact-label">Let’s connect</p>
+                  <div class="project-links">
+                    <a class="text-link" href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn (opens in a new tab)">LinkedIn <Arrow /></a>
+                    <a class="text-link" href={github} target="_blank" rel="noopener noreferrer" aria-label="Bryan Ramírez on GitHub (opens in a new tab)">GitHub <Arrow /></a>
+                  </div>
+                </div>
+              </div>
+              <div class="project-visual">
+                <div class="screenshot-stage about-stage">
+                  <div class="visual-label eyebrow"><span id="experience-heading">Experience</span><span>Chile</span></div>
+                  <div class="about-globe" data-three-globe aria-hidden="true"></div>
+                  <ol class="experience-list" aria-labelledby="experience-heading">
+                    {experience.map((job) => (
+                      <li class="experience-row">
+                        <p class="experience-dates eyebrow">
+                          <time datetime={job.start}>{job.startLabel}</time>
+                          <span aria-hidden="true">—</span>
+                          {job.end ? <time datetime={job.end}>{job.endLabel}</time> : <span>{job.endLabel}</span>}
+                        </p>
+                        <div class="experience-role">
+                          <h4>{job.role}</h4>
+                          <p lang={job.company.startsWith('Servicio') ? 'es' : undefined}>{job.company}</p>
+                        </div>
+                        <p class="experience-description">{job.description}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
             </article>
           </div>
         </div>
       </section>
-
-      <section class="hero section" aria-labelledby="intro-heading">
-        <p class="eyebrow hero-eyebrow">Bryan Ramírez <span aria-hidden="true">/</span> Chile</p>
-        <div class="hero-title-row">
-          <h1 id="intro-heading">IT by profession.<br />Builder by curiosity<span class="accent">.</span></h1>
-          <span class="asterisk" data-three-asterisk aria-hidden="true">
-            <svg width="74" height="74" viewBox="0 0 80 80" fill="none">
-              <path d="M40 5v70M9.7 22.5l60.6 35M9.7 57.5l60.6-35" stroke="currentColor" stroke-width="9" />
-            </svg>
-          </span>
-        </div>
-        <p class="hero-description">I keep systems running and build useful software.<br class="desktop-break" /> Currently at andBeyond Travel.</p>
-      </section>
-
-      <section class="experience section" id="experience" aria-labelledby="experience-heading">
-        <div class="section-heading">
-          <h2 class="eyebrow" id="experience-heading"><span class="section-number">02 /</span> Experience</h2>
-        </div>
-        <ol class="experience-list">
-          {experience.map((job) => (
-            <li class="experience-row">
-              <p class="experience-dates eyebrow">
-                <time datetime={job.start}>{job.startLabel}</time>
-                <span aria-hidden="true">—</span>
-                {job.end ? <time datetime={job.end}>{job.endLabel}</time> : <span>{job.endLabel}</span>}
-              </p>
-              <div class="experience-role">
-                <h3>{job.role}</h3>
-                <p lang={job.company.startsWith('Servicio') ? 'es' : undefined}>{job.company}</p>
-              </div>
-              <p class="experience-description">{job.description}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="contact section" id="contact" aria-labelledby="contact-heading">
-        <p class="eyebrow"><span class="section-number">03 /</span> Contact</p>
-        <div class="contact-row">
-          <h2 id="contact-heading">Let’s connect<span class="accent">.</span></h2>
-          <div class="contact-links">
-            <a class="text-link" href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn (opens in a new tab)">LinkedIn <Arrow /></a>
-            <a class="text-link" href={github} target="_blank" rel="noopener noreferrer" aria-label="Bryan Ramírez on GitHub (opens in a new tab)">GitHub <Arrow /></a>
-          </div>
-        </div>
-        <div class="contact-globe" data-three-globe aria-hidden="true"></div>
-      </section>
     </main>
-
-    <footer class="site-footer eyebrow">
-      <p>© {year} Bryan Ramírez</p>
-      <a href="#" aria-label="barp.me — back to top">barp.me <Arrow direction="up-right" /></a>
-    </footer>
   </div>
 </Layout>
 
@@ -279,6 +255,6 @@ const experience = [
 <noscript>
   <style>
     .sphere-stage { display: none; }
-    .sphere-panel [data-card][hidden] { display: flex; }
+    .sphere-panel [data-card][hidden], .sphere-panel [data-about][hidden] { display: flex; }
   </style>
 </noscript>

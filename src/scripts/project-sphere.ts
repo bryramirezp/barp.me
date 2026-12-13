@@ -16,6 +16,8 @@ interface Options {
   // Slot shown as selected from the start, without turning the sphere to it.
   initial?: number | null;
   onSelect?: (slot: number) => void;
+  // The brand tile was clicked: it stands for barp.me itself (about, experience, contact).
+  onBrand?: () => void;
   onHover?: (slot: number | null) => void;
 }
 
@@ -31,7 +33,7 @@ const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
 
 interface Cell { normal: Vector3; up: Vector3; slot: number | null; pentagon: boolean; brand?: boolean }
-interface View { hovered: number | null; pressed: number | null; selected: number | null; dt: number }
+interface View { hovered: number | null; pressed: number | null; selected: number | null; brandSelected: boolean; dt: number }
 interface Layer {
   group: Group;
   cells: Cell[];
@@ -235,10 +237,10 @@ function buildTiles(slots: SphereSlot[]): Layer {
       const hit = raycaster.intersectObjects(meshes, false)[0];
       return hit ? (hit.object.userData.cell as number) : null;
     },
-    update({ hovered, pressed, selected, dt }) {
+    update({ hovered, pressed, selected, brandSelected, dt }) {
       const step = damp(0.22, dt);
       cells.forEach((cell, i) => {
-        const isSelected = selected !== null && cell.slot === selected;
+        const isSelected = (selected !== null && cell.slot === selected) || (brandSelected && !!cell.brand);
         const isHovered = hovered === i;
         const lift = pressed === i ? -0.025 : isSelected ? 0.08 : isHovered ? (cell.slot !== null || cell.brand ? 0.05 : 0.02) : 0;
         lifts[i] = lerp(lifts[i], lift, step);
@@ -294,7 +296,7 @@ export function mountProjectSphere(host: HTMLElement, slots: SphereSlot[], optio
   const state = {
     hovered: null as number | null, pressed: null as number | null, selected: options.initial ?? null,
     legend: null as number | null, target: null as Quaternion | null, last: performance.now(), visible: true,
-    touched: false, start: performance.now(),
+    touched: false, start: performance.now(), brandSelected: false,
   };
   let frame = 0;
 
@@ -326,15 +328,27 @@ export function mountProjectSphere(host: HTMLElement, slots: SphereSlot[], optio
       tip.textContent = text;
       tip.style.transform = `translate(${event.clientX - box.left + 14}px, ${event.clientY - box.top + 14}px)`;
     }
-    canvas.style.cursor = pointer.dragging ? 'grabbing' : cell !== null && layer.cells[cell].slot !== null ? 'pointer' : 'grab';
+    const clickable = cell !== null && (layer.cells[cell].slot !== null || !!layer.cells[cell].brand);
+    canvas.style.cursor = pointer.dragging ? 'grabbing' : clickable ? 'pointer' : 'grab';
+  }
+
+  function turnTo(target: Quaternion) {
+    state.target = target;
+    state.touched = true;
+    velocity.set(0, 0);
+    if (still) globe.quaternion.copy(target);
   }
 
   function select(slot: number) {
     state.selected = slot;
-    state.target = facing(layer.cells[layer.slotCells[slot]]);
-    state.touched = true;
-    velocity.set(0, 0);
-    if (still) globe.quaternion.copy(state.target);
+    state.brandSelected = false;
+    turnTo(facing(layer.cells[layer.slotCells[slot]]));
+  }
+
+  function selectBrand() {
+    state.selected = null;
+    state.brandSelected = true;
+    turnTo(home.clone());
   }
 
   function onPointerDown(event: PointerEvent) {
@@ -383,8 +397,9 @@ export function mountProjectSphere(host: HTMLElement, slots: SphereSlot[], optio
     pointer.down = false;
     if (performance.now() - pointer.lastT > 80) velocity.set(0, 0);
     if (!pointer.dragging && state.pressed !== null && pickAt(event) === state.pressed) {
-      const slot = layer.cells[state.pressed].slot;
+      const { slot, brand } = layer.cells[state.pressed];
       if (slot !== null) { select(slot); options.onSelect?.(slot); }
+      else if (brand) { selectBrand(); options.onBrand?.(); }
     }
     pointer.dragging = false;
     state.pressed = null;
@@ -433,7 +448,7 @@ export function mountProjectSphere(host: HTMLElement, slots: SphereSlot[], optio
       }
     }
     const hovered = state.legend !== null ? layer.slotCells[state.legend] : state.hovered;
-    layer.update({ hovered, pressed: state.pressed, selected: state.selected, dt: still ? 1 : dt });
+    layer.update({ hovered, pressed: state.pressed, selected: state.selected, brandSelected: state.brandSelected, dt: still ? 1 : dt });
     renderer.render(scene, camera);
   }
 
@@ -451,6 +466,7 @@ export function mountProjectSphere(host: HTMLElement, slots: SphereSlot[], optio
 
   return {
     select,
+    selectBrand,
     highlight(slot: number | null) { state.legend = slot; },
     destroy() {
       cancelAnimationFrame(frame);

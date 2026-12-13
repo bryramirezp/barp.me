@@ -21,7 +21,8 @@ function enhance() {
   }
 
   const globe = document.querySelector<HTMLElement>('[data-three-globe]');
-  if (globe && getComputedStyle(globe).display !== 'none') whenNear(globe, () => {
+  // The globe sits in the About card, hidden until it opens: it loads the first time it comes into view.
+  if (globe) whenNear(globe, () => {
     import('./dot-globe').then(({ mountDotGlobe }) => mountDotGlobe(globe, { still: reduced })).catch(fail);
   });
 }
