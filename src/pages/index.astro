@@ -8,6 +8,8 @@ import vox0Screenshot from '../assets/vox0-screenshot.png';
 import rumbot1Screenshot from '../assets/rumbot1-screenshot.png';
 // Atlas view of https://atlas.caracara-plancus.workers.dev/, captured on 2026-12-04.
 import caracaraScreenshot from '../assets/caracara-plancus-screenshot.png';
+// Sonami at /sonami/ during the 2011 Tōhoku run (+8 h 05 min), captured in English.
+import sonamiScreenshot from '../assets/sonami-screenshot.jpg';
 
 const year = new Date().getFullYear();
 const github = 'https://github.com/bryramirezp';
@@ -67,6 +69,40 @@ const experience = [
           <h2 class="eyebrow" id="work-heading"><span class="section-number">01 /</span> Selected work</h2>
           <span class="eyebrow section-year">{year}</span>
         </div>
+
+        <article class="project" aria-labelledby="sonami-heading">
+          <div class="project-copy">
+            <p class="eyebrow project-category">Simulation</p>
+            <h3 id="sonami-heading">Sonami</h3>
+            <p class="project-tagline">How many minutes do you have?</p>
+            <p class="project-description">Press and hold the sea to set off an earthquake, then watch the tsunami cross a real globe and light up each city it reaches. The shallow-water equations run on the GPU over NOAA’s ocean floor, checked against tide-gauge records of 1960, 2004 and 2011.</p>
+            <ul class="project-tags" aria-label="Sonami features">
+              <li>Browser</li>
+              <li>Mapbox</li>
+              <li>WebGL</li>
+            </ul>
+            <div class="project-links">
+              <a class="text-link" href="/sonami/" aria-label="Open Sonami, the tsunami simulator">Open simulator <Arrow /></a>
+            </div>
+          </div>
+          <figure class="project-visual">
+            <div class="screenshot-stage">
+              <div class="visual-label eyebrow"><span>Sonami</span><span>Tōhoku 2011</span></div>
+              <Image
+                src={sonamiScreenshot}
+                alt="Sonami: the 2011 Tōhoku tsunami spreading across the Pacific on a dark globe, eight hours in, with each city it has reached labelled with the time the wave took."
+                width={800}
+                height={500}
+                class="app-screenshot wide"
+                data-three-bend
+                loading="lazy"
+                decoding="async"
+                format="webp"
+              />
+              <figcaption>Every number is solved in your browser.</figcaption>
+            </div>
+          </figure>
+        </article>
 
         <article class="project" aria-labelledby="caracara-heading">
           <div class="project-copy">
