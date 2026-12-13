@@ -2,6 +2,8 @@
 import propagator from './validation-propagator.json';
 import conjunctions from './validation-conjunctions.json';
 import stats from './catalog-stats.json';
+import future from './validation-future.json';
+import { ACTIVE, DERELICT, DEBRIS } from './future.ts';
 import { number, type Lang } from './i18n.ts';
 
 const REGIMES: Record<string, { en: string; es: string }> = {
@@ -35,6 +37,40 @@ function propagatorTable(lang: Lang): HTMLTableElement {
   return table;
 }
 
+const CLOUD_HEAD = {
+  en: ['Cloud', 'Broke up', 'Catalogued', 'Still up, 2026', 'Model', 'Typical miss'],
+  es: ['Nube', 'Se rompió', 'Catalogados', 'Aún arriba, 2026', 'Modelo', 'Error típico'],
+};
+const SPECIES = {
+  en: [['Kind', 'Mass', 'Area', 'From'], ['Working satellite', ACTIVE, 'mass by kind, weighted; SATCAT radar size'], ['Dead satellite or rocket body', DERELICT, 'mass by kind, weighted; SATCAT radar size'], ['Debris over 10 cm', DEBRIS, 'MOCAT']],
+  es: [['Tipo', 'Masa', 'Área', 'De dónde'], ['Satélite activo', ACTIVE, 'masa por tipo, ponderada; tamaño de radar del SATCAT'], ['Satélite muerto o etapa', DERELICT, 'masa por tipo, ponderada; tamaño de radar del SATCAT'], ['Escombro de más de 10 cm', DEBRIS, 'MOCAT']],
+} as const;
+
+function table(head: readonly string[], rows: { text: string; num?: boolean }[][]): HTMLTableElement {
+  const t = document.createElement('table');
+  const tr = t.createTHead().insertRow();
+  for (const label of head) { const th = document.createElement('th'); th.textContent = label; tr.append(th); }
+  const body = t.createTBody();
+  for (const row of rows) { const r = body.insertRow(); for (const c of row) { const td = r.insertCell(); td.textContent = c.text; if (c.num) td.className = 'num'; } }
+  return t;
+}
+
+function cloudTable(lang: Lang) {
+  const pct = (v: number) => `${number(v * 100, lang)} %`;
+  return table(CLOUD_HEAD[lang], future.clouds.map(c => {
+    const last = c.years.at(-1)!;
+    return [{ text: c.name }, { text: c.date.slice(0, 4), num: true }, { text: number(c.catalogued, lang), num: true }, { text: pct(last.observed), num: true }, { text: pct(last.model), num: true }, { text: `${number(c.rms * 100, lang)} pts`, num: true }];
+  }));
+}
+
+function speciesTable(lang: Lang) {
+  const [head, ...rows] = SPECIES[lang];
+  return table(head as readonly string[], rows.map(([name, k, from]) => {
+    const kind = k as { massKg: number; radiusM: number };
+    return [{ text: name as string }, { text: `${number(kind.massKg, lang, 2)} kg`, num: true }, { text: `${number(Math.PI * kind.radiusM ** 2, lang, kind.radiusM < 0.2 ? 3 : 2)} m²`, num: true }, { text: from as string }];
+  }));
+}
+
 export function renderAbout() {
   const near = conjunctions.thresholds[0], far = conjunctions.thresholds[1];
   const values: Record<string, (lang: Lang) => string> = {
@@ -51,10 +87,23 @@ export function renderAbout() {
     hours: lang => number(conjunctions.hours, lang),
     lowObjects: lang => number(conjunctions.objects, lang),
     shell450: lang => number(Math.round(((far.byShell50km as Record<string, number>)['450'] / far.countedPerDay) * 100), lang),
+    solar: lang => number(future.fittedSolar, lang, 1),
+    futureRms: lang => number(future.rms * 100, lang),
+    futureRms0: lang => number(future.scan[0][1] * 100, lang),
+    collisionsToday: lang => number(future.collisionsPerYearToday, lang, 2),
+    collisionsEvery: lang => number(Math.round(1 / future.collisionsPerYearToday), lang),
+    sbmIridium: lang => number(future.breakups[2].model, lang),
+    catIridium: lang => number(future.breakups[2].catalogued, lang),
+    sbmFengyun: lang => number(future.breakups[0].model, lang),
+    catFengyun: lang => number(future.breakups[0].catalogued, lang),
+    sbmCosmos: lang => number(future.breakups[1].model, lang),
+    catCosmos: lang => number(future.breakups[1].catalogued, lang),
     fetched: lang => new Date(stats.fetched).toLocaleString(lang === 'es' ? 'es-CL' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC',
   };
   for (const lang of ['en', 'es'] as const) {
     document.querySelector(`#propagator-${lang}`)?.replaceChildren(propagatorTable(lang));
+    document.querySelector(`#species-${lang}`)?.replaceChildren(speciesTable(lang));
+    document.querySelector(`#clouds-${lang}`)?.replaceChildren(cloudTable(lang));
     for (const node of document.querySelectorAll<HTMLElement>(`[data-lang="${lang}"] [data-value]`)) node.textContent = values[node.dataset.value!]?.(lang) ?? '';
   }
 }

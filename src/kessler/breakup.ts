@@ -13,11 +13,11 @@ export const fragmentCount = (massKg: number, sizeM = MIN_SIZE_M) => 0.1 * massK
 /**
  * The model's mass parameter for a hit. Above 40 J per gram of target the collision is catastrophic and both objects
  * break up (M is their total mass); below it only the impactor and a crater's worth of target do (M is the impactor's
- * mass in kg times the speed in km/s).
+ * mass in kg times the square of the speed in km/s: Krisko, Orbital Debris Quarterly News 15(4), 2011).
  */
 export function collisionMass(targetKg: number, impactorKg = IMPACTOR_KG, speedKms = IMPACT_SPEED_KMS) {
   const joulesPerGram = (0.5 * impactorKg * (speedKms * 1000) ** 2) / (targetKg * 1000);
-  return joulesPerGram >= 40 ? { mass: targetKg + impactorKg, catastrophic: true } : { mass: impactorKg * speedKms, catastrophic: false };
+  return joulesPerGram >= 40 ? { mass: targetKg + impactorKg, catastrophic: true } : { mass: impactorKg * speedKms ** 2, catastrophic: false };
 }
 
 export interface Fragment { orbit: MeanOrbit; areaToMass: number; sizeM: number }

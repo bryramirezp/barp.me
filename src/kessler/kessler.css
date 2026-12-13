@@ -167,3 +167,59 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.3); }
   .about table { display: block; overflow-x: auto; font-size: 12px; }
   .about th, .about td { padding: 6px 6px; }
 }
+
+/* Now | Future */
+.mode { display: flex; margin-left: 12px; border: 1px solid var(--line); background: rgba(9, 12, 20, 0.6); }
+.mode button { padding: 5px 10px; background: transparent; border: 0; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.mode button + button { border-left: 1px solid var(--line); }
+.mode button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.14); color: var(--ink); }
+.mode button:hover { color: var(--ink); }
+
+/* The future */
+.future .launch-body { gap: 12px; }
+.future.busy .chart, .future.busy .readout { opacity: 0.45; transition: opacity 0.2s; }
+.summary-extra { margin: 0 12px 0 auto; font-size: 11px; font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); }
+.segmented button { padding: 7px 4px; background: transparent; border: 0; font-size: 12.5px; color: var(--muted); }
+.segmented button + button { border-left: 1px solid var(--line); }
+.segmented button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+.segmented button:hover { color: var(--ink); }
+.scenario-note { font-size: 12px; color: var(--muted); }
+.custom { display: grid; gap: 10px; }
+.chart { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.chart-legend { margin-top: 8px; display: grid; gap: 2px; }
+.key { --dot: #fff; display: grid; grid-template-columns: 14px 72px 1fr; align-items: center; gap: 8px; padding: 2px 0; background: none; border: 0; text-align: left; font-size: 12px; color: var(--muted); }
+.key i { height: 2px; border-radius: 1px; background: var(--dot); }
+.key b { font-weight: 400; font-size: 13px; color: var(--ink); text-align: right; }
+.key[aria-pressed='false'] { opacity: 0.45; }
+.key[aria-pressed='false'] i { background: transparent; outline: 1px dashed var(--dot); }
+.chart-wrap { position: relative; margin-top: 6px; cursor: crosshair; }
+.chart-wrap svg { display: block; width: 100%; height: auto; }
+.chart-wrap .grid { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; }
+.chart-wrap .axis { fill: var(--faint); font-family: var(--mono); font-size: 9.5px; }
+.chart-wrap .series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-wrap .now-line { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1; }
+.chart-wrap .now-dot { stroke: #0b0f18; stroke-width: 2; }
+.chart-wrap .no-return { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+.chart-wrap .no-return-label { fill: var(--ink); }
+.chart-tip { position: absolute; top: 0; width: 170px; padding: 8px 10px; background: #0b0f18; border: 1px solid rgba(255, 255, 255, 0.2); font-size: 11.5px; color: var(--muted); pointer-events: none; display: grid; gap: 2px; }
+.chart-tip p { color: var(--ink); margin-bottom: 2px; }
+.chart-tip div { display: grid; grid-template-columns: 12px 62px 1fr; align-items: center; gap: 6px; }
+.chart-tip i { height: 2px; }
+.chart-tip b { font-weight: 600; color: var(--ink); text-align: right; }
+.no-return-row dd { color: var(--muted); }
+.no-return-row dd.reached { color: var(--accent); }
+.yearbar { gap: 12px; padding: 8px 14px 8px 10px; flex-wrap: nowrap; }
+.yearbar input { width: min(360px, 40vw); accent-color: var(--warm); }
+.yearbar .clock { font-size: 16px; min-width: 3.2em; text-align: right; }
+#play[aria-pressed='true'] { border-color: rgba(255, 255, 255, 0.35); }
+
+@media (max-width: 720px) {
+  .mode { margin-left: 4px; }
+  .mode button { padding: 4px 7px; font-size: 10px; }
+  .crumb-sep, .crumb-current { display: none; }
+  .yearbar { display: flex; left: 12px; right: 12px; }
+  .yearbar input { flex: 1; width: auto; }
+  .future .chart-wrap { max-width: 420px; }
+}
+.about .steps { margin: 8px 0 0; padding-left: 20px; color: #cdd3dd; display: grid; gap: 6px; }

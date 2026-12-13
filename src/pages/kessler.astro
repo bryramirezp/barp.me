@@ -35,6 +35,10 @@ const image = new URL('/social-preview.png', Astro.site);
       <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-i18n="back">barp.me</span></a>
       <span class="crumb-sep" aria-hidden="true">/</span>
       <span class="crumb-current">Kessler</span>
+      <div id="mode" class="mode" role="group" aria-label="Mode">
+        <button type="button" data-mode="now" aria-pressed="true" data-i18n="modeNow">Now</button>
+        <button type="button" data-mode="future" aria-pressed="false" data-i18n="modeFuture">Future</button>
+      </div>
       <div class="topbar-actions">
         <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
         <button id="language" class="ghost" type="button">Español</button>
@@ -94,7 +98,51 @@ const image = new URL('/social-preview.png', Astro.site);
       </div>
     </details>
 
-    <section class="timebar" aria-label="Time">
+    <details id="future" class="launch future" hidden>
+      <summary><span data-i18n="scenario">Scenario</span><span id="future-summary" class="summary-extra mono"></span></summary>
+      <div class="launch-body">
+        <div id="scenarios" class="segmented" role="group" aria-label="Scenario">
+          <button type="button" data-kind="today" data-i18n="scenarioToday">Today’s pace</button>
+          <button type="button" data-kind="announced" data-i18n="scenarioAnnounced">Announced</button>
+          <button type="button" data-kind="custom" data-i18n="scenarioCustom">Your own</button>
+        </div>
+        <p id="scenario-note" class="note scenario-note"></p>
+        <div id="custom" class="custom" hidden>
+          <label class="field"><span data-i18n="growth">Launches grow</span><output id="growth-value" class="mono"></output>
+            <input id="growth" type="range" min="-5" max="20" step="1" value="5" /></label>
+          <label class="field"><span data-i18n="constellation">Your constellation</span><output id="constellation-value" class="mono"></output>
+            <input id="constellation" type="range" min="3" max="6.3" step="0.05" value="4.5" /></label>
+          <label class="field"><span data-i18n="altitude">Altitude</span><output id="future-altitude-value" class="mono"></output>
+            <input id="future-altitude" type="range" min="300" max="1500" step="10" value="1100" /></label>
+          <label class="field"><span data-i18n="disposal">Retired satellites taken down</span><output id="disposal-value" class="mono"></output>
+            <input id="disposal" type="range" min="50" max="99" step="1" value="90" /></label>
+        </div>
+        <figure class="chart">
+          <figcaption class="eyebrow" data-i18n="chartTitle">Objects in orbit, log scale</figcaption>
+          <div id="chart-legend" class="chart-legend"></div>
+          <div id="chart-wrap" class="chart-wrap">
+            <svg id="chart" role="img"></svg>
+            <div id="chart-tip" class="chart-tip" hidden></div>
+          </div>
+        </figure>
+        <dl class="readout">
+          <div><dt id="collisions-in-label"></dt><dd id="collisions-in" class="mono"></dd></div>
+          <div><dt id="collisions-since-label"></dt><dd id="collisions-since" class="mono"></dd></div>
+          <div><dt id="lost-in-label"></dt><dd id="lost-in" class="mono"></dd></div>
+          <div class="no-return-row"><dt data-i18n="noReturn">Point of no return</dt><dd id="no-return" class="mono"></dd></div>
+        </dl>
+        <p class="note" data-i18n="noReturnNote"></p>
+        <p id="future-status" class="note" role="status" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <section id="yearbar" class="timebar yearbar" aria-label="Year" hidden>
+      <button id="play" class="ghost" type="button" aria-pressed="false" data-i18n="play">Play</button>
+      <input id="year" type="range" min="0" max="50" step="any" value="0" aria-label="Year" />
+      <span id="year-value" class="clock mono"></span>
+    </section>
+
+    <section id="timebar" class="timebar" aria-label="Time">
       <p class="clock-wrap"><span id="clock" class="clock mono"></span><span id="data-age" class="data-age"></span></p>
       <div id="speeds" class="speeds" role="group" aria-label="Speed"></div>
       <button id="now" class="ghost" type="button" data-i18n="now">Now</button>
@@ -128,10 +176,29 @@ const image = new URL('/social-preview.png', Astro.site);
         <h3>6 · Breaking a satellite</h3>
         <p>Breaking a satellite follows NASA’s standard breakup model (Johnson et al., 2001) for a catastrophic collision with a 10 kg piece at 10 km/s. The number of fragments larger than a size <var>L</var> is</p>
         <p class="equation">N(&gt;L) = 0.1 · M<sup>0.75</sup> · L<sup>−1.71</sup></p>
-        <p>for a total mass <var>M</var> in kilograms (assumed by kind: 800 kg for a Starlink, 1 000 kg for other satellites, 1 500 kg for a rocket body, 10 kg for debris, 420 t for the International Space Station). The hit is catastrophic only above 40 joules per gram of target; below that, as for the station, only a crater’s worth breaks off and <var>M</var> becomes the impactor’s mass times its speed in km/s. Each fragment of 10 cm or more gets an area-to-mass ratio and an ejection speed from the model’s distributions, flies its own orbit, and is pulled down by drag, with air density from an exponential atmosphere (Vallado’s table from CIRA-72). The cloud first follows its parent, then spreads into a ring as the bulge turns each orbit at a slightly different rate. For the 2009 collision of Iridium 33 and Cosmos 2251, about 1.5 t together, the model gives about 1 200 pieces of 10 cm or more; the catalogue has listed 2 370.</p>
-        <h3>7 · What it leaves out</h3>
-        <p>Satellites here never manoeuvre, though working ones dodge and keep station; air density is for an average Sun, while a solar maximum can raise it several times; masses are assumptions; and the encounter rates are averages over a whole shell, though orbits crowd towards the latitudes of their inclination. Kessler is a way to see the problem, not a collision warning service.</p>
-        <p class="sources">Data: CelesTrak GP data and SATCAT (from the US Space Force’s space-track.org). Models: SGP4 (Hoots &amp; Roehrich 1980; Vallado et al. 2006), NASA standard breakup model (Johnson et al. 2001), Kessler &amp; Cour-Palais (1978), Vallado, <cite>Fundamentals of Astrodynamics</cite>. Checked with satellite.js. Map: Mapbox, © OpenStreetMap contributors.</p>
+        <p>for a total mass <var>M</var> in kilograms (assumed by kind: 800 kg for a Starlink, 1 000 kg for other satellites, 1 500 kg for a rocket body, 10 kg for debris, 420 t for the International Space Station). The hit is catastrophic only above 40 joules per gram of target; below that, as for the station, only a crater’s worth breaks off and <var>M</var> becomes the impactor’s mass times the square of its speed in km/s. Each fragment of 10 cm or more gets an area-to-mass ratio and an ejection speed from the model’s distributions, flies its own orbit, and is pulled down by drag, with air density from an exponential atmosphere (Vallado’s table from CIRA-72). The cloud first follows its parent, then spreads into a ring as the bulge turns each orbit at a slightly different rate. For the 2009 collision of Iridium 33 and Cosmos 2251, about 1.5 t together, the model gives about 1 200 pieces of 10 cm or more; the catalogue has listed 2 370.</p>
+        <h3>7 · The next fifty years</h3>
+        <p>The Future mode asks a different question: not how crowded the sky is now, but whether it could start filling itself. It follows every 20 km shell between 200 and 2 000 km, a month at a time, with a source–sink model after MIT’s MOCAT (D’Ambrosio, Lifson &amp; Linares 2022), starting from today’s catalogue counted shell by shell as in section 3. Each month:</p>
+        <ul class="steps">
+          <li>satellites are launched into each shell at the pace SATCAT records for the last two years: those launched since then that still work, about 4 200 a year, most of them Starlink. Rocket bodies left in low orbit are added at their own pace;</li>
+          <li>each satellite works for 5 years; then 95 % are taken down and the rest stay up as derelicts (MOCAT’s values);</li>
+          <li>objects sharing a shell collide at the rate of section 3, with the size of both as the distance. Working satellites dodge 99 % of their encounters with each other and 80 % of the rest, and for every tracked piece of debris there are ten too small to track, which kill a satellite without breaking it (MOCAT’s values);</li>
+          <li>each collision breaks up by NASA’s model of section 6: two intact objects shatter, while a 10 cm piece only craters a satellite, which stays up dead. The fragments go to the shells their own sampled orbits reach, in four classes from light to heavy for area-to-mass;</li>
+          <li>the air pulls derelicts and debris down a shell at a time, faster when the Sun is active, on an 11-year cycle.</li>
+        </ul>
+        <div id="species-en"></div>
+        <p>MOCAT gives every satellite, working or dead, the same 223 kg. Kessler uses the masses of section 6 instead, weighted by how many of each kind are up, and the median radar size SATCAT lists for each kind in low orbit; heavier objects make dirtier collisions.</p>
+        <p>Three scenarios run to 2076. <strong>Today’s pace</strong> keeps launching as now. <strong>Announced</strong> adds three constellations built out between 2027 and 2036: Amazon’s Kuiper (3 236 satellites at 590–630 km, as licensed by the FCC), China’s Guowang (12 992 at 500–1 145 km, as filed with the ITU) and Qianfan (15 000, reported at 800–1 070 km). <strong>Your own</strong> lets launches grow by a share a year and adds a constellation of your size and height. Each is replaced as its satellites retire.</p>
+        <p>The <strong>point of no return</strong> is the first year in which, if every launch stopped and the satellites already up retired as planned, there would still be more debris a century later than at that moment: the debris would be making more of itself than the air removes. If a shell passes ten million pieces the run stops, since by then it is no longer usable.</p>
+        <h3>8 · Does the future model match the past?</h3>
+        <p>The air: four real clouds were put into the model the year they broke up and left to the air alone, and the share of each still in SATCAT every year was compared with the model’s. The one number not taken from MOCAT, how strongly the solar cycle swings air density, was fitted to them: <span data-value="solar"></span>. With it the model misses the share still up by <span data-value="futureRms"></span> points on average, against <span data-value="futureRms0"></span> with no solar cycle.</p>
+        <div id="clouds-en"></div>
+        <p>It keeps too much of the Iridium 33 cloud, whose pieces fell faster than the model’s, and of Cosmos 1408’s heaviest fragments; Fengyun-1C, the cloud that matters most for the future, it follows within a few points.</p>
+        <p>Collisions: for today’s sky the model expects <span data-value="collisionsToday"></span> collisions a year between catalogued objects, about one every <span data-value="collisionsEvery"></span> years. Since 1991 a handful of accidental ones have been identified, among them Cerise in 1996, Iridium 33 with Cosmos 2251 in 2009 and Yunhai 1-02 in 2021: the same order.</p>
+        <p>Breakups: NASA’s model gives fewer pieces than were catalogued. <span data-value="sbmIridium"></span> for Iridium 33 with Cosmos 2251, against <span data-value="catIridium"></span>; <span data-value="sbmFengyun"></span> for Fengyun-1C, against <span data-value="catFengyun"></span>, without the interceptor, whose mass is not public; and <span data-value="sbmCosmos"></span> for Cosmos 1408, against <span data-value="catCosmos"></span>. If anything, its cascades come late.</p>
+        <h3>9 · What it leaves out</h3>
+        <p>Satellites here never manoeuvre, though working ones dodge and keep station; air density is for an average Sun, while a solar maximum can raise it several times; masses are assumptions; and the encounter rates are averages over a whole shell, though orbits crowd towards the latitudes of their inclination. The Future mode adds its own: it has no explosions of old rockets and batteries, which have made more debris than collisions so far; the air is an average with a regular solar cycle; each constellation fills its shells evenly; and the filings behind the announced constellations change. It shows what follows from its assumptions, not what will happen. Kessler is a way to see the problem, not a collision warning service.</p>
+        <p class="sources">Data: CelesTrak GP data and SATCAT (from the US Space Force’s space-track.org). Models: SGP4 (Hoots &amp; Roehrich 1980; Vallado et al. 2006), NASA standard breakup model (Johnson et al. 2001; Krisko 2011), MOCAT (D’Ambrosio, Lifson &amp; Linares 2022), Kessler &amp; Cour-Palais (1978), Vallado, <cite>Fundamentals of Astrodynamics</cite>. Checked with satellite.js. Map: Mapbox, © OpenStreetMap contributors.</p>
       </div>
 
       <div data-lang="es" hidden>
@@ -154,10 +221,29 @@ const image = new URL('/social-preview.png', Astro.site);
         <h3>6 · Romper un satélite</h3>
         <p>Romper un satélite sigue el modelo estándar de fragmentación de la NASA (Johnson et al., 2001) para un choque catastrófico con un pedazo de 10 kg a 10 km/s. El número de fragmentos mayores que un tamaño <var>L</var> es</p>
         <p class="equation">N(&gt;L) = 0,1 · M<sup>0,75</sup> · L<sup>−1,71</sup></p>
-        <p>para una masa total <var>M</var> en kilogramos (supuesta según el tipo: 800 kg para un Starlink, 1 000 kg para otros satélites, 1 500 kg para una etapa de cohete, 10 kg para un escombro, 420 t para la Estación Espacial Internacional). El choque es catastrófico solo sobre 40 julios por gramo del objeto golpeado; bajo eso, como en la estación, solo se desprende lo de un cráter y <var>M</var> pasa a ser la masa del proyectil por su velocidad en km/s. Cada fragmento de 10 cm o más recibe una razón área-masa y una velocidad de salida de las distribuciones del modelo, vuela su propia órbita y el arrastre lo hace bajar, con la densidad del aire de una atmósfera exponencial (la tabla de Vallado, de CIRA-72). La nube primero sigue a su origen y luego se abre en un anillo, porque el abultamiento hace girar cada órbita a un ritmo apenas distinto. Para el choque de 2009 entre Iridium 33 y Cosmos 2251, de unas 1,5 t entre los dos, el modelo da unos 1 200 pedazos de 10 cm o más; el catálogo ha registrado 2 370.</p>
-        <h3>7 · Lo que deja fuera</h3>
-        <p>Aquí los satélites nunca maniobran, aunque los activos esquivan y corrigen su posición; la densidad del aire es la de un Sol promedio, y un máximo solar puede multiplicarla varias veces; las masas son supuestos; y los ritmos de encuentro son promedios sobre toda una capa, aunque las órbitas se amontonan hacia las latitudes de su inclinación. Kessler es una forma de ver el problema, no un servicio de alerta de choques.</p>
-        <p class="sources">Datos: GP y SATCAT de CelesTrak (de space-track.org, de la Fuerza Espacial de EE. UU.). Modelos: SGP4 (Hoots y Roehrich 1980; Vallado et al. 2006), modelo estándar de fragmentación de la NASA (Johnson et al. 2001), Kessler y Cour-Palais (1978), Vallado, <cite>Fundamentals of Astrodynamics</cite>. Comprobado con satellite.js. Mapa: Mapbox, © colaboradores de OpenStreetMap.</p>
+        <p>para una masa total <var>M</var> en kilogramos (supuesta según el tipo: 800 kg para un Starlink, 1 000 kg para otros satélites, 1 500 kg para una etapa de cohete, 10 kg para un escombro, 420 t para la Estación Espacial Internacional). El choque es catastrófico solo sobre 40 julios por gramo del objeto golpeado; bajo eso, como en la estación, solo se desprende lo de un cráter y <var>M</var> pasa a ser la masa del proyectil por el cuadrado de su velocidad en km/s. Cada fragmento de 10 cm o más recibe una razón área-masa y una velocidad de salida de las distribuciones del modelo, vuela su propia órbita y el arrastre lo hace bajar, con la densidad del aire de una atmósfera exponencial (la tabla de Vallado, de CIRA-72). La nube primero sigue a su origen y luego se abre en un anillo, porque el abultamiento hace girar cada órbita a un ritmo apenas distinto. Para el choque de 2009 entre Iridium 33 y Cosmos 2251, de unas 1,5 t entre los dos, el modelo da unos 1 200 pedazos de 10 cm o más; el catálogo ha registrado 2 370.</p>
+        <h3>7 · Los próximos cincuenta años</h3>
+        <p>El modo Futuro hace otra pregunta: no qué tan lleno está el cielo hoy, sino si podría empezar a llenarse solo. Sigue cada capa de 20 km entre 200 y 2 000 km, mes a mes, con un modelo de fuentes y sumideros basado en MOCAT del MIT (D’Ambrosio, Lifson y Linares 2022), partiendo del catálogo de hoy contado capa por capa como en la sección 3. Cada mes:</p>
+        <ul class="steps">
+          <li>se lanzan satélites a cada capa al ritmo que registra el SATCAT en los últimos dos años: los lanzados desde entonces que siguen funcionando, unos 4 200 al año, la mayoría Starlink. Las etapas de cohete que quedan en órbita baja se suman a su propio ritmo;</li>
+          <li>cada satélite funciona 5 años; luego el 95 % se baja y el resto queda arriba, abandonado (valores de MOCAT);</li>
+          <li>los objetos que comparten una capa chocan al ritmo de la sección 3, con el tamaño de ambos como distancia. Los satélites activos esquivan el 99 % de sus encuentros entre sí y el 80 % de los demás, y por cada escombro rastreado hay diez demasiado chicos para rastrear, que matan un satélite sin romperlo (valores de MOCAT);</li>
+          <li>cada choque se rompe según el modelo de la NASA de la sección 6: dos objetos enteros se despedazan, mientras que un pedazo de 10 cm solo le hace un cráter a un satélite, que queda arriba muerto. Los fragmentos van a las capas que alcanzan sus propias órbitas muestreadas, en cuatro clases de livianos a pesados según su área por masa;</li>
+          <li>el aire baja a los abandonados y a los escombros una capa a la vez, más rápido cuando el Sol está activo, en un ciclo de 11 años.</li>
+        </ul>
+        <div id="species-es"></div>
+        <p>MOCAT les da a todos los satélites, activos o muertos, los mismos 223 kg. Kessler usa en cambio las masas de la sección 6, ponderadas por cuántos hay de cada tipo, y el tamaño de radar mediano que el SATCAT registra para cada tipo en órbita baja; los objetos más pesados dejan choques más sucios.</p>
+        <p>Tres escenarios corren hasta 2076. <strong>Ritmo actual</strong> sigue lanzando como ahora. <strong>Anunciadas</strong> suma tres constelaciones construidas entre 2027 y 2036: Kuiper de Amazon (3 236 satélites a 590–630 km, según su licencia de la FCC), Guowang de China (12 992 a 500–1 145 km, según su solicitud ante la UIT) y Qianfan (15 000, reportados a 800–1 070 km). <strong>El tuyo</strong> hace crecer los lanzamientos en un porcentaje anual y suma una constelación del tamaño y la altura que elijas. Cada una se repone a medida que sus satélites se retiran.</p>
+        <p>El <strong>año sin retorno</strong> es el primer año en que, si se detuvieran todos los lanzamientos y los satélites que ya están arriba se retiraran como está previsto, igual habría más escombros un siglo después que en ese momento: los escombros se estarían multiplicando más rápido de lo que el aire los saca. Si una capa supera los diez millones de pedazos la simulación se detiene, porque para entonces ya no sirve.</p>
+        <h3>8 · ¿El modelo del futuro coincide con el pasado?</h3>
+        <p>El aire: cuatro nubes reales se pusieron en el modelo el año en que se formaron y se dejaron solo al aire, y la parte de cada una que sigue en el SATCAT cada año se comparó con la del modelo. El único número que no viene de MOCAT, cuánto mueve el ciclo solar la densidad del aire, se ajustó a ellas: <span data-value="solar"></span>. Con él, el modelo erra la parte que sigue arriba en <span data-value="futureRms"></span> puntos en promedio, contra <span data-value="futureRms0"></span> sin ciclo solar.</p>
+        <div id="clouds-es"></div>
+        <p>Retiene demasiado de la nube de Iridium 33, cuyos pedazos cayeron más rápido que los del modelo, y de los fragmentos más pesados de Cosmos 1408; a Fengyun-1C, la nube que más pesa en el futuro, la sigue a pocos puntos.</p>
+        <p>Choques: para el cielo de hoy el modelo espera <span data-value="collisionsToday"></span> choques al año entre objetos catalogados, más o menos uno cada <span data-value="collisionsEvery"></span> años. Desde 1991 se ha identificado un puñado de choques accidentales, entre ellos Cerise en 1996, Iridium 33 con Cosmos 2251 en 2009 y Yunhai 1-02 en 2021: el mismo orden.</p>
+        <p>Fragmentaciones: el modelo de la NASA da menos pedazos de los que se catalogaron. <span data-value="sbmIridium"></span> para Iridium 33 con Cosmos 2251, contra <span data-value="catIridium"></span>; <span data-value="sbmFengyun"></span> para Fengyun-1C, contra <span data-value="catFengyun"></span>, sin el interceptor, cuya masa no es pública; y <span data-value="sbmCosmos"></span> para Cosmos 1408, contra <span data-value="catCosmos"></span>. Si acaso, sus cascadas llegan tarde.</p>
+        <h3>9 · Lo que deja fuera</h3>
+        <p>Aquí los satélites nunca maniobran, aunque los activos esquivan y corrigen su posición; la densidad del aire es la de un Sol promedio, y un máximo solar puede multiplicarla varias veces; las masas son supuestos; y los ritmos de encuentro son promedios sobre toda una capa, aunque las órbitas se amontonan hacia las latitudes de su inclinación. El modo Futuro suma los suyos: no tiene explosiones de cohetes viejos y baterías, que hasta ahora han dejado más escombros que los choques; el aire es un promedio con un ciclo solar regular; cada constelación llena sus capas de forma pareja; y las solicitudes detrás de las constelaciones anunciadas cambian. Muestra lo que se sigue de sus supuestos, no lo que va a pasar. Kessler es una forma de ver el problema, no un servicio de alerta de choques.</p>
+        <p class="sources">Datos: GP y SATCAT de CelesTrak (de space-track.org, de la Fuerza Espacial de EE. UU.). Modelos: SGP4 (Hoots y Roehrich 1980; Vallado et al. 2006), modelo estándar de fragmentación de la NASA (Johnson et al. 2001; Krisko 2011), MOCAT (D’Ambrosio, Lifson y Linares 2022), Kessler y Cour-Palais (1978), Vallado, <cite>Fundamentals of Astrodynamics</cite>. Comprobado con satellite.js. Mapa: Mapbox, © colaboradores de OpenStreetMap.</p>
       </div>
     </dialog>
 

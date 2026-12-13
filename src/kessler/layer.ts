@@ -162,6 +162,38 @@ void main() {
 }
 `.replace('uniform vec4 u_shell;', 'const float TWO_PI_S = 6.283185307179586;\nuniform vec4 u_shell;');
 
+// The future mode's sky: circular orbits, one per object a scenario puts in a shell, each with a fixed random slot so
+// a shell fills in place as its count grows. Inclinations are drawn from today's catalogue, by kind.
+const FUTURE_VERTEX = /* glsl */ `
+${COMMON}
+const float TWO_PI_F = 6.283185307179586;
+const float KE_F = ${KE.toFixed(10)};
+const float J2_F = ${J2.toExponential(9)};
+in vec3 position; // altitude (km), kind (0 working, 1 derelict, 2 debris), index within its shell and kind
+uniform float u_tau; // minutes
+uniform float u_incl[96]; // 32 sampled inclinations per kind
+uniform vec4 u_kinds[3];
+out vec4 v_color;
+float hash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+void main() {
+  int kind = int(position.y + 0.5);
+  vec3 seed = vec3(position.z, position.y * 17.0 + 3.0, floor(position.x / 20.0));
+  float inc = u_incl[kind * 32 + int(hash(seed) * 31.999)];
+  float a = 1.0 + position.x / 6378.135;
+  float n = KE_F / pow(a, 1.5), ci = cos(inc), k = 1.5 * J2_F * n / (a * a);
+  float node = TWO_PI_F * hash(seed + 11.7) - k * ci * u_tau;
+  float u = TWO_PI_F * hash(seed + 23.1) + n * u_tau;
+  float si = sin(inc), cn = cos(node), sn = sin(node), cu = cos(u), su = sin(u);
+  vec3 globe = (u_teme * vec4(a * vec3(cu * cn - su * ci * sn, cu * sn + su * ci * cn, su * si), 1.0)).xyz;
+  vec4 tint = u_kinds[kind];
+  if (tint.a <= 0.0 || behindEarth(globe)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+  gl_Position = project(globe);
+  bool against = overEarth(globe);
+  gl_PointSize = (kind == 2 ? 1.1 : 1.5) * u_zoomSize * u_pixelRatio * (against ? 0.8 : 1.0);
+  v_color = vec4(tint.rgb, tint.a * (against ? 0.45 : 1.0));
+}
+`;
+
 const LINE_VERTEX = /* glsl */ `
 ${COMMON}
 in vec3 position; // TEME, Earth radii
@@ -229,6 +261,11 @@ export class SkyLayer implements mapboxgl.CustomLayerInterface {
   private shells: { shell: Shell; points: THREE.Points; uniforms: Record<string, THREE.IUniform> }[] = [];
   private line: THREE.Line;
   private lineUniforms = { u_color: { value: new THREE.Vector4(1, 1, 1, 0.7) } };
+  /** 'future' hides today's sky and shows the scenario's instead. */
+  mode: 'now' | 'future' = 'now';
+  private future: THREE.Points | null = null;
+  private futureUniforms = { u_tau: { value: 0 }, u_incl: { value: new Array<number>(96).fill(0) }, u_kinds: { value: [0, 1, 2].map(() => new THREE.Vector4()) } };
+  private futureBaseMs = 0;
 
   constructor() {
     const lineGeometry = new THREE.BufferGeometry();
@@ -301,6 +338,47 @@ export class SkyLayer implements mapboxgl.CustomLayerInterface {
     this.shells = [];
   }
 
+  /** Sets up the future sky: room for this many points, inclinations sampled by kind (radians), colours by kind. */
+  initFuture(capacity: number, inclinations: number[][], colors: string[]) {
+    this.disposeFuture();
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    geometry.boundingSphere = EVERYWHERE;
+    geometry.setDrawRange(0, 0);
+    this.futureUniforms.u_incl.value = inclinations.flatMap(list => Array.from({ length: 32 }, (_, k) => list[k % list.length] ?? 0));
+    colors.forEach((hex, k) => { const c = new THREE.Color(hex); this.futureUniforms.u_kinds.value[k].set(c.r, c.g, c.b, k === 2 ? 0.75 : 0.85); });
+    this.future = new THREE.Points(geometry, new THREE.RawShaderMaterial({
+      glslVersion: THREE.GLSL3, vertexShader: FUTURE_VERTEX, fragmentShader: DOT_FRAGMENT, uniforms: { ...this.uniforms, ...this.futureUniforms }, ...blend,
+    }));
+    this.future.frustumCulled = false;
+    this.futureBaseMs = this.time;
+    this.scene.add(this.future);
+  }
+
+  /** The points to draw now: (altitude km, kind, index) triples, at most the capacity given to initFuture. */
+  setFuturePoints(points: Float32Array, count: number) {
+    if (!this.future) return;
+    const attribute = this.future.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const n = Math.min(count, attribute.count);
+    (attribute.array as Float32Array).set(points.subarray(0, n * 3));
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0, n * 3);
+    attribute.needsUpdate = true;
+    this.future.geometry.setDrawRange(0, n);
+  }
+
+  setFutureKinds(visible: boolean[]) {
+    this.futureUniforms.u_kinds.value.forEach((v, k) => { v.w = visible[k] ? (k === 2 ? 0.75 : 0.85) : 0; });
+  }
+
+  private disposeFuture() {
+    if (!this.future) return;
+    this.scene.remove(this.future);
+    this.future.geometry.dispose();
+    (this.future.material as THREE.Material).dispose();
+    this.future = null;
+  }
+
   /** Draws the orbit of the selected object (TEME, frozen at the current time). */
   private updateLine() {
     if (this.selected < 0 || !this.orbits[this.selected]) { this.line.visible = false; return; }
@@ -339,6 +417,11 @@ export class SkyLayer implements mapboxgl.CustomLayerInterface {
       (uniforms.u_motion.value as THREE.Vector3).set((uDot * minutes) % TWO_PI, (nodeDot * minutes) % TWO_PI, 1);
     }
     this.updateLine();
+    const now = this.mode === 'now';
+    if (this.points) this.points.visible = now;
+    for (const { points } of this.shells) points.visible = now;
+    if (!now) this.line.visible = false;
+    if (this.future) { this.future.visible = !now; this.futureUniforms.u_tau.value = (this.time - this.futureBaseMs) / 60000; }
 
     this.renderer.resetState();
     this.renderer.render(this.scene, this.camera);

@@ -46,6 +46,9 @@ let simTime = Date.now();
 let selected = -1;
 const visible = KINDS.map(() => true);
 let previewing = true; // the sliders show a launch not yet made; false right after launching it
+let mode: 'now' | 'future' = 'now';
+let future: ReturnType<typeof import('./future-ui.ts').createFuture> | null = null;
+let speedBeforeFuture = speedIndex;
 
 // ---------- the sky ----------
 
@@ -122,6 +125,7 @@ function initMap(token: string): boolean {
   canvas.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
     down = null;
+    if (mode !== 'now') return;
     const box = map!.getContainer().getBoundingClientRect(); // the canvas container itself has no height
     select(layer.pick(e.clientX - box.left, e.clientY - box.top, box.width, box.height, e.pointerType === 'touch' ? 24 : 14));
   });
@@ -304,6 +308,29 @@ function renderLegend() {
   $('#legend').replaceChildren(...items);
 }
 
+// ---------- now and the future ----------
+
+async function setMode(next: 'now' | 'future') {
+  if (next === mode || !catalog) return;
+  mode = next;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('#mode button')) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  const inFuture = mode === 'future';
+  if (inFuture) { select(-1); speedBeforeFuture = speedIndex; setSpeed(reducedMotion() ? 0 : 1); }
+  else setSpeed(speedBeforeFuture);
+  for (const id of ['#launch', '#timebar', '#legend', '.instruction']) $(id).hidden = inFuture;
+  $('#future').hidden = !inFuture;
+  $('#yearbar').hidden = !inFuture;
+  applyLanguage();
+  if (inFuture) {
+    if (!future) {
+      const { createFuture } = await import('./future-ui.ts');
+      future = createFuture({ layer, catalog, lang: () => lang, reducedMotion });
+      if (matchMedia('(min-width: 721px)').matches) ($('#future') as HTMLDetailsElement).open = true;
+    }
+    if (mode === 'future') future.enter();
+  } else future?.exit();
+}
+
 function setSpeed(index: number) {
   speedIndex = index;
   for (const button of document.querySelectorAll<HTMLButtonElement>('#speeds button')) button.setAttribute('aria-pressed', String(Number(button.dataset.speed) === index));
@@ -328,12 +355,17 @@ function applyLanguage() {
   for (const node of document.querySelectorAll<HTMLElement>('[data-i18n]')) node.textContent = t(node.dataset.i18n as StringKey);
   for (const node of document.querySelectorAll<HTMLElement>('[data-lang]')) node.hidden = node.dataset.lang !== lang;
   $('#language').textContent = t('language');
-  $('#lede').textContent = fill(t('lede'), { all: number(stats.drawn, lang), working: number(stats.counts.working + stats.counts.starlink, lang), starlink: number(stats.counts.starlink, lang) });
+  if (mode === 'future') {
+    $('[data-i18n="kicker"]').textContent = t('futureKicker');
+    $('#question').textContent = t('futureQuestion');
+    $('#lede').textContent = t('futureLede');
+  } else $('#lede').textContent = fill(t('lede'), { all: number(stats.drawn, lang), working: number(stats.counts.working + stats.counts.starlink, lang), starlink: number(stats.counts.starlink, lang) });
   const age = Date.now() - Date.parse(stats.fetched);
   $('#data-age').textContent = age > 3 * 86400e3 ? fill(t('orbitsFrom'), { date: new Date(stats.fetched).toLocaleDateString(lang === 'es' ? 'es-CL' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }) : '';
   map?.setLanguage?.(lang);
   clockText = '';
   if (catalog) { renderLegend(); renderLaunch(); renderInfo(); }
+  if (mode === 'future') future?.render();
 }
 
 function bindControls() {
@@ -354,6 +386,10 @@ function bindControls() {
   setSpeed(speedIndex);
   $('#now').addEventListener('click', () => { simTime = Date.now(); setSpeed(0); });
   for (const id of ['#altitude', '#inclination', '#count']) $(id).addEventListener('input', () => { previewing = true; renderLaunch(); });
+  $('#mode').addEventListener('click', e => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-mode]');
+    if (button) void setMode(button.dataset.mode as 'now' | 'future');
+  });
   $('#launch-button').addEventListener('click', launch);
   $('#clear').addEventListener('click', clearShells);
   $('#break').addEventListener('click', breakSelected);
@@ -393,7 +429,7 @@ async function main() {
   if (!initMap(import.meta.env.PUBLIC_MAPBOX_TOKEN ?? '')) { note('noToken'); return; }
   requestAnimationFrame(frame);
   // A light hook for checking the sky from the browser console.
-  Object.assign(window, { kessler: { get time() { return simTime; }, set time(v: number) { simTime = v; }, layer, catalog, get fragments() { return fragments; }, map, select, setSpeed } });
+  Object.assign(window, { kessler: { get time() { return simTime; }, set time(v: number) { simTime = v; }, layer, catalog, get fragments() { return fragments; }, map, select, setSpeed, setMode } });
 }
 
 main();
