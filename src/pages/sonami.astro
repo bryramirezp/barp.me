@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 
 const title = 'Sonami — How many minutes do you have? | barp.me';
-const description = 'A tsunami simulator on a real globe: the linear shallow-water equations solved on the GPU over NOAA’s ocean floor, from an Okada earthquake source. Press and hold the sea to set off an earthquake.';
+const description = 'A tsunami simulator on a real globe: the linear shallow-water equations solved on the GPU over NOAA’s ocean floor, from an Okada earthquake source. Press and hold a real fault to set off an earthquake.';
 const canonical = new URL('/sonami/', Astro.site);
 const image = new URL('/social-preview.png', Astro.site);
 ---
@@ -44,8 +44,13 @@ const image = new URL('/social-preview.png', Astro.site);
     <section class="intro" aria-labelledby="question">
       <p class="eyebrow accent-text" data-i18n="kicker">Tsunami simulator</p>
       <h1 id="question" data-i18n="question">How many minutes do you have?</h1>
-      <p class="instruction" data-i18n="instruction">Press and hold the sea to set off an earthquake.</p>
-      <p class="hint" data-i18n="holdHint">The longer you hold, the stronger it is.</p>
+      <p class="instruction" data-i18n="instruction">Press and hold a fault to set off an earthquake.</p>
+      <p class="hint" data-i18n="holdHint">The longer you hold, the more of it breaks.</p>
+      <p class="legend">
+        <span><i class="key subduction" aria-hidden="true"></i><span data-i18n="subduction">Subduction</span></span>
+        <span><i class="key transform" aria-hidden="true"></i><span data-i18n="transform">Transform</span></span>
+        <span><i class="key ridge" aria-hidden="true"></i><span data-i18n="ridge">Ridge</span></span>
+      </p>
       <details id="history" class="history">
         <summary data-i18n="history">Relive a historical tsunami</summary>
         <ul id="history-list"></ul>
@@ -54,7 +59,7 @@ const image = new URL('/social-preview.png', Astro.site);
 
     <div id="charge" class="charge" hidden aria-hidden="true">
       <span class="charge-ring"></span>
-      <span id="charge-label" class="charge-label mono"></span>
+      <span class="charge-text"><span id="charge-label" class="charge-label mono"></span><span id="charge-detail" class="charge-detail"></span></span>
     </div>
 
     <section id="bar" class="bar" hidden aria-label="Simulation">
@@ -79,7 +84,7 @@ const image = new URL('/social-preview.png', Astro.site);
       <div data-lang="en">
         <p>Sonami is a numerical model, the same kind that tsunami warning centres run, reduced to a size a browser can solve in seconds. Everything on the globe is computed while you watch; nothing is a pre-rendered animation.</p>
         <h3>1 · The earthquake</h3>
-        <p>An earthquake lifts and drops the seafloor. Sonami computes that movement with Okada’s (1985) analytical solution for a rectangular fault in an elastic half-space. The fault’s length and width follow the scaling relations of Blaser et al. (2010) for subduction thrusts; its slip releases the seismic moment of the magnitude, <var>M</var><sub>0</sub> = <var>μ</var><var>L</var><var>W</var><var>D</var>. The sea surface starts as a copy of the seafloor movement, smoothed to the grid’s resolution. The implementation reproduces the check values published in Okada’s paper.</p>
+        <p>An earthquake lifts and drops the seafloor. Sonami computes that movement with Okada’s (1985) analytical solution for a rectangular fault in an elastic half-space. The fault’s length and width follow the scaling relations of Blaser et al. (2010) for its kind of fault; its slip releases the seismic moment of the magnitude, <var>M</var><sub>0</sub> = <var>μ</var><var>L</var><var>W</var><var>D</var>. The sea surface starts as a copy of the seafloor movement, smoothed to the grid’s resolution. The implementation reproduces the check values published in Okada’s paper.</p>
         <h3>2 · The ocean</h3>
         <p>Depths come from NOAA’s ETOPO 2022 global relief model, averaged to cells of 0.25° (about 28 km), from 80° S to 80° N: 626 638 ocean cells.</p>
         <h3>3 · The physics</h3>
@@ -87,19 +92,18 @@ const image = new URL('/social-preview.png', Astro.site);
         <p class="equation">∂η/∂t + 1/(R cos φ) [∂M/∂λ + ∂(N cos φ)/∂φ] = 0<br />∂M/∂t + g h/(R cos φ) ∂η/∂λ − f N = 0<br />∂N/∂t + g h/R ∂η/∂φ + f M = 0</p>
         <p>η is the height of the sea surface, M and N the water flux east and north, h the depth, g gravity and f the Coriolis parameter. Their speed is √(g h): about 700 km/h over a 4 km deep ocean, slower near the coast. The equations are solved with finite differences on a staggered grid (leapfrog in time, the scheme of the TUNAMI and COMCOT models), on the GPU, with a time step of about 20 s set by the stability (CFL) condition. Coasts reflect the wave.</p>
         <h3>4 · Your earthquake and the arrivals</h3>
-        <p>Holding the sea sets the magnitude, from Mw 7.5 to 9.5. Sonami places a subduction thrust there: its size and slip follow from the magnitude, and its orientation from the slope of the seafloor, parallel to the nearest trench. A city lights up when the sea in front of it first moves by 1 cm; the time beside it is how long the wave took to get there.</p>
+        <p>The lines on the globe are the world’s plate boundaries from Bird’s PB2002 model (2003): subduction trenches, transform faults and spreading ridges. Pressing one breaks it, and holding makes the rupture run further along it; the magnitude follows from the rupture length with the scaling of Blaser et al. (2010) for that kind of fault, up to about the largest recorded on it (Mw 9.5 on a trench, about 8.2 on an oceanic transform, about 7 on a ridge, and no longer than the fault itself). On a trench the fault’s strike, dip and depth are read from the USGS Slab2 model of the subducting plate (Hayes et al., 2018); a ruptured trench is built from 40 km planes that follow its bends. Only a fault that lifts the seafloor makes a large tsunami: a transform fault slides sideways and barely moves the water. A city lights up when the sea in front of it first moves by 1 cm; the time beside it is how long the wave took to get there.</p>
         <h3>5 · Does it match reality?</h3>
-        <p>Arrival times from the model against the arrivals recorded by tide gauges and witnesses:</p>
-        <table id="validation-en"></table>
+        <div id="validation-en" class="validation"></div>
         <h3>6 · What it leaves out</h3>
         <p>Cells are 28 km wide, so bays, harbours and the last kilometres of a coast are not resolved; heights are offshore values, not how high the water runs up on land, which can be several times more. The equations are linear (no breaking or flooding), the fault is one or two planes with uniform slip, and short-wave dispersion is not modelled. <strong>Sonami is a learning tool, not a warning system: in a real earthquake follow your national warning service and move to high ground.</strong></p>
-        <p class="sources">Data: NOAA NCEI ETOPO 2022 (60″ surface elevation), USGS earthquake catalogue, NOAA NCEI tsunami runup database. Map: Mapbox, © OpenStreetMap contributors.</p>
+        <p class="sources">Data: NOAA NCEI ETOPO 2022 (60″ surface elevation), USGS earthquake catalogue, NOAA NCEI Global Historical Tsunami Database, PB2002 plate boundaries (Bird 2003, via github.com/fraxen/tectonicplates, ODC-By), USGS Slab2. Map: Mapbox, © OpenStreetMap contributors.</p>
       </div>
 
       <div data-lang="es" hidden>
         <p>Sonami es un modelo numérico, del mismo tipo que corren los centros de alerta de tsunamis, reducido a un tamaño que un navegador resuelve en segundos. Todo lo que ves en el globo se calcula mientras miras; nada es una animación pregrabada.</p>
         <h3>1 · El terremoto</h3>
-        <p>Un terremoto levanta y hunde el fondo marino. Sonami calcula ese movimiento con la solución analítica de Okada (1985) para una falla rectangular en un semiespacio elástico. El largo y el ancho de la falla siguen las leyes de escala de Blaser et al. (2010) para fallas de subducción; su deslizamiento libera el momento sísmico de la magnitud, <var>M</var><sub>0</sub> = <var>μ</var><var>L</var><var>W</var><var>D</var>. La superficie del mar parte como una copia del movimiento del fondo, suavizada a la resolución de la grilla. La implementación reproduce los valores de verificación publicados en el artículo de Okada.</p>
+        <p>Un terremoto levanta y hunde el fondo marino. Sonami calcula ese movimiento con la solución analítica de Okada (1985) para una falla rectangular en un semiespacio elástico. El largo y el ancho de la falla siguen las leyes de escala de Blaser et al. (2010) para su tipo de falla; su deslizamiento libera el momento sísmico de la magnitud, <var>M</var><sub>0</sub> = <var>μ</var><var>L</var><var>W</var><var>D</var>. La superficie del mar parte como una copia del movimiento del fondo, suavizada a la resolución de la grilla. La implementación reproduce los valores de verificación publicados en el artículo de Okada.</p>
         <h3>2 · El océano</h3>
         <p>Las profundidades vienen del modelo global de relieve ETOPO 2022 de NOAA, promediadas en celdas de 0,25° (unos 28 km), de 80° S a 80° N: 626 638 celdas de océano.</p>
         <h3>3 · La física</h3>
@@ -107,13 +111,12 @@ const image = new URL('/social-preview.png', Astro.site);
         <p class="equation">∂η/∂t + 1/(R cos φ) [∂M/∂λ + ∂(N cos φ)/∂φ] = 0<br />∂M/∂t + g h/(R cos φ) ∂η/∂λ − f N = 0<br />∂N/∂t + g h/R ∂η/∂φ + f M = 0</p>
         <p>η es la altura de la superficie del mar, M y N el flujo de agua hacia el este y el norte, h la profundidad, g la gravedad y f el parámetro de Coriolis. Su velocidad es √(g h): unos 700 km/h sobre un océano de 4 km de profundidad, menos cerca de la costa. Las ecuaciones se resuelven con diferencias finitas en una grilla escalonada (leapfrog en el tiempo, el esquema de los modelos TUNAMI y COMCOT), en la GPU, con un paso de tiempo de unos 20 s fijado por la condición de estabilidad (CFL). Las costas reflejan la ola.</p>
         <h3>4 · Tu terremoto y las llegadas</h3>
-        <p>Mantener presionado el mar fija la magnitud, de Mw 7,5 a 9,5. Sonami pone ahí una falla de subducción: su tamaño y su deslizamiento salen de la magnitud, y su orientación de la pendiente del fondo, paralela a la fosa más cercana. Una ciudad se enciende cuando el mar frente a ella se mueve 1 cm por primera vez; el tiempo a su lado es lo que tardó la ola en llegar.</p>
+        <p>Las líneas del globo son los límites de placas del mundo según el modelo PB2002 de Bird (2003): fosas de subducción, fallas transformantes y dorsales. Presionar una la rompe, y mantener la presión hace que la ruptura avance más a lo largo de ella; la magnitud sale del largo de la ruptura con las relaciones de Blaser et al. (2010) para ese tipo de falla, hasta cerca del mayor registrado en ella (Mw 9,5 en una fosa, cerca de 8,2 en una transformante oceánica, cerca de 7 en una dorsal, y nunca más largo que la propia falla). En una fosa, el rumbo, la inclinación y la profundidad de la falla se leen del modelo Slab2 del USGS de la placa que se hunde (Hayes et al., 2018); una fosa rota se arma con planos de 40 km que siguen sus curvas. Solo una falla que levanta el fondo del mar causa un tsunami grande: una transformante se desliza de lado y apenas mueve el agua. Una ciudad se enciende cuando el mar frente a ella se mueve 1 cm por primera vez; el tiempo a su lado es lo que tardó la ola en llegar.</p>
         <h3>5 · ¿Coincide con la realidad?</h3>
-        <p>Tiempos de llegada del modelo frente a las llegadas registradas por mareógrafos y testigos:</p>
-        <table id="validation-es"></table>
+        <div id="validation-es" class="validation"></div>
         <h3>6 · Lo que deja fuera</h3>
         <p>Las celdas miden 28 km, así que bahías, puertos y los últimos kilómetros de costa no se resuelven; las alturas son valores mar adentro, no cuánto sube el agua en tierra, que puede ser varias veces más. Las ecuaciones son lineales (sin rompiente ni inundación), la falla es uno o dos planos con deslizamiento uniforme y no se modela la dispersión de ondas cortas. <strong>Sonami es una herramienta para aprender, no un sistema de alerta: en un terremoto real sigue al servicio de alerta de tu país y sube a zonas altas.</strong></p>
-        <p class="sources">Datos: NOAA NCEI ETOPO 2022 (elevación de superficie 60″), catálogo de sismos del USGS, base de datos de tsunamis de NOAA NCEI. Mapa: Mapbox, © colaboradores de OpenStreetMap.</p>
+        <p class="sources">Datos: NOAA NCEI ETOPO 2022 (elevación de superficie 60″), catálogo de sismos del USGS, Global Historical Tsunami Database de NOAA NCEI, límites de placas PB2002 (Bird 2003, vía github.com/fraxen/tectonicplates, ODC-By), Slab2 del USGS. Mapa: Mapbox, © colaboradores de OpenStreetMap.</p>
       </div>
     </dialog>
 

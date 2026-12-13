@@ -11,6 +11,7 @@ export interface QuakeEvent {
   magnitude: number;
   epicentre: [number, number]; // lon, lat
   segments: FaultSegment[];
+  trace?: [number, number][]; // the ruptured stretch of a fault, for an earthquake set off on one
   note?: { en: string; es: string };
 }
 
@@ -67,10 +68,3 @@ export const EVENTS: QuakeEvent[] = [
 ];
 
 /** A user's earthquake: a thrust centred on the clicked point, oriented by the seafloor slope unless given. */
-export function customEvent(lat: number, lon: number, magnitude: number, strike: number): QuakeEvent {
-  return {
-    id: 'custom', name: { en: 'Your earthquake', es: 'Tu terremoto' }, place: { en: `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`, es: `${lat.toFixed(2)}°, ${lon.toFixed(2)}°` },
-    date: '', magnitude, epicentre: [lon, lat],
-    segments: [thrustFromMagnitude(magnitude, lat, lon, strike, 15)],
-  };
-}

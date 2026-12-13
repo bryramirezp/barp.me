@@ -1,9 +1,12 @@
-// Sonami: press and hold the sea to set off an earthquake; the tsunami model (solver-gpu.ts) carries the wave
-// across the globe, and each coastal city lights up with the time the wave took to reach it.
+// Sonami: press and hold a fault (a plate boundary) to break it; the longer the hold, the longer the rupture and the
+// larger the earthquake. The tsunami model (solver-gpu.ts) carries the wave across the globe, and each coastal city
+// lights up with the time the wave took to reach it.
 import mapboxgl from 'mapbox-gl';
-import { COLS, ROWS, LAT_SOUTH, LAT_NORTH, CELL_DEG, decodeDepth, stableTimeStep, nearestWetCell, rowOf, colOf } from './grid.ts';
+import { COLS, ROWS, decodeDepth, stableTimeStep, nearestWetCell, rowOf, colOf } from './grid.ts';
 import { initialSurface, type FaultSegment } from './okada.ts';
-import { EVENTS, customEvent, type QuakeEvent } from './events.ts';
+import { EVENTS, type QuakeEvent } from './events.ts';
+import { loadFaults, nearestFault, rupture, magnitudeRange, platesAt, faultFeatures, type Fault, type Rupture, type Snap } from './faults.ts';
+import { plateLabel } from './plates.ts';
 import { PLACES } from './places.ts';
 import { GpuTsunami, type ViewMode } from './solver-gpu.ts';
 import { STRINGS, duration, type Lang, type StringKey } from './i18n.ts';
@@ -11,7 +14,8 @@ import { renderValidation } from './validation.ts';
 
 const HORIZON = 24 * 3600; // s of simulated time per run
 const SPEED = 3600; // simulated seconds per real second
-const HOLD = { from: 7.5, to: 9.5, ms: 2400 }; // magnitude grows while the sea is held
+const HOLD_MS = 2600; // holding this long sweeps a fault's whole magnitude range
+const REACH_PX = 36; // a press snaps to the nearest fault this close on screen
 const MOVE_TOLERANCE = 8; // px: moving further turns the press into a drag of the globe
 const FRESH_MS = 1800; // a city just reached by the wave stays highlighted this long
 const MERCATOR_LAT = 85.051129;
@@ -36,6 +40,8 @@ let mode: ViewMode = 'wave';
 let placeCells: number[] = [];
 let reached: Float32Array; // arrival time per place, -1 until the wave gets there
 let freshUntil: Float64Array;
+let faults: Fault[] = [];
+let holdTrace: [number, number][] | null = null; // the rupture growing under a held press
 
 // ---------- data ----------
 
@@ -48,25 +54,6 @@ async function loadDepth(): Promise<Float32Array> {
     bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   }
   return decodeDepth(bytes);
-}
-
-const isSea = (lat: number, lon: number) => lat > LAT_SOUTH && lat < LAT_NORTH && depth[rowOf(lat) * COLS + colOf(lon)] > 0;
-
-/** Strike of a thrust whose fault dips toward shallower water (as a subducting plate does under a coast). */
-function slopeStrike(lat: number, lon: number): number {
-  const row = rowOf(lat), col = colOf(lon), k = 4;
-  const box = (dr: number, dc: number) => {
-    let sum = 0;
-    for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) {
-      const rr = Math.min(ROWS - 1, Math.max(0, row + dr + r));
-      sum += depth[rr * COLS + (col + dc + c + COLS) % COLS];
-    }
-    return sum / 9;
-  };
-  const kmEast = 111.2 * CELL_DEG * Math.cos(lat * RAD), kmNorth = 111.2 * CELL_DEG;
-  const gE = (box(0, k) - box(0, -k)) / (2 * k * kmEast), gN = (box(k, 0) - box(-k, 0)) / (2 * k * kmNorth);
-  if (Math.hypot(gE, gN) < 1) return 0; // under 1 m per km: no clear trench, face north
-  return Math.round((Math.atan2(-gE, -gN) / RAD - 90 + 360) % 360);
 }
 
 /** Surface projection of a fault plane: four corners as [lon, lat]. */
@@ -85,6 +72,13 @@ function startEvent(next: QuakeEvent) {
   event = next;
   eta0 = initialSurface(depth, event.segments);
   sim.load(eta0);
+  if (event.id === 'custom') {
+    let lift = 0;
+    for (const v of eta0) lift = Math.max(lift, Math.abs(v));
+    if (lift < 0.01) announce(t('noTsunami'), 7000);
+    else if (lift < 0.3) announce(t('smallTsunami').replace('{cm}', String(Math.round(lift * 100))), 7000);
+    else announce('');
+  }
   reached.fill(-1);
   freshUntil.fill(0);
   mode = 'wave';
@@ -154,7 +148,8 @@ function refreshWave() {
   if (phase !== 'running') map.once('render', () => { waveIdle = requestAnimationFrame(() => { if (phase !== 'running') waveSource?.pause(); }); });
 }
 
-const restingZoom = () => Math.max(1.2, Math.log2((1.15 * (innerHeight || 700) * Math.PI) / 512) - 0.2);
+// The whole globe in view, a little larger than the screen's shorter side, so the faults on it are visible.
+const restingZoom = () => Math.max(0.6, Math.log2((1.15 * Math.min(innerHeight || 700, (innerWidth || 700) * 1.35) * Math.PI) / 512) - 0.2);
 type GeoData = Parameters<mapboxgl.GeoJSONSource['setData']>[0];
 const emptyCollection = (): GeoData => ({ type: 'FeatureCollection', features: [] });
 
@@ -164,7 +159,7 @@ function initMap(token: string): boolean {
   try {
     map = new mapboxgl.Map({
       container: 'map', accessToken: token, style: 'mapbox://styles/mapbox/dark-v11', projection: 'globe',
-      center: start?.epicentre ?? [-150, -5], zoom: restingZoom(), maxZoom: 8, attributionControl: false, language: lang,
+      center: start?.epicentre ?? [-100, -15], zoom: restingZoom(), maxZoom: 8, attributionControl: false, language: lang,
       doubleClickZoom: false,
     });
   } catch { map = null; return false; }
@@ -179,8 +174,16 @@ function initMap(token: string): boolean {
     });
     map.addLayer({ id: 'sonami-wave', type: 'raster', source: 'sonami-wave', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, labels);
     waveSource = map.getSource('sonami-wave') as mapboxgl.CanvasSource;
+    const kind = ['get', 'kind'];
+    map.addSource('sonami-faults', { type: 'geojson', data: { type: 'FeatureCollection', features: faultFeatures(faults) } });
+    map.addLayer({ id: 'sonami-faults', type: 'line', source: 'sonami-faults', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: {
+      'line-color': ['match', kind, 'subduction', '#ed4e22', 'convergent', '#ff8a5c', 'transform', '#c9d2e3', '#6fa8ff'],
+      'line-opacity': ['match', kind, 'subduction', 0.85, 'convergent', 0.6, 0.55],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 1, ['match', kind, 'subduction', 1.6, 1], 5, ['match', kind, 'subduction', 3, 1.8]] } }, labels);
     map.addSource('sonami-rupture', { type: 'geojson', data: emptyCollection() });
     map.addLayer({ id: 'sonami-rupture-line', type: 'line', source: 'sonami-rupture', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': '#ed4e22', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } });
+    map.addLayer({ id: 'sonami-rupture-glow', type: 'line', source: 'sonami-rupture', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff6a3d', 'line-width': 14, 'line-opacity': 0.3, 'line-blur': 6 } });
+    map.addLayer({ id: 'sonami-rupture-trace', type: 'line', source: 'sonami-rupture', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff1e8', 'line-width': 3 } });
     map.addLayer({ id: 'sonami-epicentre', type: 'circle', source: 'sonami-rupture', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 4, 'circle-color': '#ed4e22', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     map.addSource('sonami-places', { type: 'geojson', data: emptyCollection() });
     map.addLayer({ id: 'sonami-place-halo', type: 'circle', source: 'sonami-places', filter: ['get', 'fresh'], paint: {
@@ -196,15 +199,22 @@ function initMap(token: string): boolean {
     renderRupture(); renderPlaces(); refreshWave();
   });
   map.on('error', e => console.warn('Mapbox:', e.error?.message));
-  bindHold(map.getCanvasContainer(), (x, y) => { const p = map!.unproject([x, y]); return { lat: p.lat, lon: p.lng }; });
+  bindHold(map.getCanvasContainer(),
+    (x, y) => { const p = map!.unproject([x, y]); return { lat: p.lat, lon: p.lng }; },
+    (lon, lat) => { const p = map!.project([lon, lat]); return { x: p.x, y: p.y }; },
+    lat => REACH_PX * (40075 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** map!.getZoom()));
   return true;
 }
 
 function renderRupture() {
-  const source = map?.getSource('sonami-rupture') as mapboxgl.GeoJSONSource | undefined;
+  if (!map) { flatRedraw(); return; }
+  const source = map.getSource('sonami-rupture') as mapboxgl.GeoJSONSource | undefined;
   if (!source) return;
+  const line = (coordinates: [number, number][]) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates } });
+  if (holdTrace) { source.setData({ type: 'FeatureCollection', features: [line(holdTrace)] }); return; }
   source.setData(event ? { type: 'FeatureCollection', features: [
-    ...event.segments.map(s => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [ruptureOutline(s)] } })),
+    // A fault rupture shows the stretch that broke; a historical source, its published planes.
+    ...(event.trace ? [line(event.trace)] : event.segments.map(s => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [ruptureOutline(s)] } }))),
     { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: event.epicentre } },
   ] } : emptyCollection());
 }
@@ -247,14 +257,32 @@ function initFlat() {
     }
   }
   ctx.putImageData(image, 0, 0);
+  const colors: Record<string, string> = { subduction: 'rgba(237, 78, 34, 0.85)', convergent: 'rgba(255, 138, 92, 0.6)', transform: 'rgba(201, 210, 227, 0.45)', ridge: 'rgba(111, 168, 255, 0.45)' };
+  for (const f of faults) { ctx.strokeStyle = colors[f.kind]; ctx.lineWidth = f.kind === 'subduction' ? 1.6 : 1; flatPath(ctx, f.points); ctx.stroke(); }
   $('#map').append(flat);
   $('#map-note').hidden = false;
+  const frame = () => { const box = flat!.getBoundingClientRect(), side = Math.min(box.width, box.height); return { box, side, left: (box.width - side) / 2, top: (box.height - side) / 2 }; };
   bindHold(flat, (x, y) => {
-    const box = flat!.getBoundingClientRect(), side = Math.min(box.width, box.height);
-    const u = (x - (box.width - side) / 2) / side, v = (y - (box.height - side) / 2) / side;
+    const { side, left, top } = frame(), u = (x - left) / side, v = (y - top) / side;
     return u < 0 || u > 1 || v < 0 || v > 1 ? null : { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * v))) / RAD, lon: -180 + 360 * u };
-  });
+  }, (lon, lat) => {
+    const { side, left, top } = frame(), [u, v] = mercator(lon, lat);
+    return { x: left + u * side, y: top + v * side };
+  }, () => (REACH_PX * 40075) / Math.min(flat!.clientWidth, flat!.clientHeight));
   flatRedraw();
+}
+/** Web Mercator position of a place as fractions of the flat map. */
+const mercator = (lon: number, lat: number): [number, number] =>
+  [(lon + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (Math.max(-85, Math.min(85, lat)) * RAD) / 2)) / Math.PI) / 2];
+function flatPath(ctx: CanvasRenderingContext2D, points: [number, number][]) {
+  const size = ctx.canvas.width;
+  ctx.beginPath();
+  const wrap = (lon: number) => ((lon + 540) % 360) - 180;
+  points.forEach(([lon, lat], k) => {
+    const [u, v] = mercator(wrap(lon), lat);
+    const jump = k > 0 && Math.abs(wrap(lon) - wrap(points[k - 1][0])) > 180;
+    if (k === 0 || jump) ctx.moveTo(u * size, v * size); else ctx.lineTo(u * size, v * size);
+  });
 }
 function flatRedraw() {
   if (!flat || !sim) return;
@@ -262,41 +290,61 @@ function flatRedraw() {
   if (flatBase) ctx.drawImage(flatBase, 0, 0);
   ctx.drawImage(sim.canvas, 0, 0, flat.width, flat.height);
   const dot = (lon: number, lat: number, color: string, radius: number) => {
-    const x = ((lon + 180) / 360) * flat!.width, y = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / Math.PI) / 2) * flat!.height;
-    ctx.beginPath(); ctx.arc(x, y, radius, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill();
+    const [u, v] = mercator(lon, lat);
+    ctx.beginPath(); ctx.arc(u * flat!.width, v * flat!.height, radius, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill();
   };
+  const trace = holdTrace ?? event?.trace;
+  if (trace) { ctx.strokeStyle = '#fff1e8'; ctx.lineWidth = 3; flatPath(ctx, trace); ctx.stroke(); }
   PLACES.forEach((p, k) => dot(p.lon, p.lat, reached?.[k] >= 0 ? '#ffb46b' : '#8d97a8', reached?.[k] >= 0 ? 3 : 2));
   if (event) dot(event.epicentre[0], event.epicentre[1], '#ed4e22', 4);
 }
 
 // ---------- press and hold ----------
 
-function bindHold(target: HTMLElement, locate: (x: number, y: number) => { lat: number; lon: number } | null) {
-  const charge = $('#charge'), label = $('#charge-label');
-  let hold: { id: number; x: number; y: number; started: number; lat: number; lon: number; sea: boolean } | null = null;
+function bindHold(
+  target: HTMLElement,
+  locate: (x: number, y: number) => { lat: number; lon: number } | null,
+  project: (lon: number, lat: number) => { x: number; y: number },
+  reachKm: (lat: number) => number,
+) {
+  const charge = $('#charge'), label = $('#charge-label'), detail = $('#charge-detail');
+  let hold: { id: number; x: number; y: number; started: number; snap: Snap | null; range: [number, number] } | null = null;
+  let current: Rupture | null = null;
   let raf = 0;
   const magnitude = () => {
-    const share = Math.min(1, (performance.now() - (hold?.started ?? 0)) / HOLD.ms);
-    return Math.round((HOLD.from + (HOLD.to - HOLD.from) * (1 - (1 - share) ** 2)) * 10) / 10;
+    const [low, high] = hold!.range, share = Math.min(1, (performance.now() - hold!.started) / HOLD_MS);
+    return Math.round((low + (high - low) * (1 - (1 - share) ** 2)) * 10) / 10;
   };
   const draw = () => {
-    if (!hold) return;
-    const mw = magnitude(), share = (mw - HOLD.from) / (HOLD.to - HOLD.from);
-    charge.style.setProperty('--size', `${28 + share * 150}px`);
+    if (!hold?.snap) return;
+    const mw = magnitude(), [low, high] = hold.range;
+    if (!current || current.mw !== mw) {
+      current = rupture(hold.snap.fault, hold.snap.along, mw);
+      holdTrace = current.trace;
+      renderRupture();
+    }
+    const box = target.getBoundingClientRect(), at = project(hold.snap.lon, hold.snap.lat);
+    charge.style.left = `${box.left + at.x}px`;
+    charge.style.top = `${box.top + at.y}px`;
+    charge.style.setProperty('--size', `${24 + ((mw - low) / Math.max(0.1, high - low)) * 120}px`);
     label.textContent = `Mw ${mw.toFixed(1)}`;
+    detail.textContent = `${t(hold.snap.fault.kind)} · ${Math.round(current.to - current.from)} km`;
     raf = requestAnimationFrame(draw);
   };
-  const cancel = () => { hold = null; cancelAnimationFrame(raf); charge.hidden = true; };
+  const cancel = () => {
+    hold = null; current = null;
+    cancelAnimationFrame(raf);
+    charge.hidden = true;
+    if (holdTrace) { holdTrace = null; renderRupture(); }
+  };
   target.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0 || !depth || !sim) return;
+    if (!e.isPrimary || e.button !== 0 || !depth || !sim || !faults.length) return;
     const box = target.getBoundingClientRect();
     const at = locate(e.clientX - box.left, e.clientY - box.top);
     if (!at) return;
-    const sea = isSea(at.lat, at.lon);
-    hold = { id: e.pointerId, x: e.clientX, y: e.clientY, started: performance.now(), ...at, sea };
-    if (!sea) return;
-    charge.style.left = `${e.clientX}px`;
-    charge.style.top = `${e.clientY}px`;
+    const snap = nearestFault(faults, at.lat, at.lon, Math.min(600, Math.max(30, reachKm(at.lat))));
+    hold = { id: e.pointerId, x: e.clientX, y: e.clientY, started: performance.now(), snap, range: snap ? magnitudeRange(snap.fault) : [0, 0] };
+    if (!snap) return;
     charge.hidden = false;
     draw();
   });
@@ -305,10 +353,15 @@ function bindHold(target: HTMLElement, locate: (x: number, y: number) => { lat: 
   });
   addEventListener('pointerup', e => {
     if (!hold || e.pointerId !== hold.id) return;
-    const { lat, lon, sea } = hold, mw = magnitude();
+    const snap = hold.snap, broken = snap ? current ?? rupture(snap.fault, snap.along, magnitude()) : null;
     cancel();
-    if (!sea) { announce(t('land')); return; }
-    startEvent(customEvent(lat, lon, mw, slopeStrike(lat, lon)));
+    if (!snap || !broken) { announce(t('noFault')); return; }
+    const pair = platesAt(snap.fault, snap.along), kind = snap.fault.kind;
+    startEvent({
+      id: 'custom', date: '', magnitude: broken.mw, epicentre: [snap.lon, snap.lat], segments: broken.segments, trace: broken.trace,
+      name: { en: plateLabel(pair, 'en'), es: plateLabel(pair, 'es') },
+      place: { en: STRINGS.en[kind], es: STRINGS.es[kind] },
+    });
   });
   addEventListener('pointercancel', cancel);
   target.addEventListener('contextmenu', e => e.preventDefault());
@@ -317,10 +370,10 @@ function bindHold(target: HTMLElement, locate: (x: number, y: number) => { lat: 
 // ---------- interface ----------
 
 let announceTimer = 0;
-function announce(message: string) {
+function announce(message: string, ms = 3500) {
   $('#status').textContent = message;
   clearTimeout(announceTimer);
-  if (message) announceTimer = window.setTimeout(() => { $('#status').textContent = ''; }, 3500);
+  if (message) announceTimer = window.setTimeout(() => { $('#status').textContent = ''; }, ms);
 }
 
 function updateClock() {
@@ -334,8 +387,8 @@ function updateBar() {
   bar.hidden = !event;
   bar.dataset.phase = phase;
   if (!event) return;
-  $('#event-name').textContent = event.id === 'custom' ? t('yours') : event.name[lang];
-  $('#event-magnitude').textContent = `Mw ${event.magnitude.toFixed(1)}`;
+  $('#event-name').textContent = event.name[lang];
+  $('#event-magnitude').textContent = event.id === 'custom' ? `${event.place[lang]} · Mw ${event.magnitude.toFixed(1)}` : `Mw ${event.magnitude.toFixed(1)}`;
   const button = $<HTMLButtonElement>('#toggle');
   button.textContent = phase === 'running' ? t('pause') : phase === 'paused' ? t('resume') : t('replay');
   $('#peak').hidden = phase !== 'done';
@@ -395,7 +448,7 @@ async function main() {
   renderValidation();
   applyLanguage();
   bindControls();
-  try { depth = await loadDepth(); } catch { $('#map-note').textContent = t('loadFailed'); $('#map-note').hidden = false; return; }
+  try { [depth, faults] = await Promise.all([loadDepth(), loadFaults()]); } catch { $('#map-note').textContent = t('loadFailed'); $('#map-note').hidden = false; return; }
   try { sim = new GpuTsunami(depth, stableTimeStep(depth), matchMedia('(max-width: 720px)').matches ? 1024 : 2048); }
   catch { $('#map-note').textContent = t('noGpu'); $('#map-note').hidden = false; return; }
   placeCells = PLACES.map(p => nearestWetCell(depth, p.lat, p.lon));
@@ -407,7 +460,7 @@ async function main() {
   if (start) startEvent(start);
   requestAnimationFrame(frame);
   // A light hook for checking the model from the browser console.
-  Object.assign(window, { sonami: { get time() { return sim.time; }, get phase() { return phase; }, arrivals: () => PLACES.map((p, k) => ({ name: p.name, arrival: reached[k] })).filter(p => p.arrival >= 0) } });
+  Object.assign(window, { sonami: { get time() { return sim.time; }, get phase() { return phase; }, project: (lon: number, lat: number) => map?.project([lon, lat]), arrivals: () => PLACES.map((p, k) => ({ name: p.name, arrival: reached[k] })).filter(p => p.arrival >= 0) } });
 }
 
 main();

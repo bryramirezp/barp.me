@@ -8,7 +8,7 @@ import vox0Screenshot from '../assets/vox0-screenshot.png';
 import rumbot1Screenshot from '../assets/rumbot1-screenshot.png';
 // Atlas view of https://atlas.caracara-plancus.workers.dev/, captured on 2026-12-04.
 import caracaraScreenshot from '../assets/caracara-plancus-screenshot.png';
-// Sonami at /sonami/ during the 2011 Tōhoku run (+8 h 05 min), captured in English.
+// Sonami at /sonami/: a Mw 9.1 rupture held on the Peru-Chile trench off central Chile, +4 h 19 min, captured in English.
 import sonamiScreenshot from '../assets/sonami-screenshot.jpg';
 
 const year = new Date().getFullYear();
@@ -75,7 +75,7 @@ const experience = [
             <p class="eyebrow project-category">Simulation</p>
             <h3 id="sonami-heading">Sonami</h3>
             <p class="project-tagline">How many minutes do you have?</p>
-            <p class="project-description">Press and hold the sea to set off an earthquake, then watch the tsunami cross a real globe and light up each city it reaches. The shallow-water equations run on the GPU over NOAA’s ocean floor, checked against tide-gauge records of 1960, 2004 and 2011.</p>
+            <p class="project-description">Press and hold one of Earth’s real faults to break it, then watch the tsunami cross the globe and light up each city it reaches. The shallow-water equations run on the GPU over NOAA’s ocean floor, from fault geometry in USGS Slab2, checked against 989 tide-gauge and buoy arrivals from NOAA.</p>
             <ul class="project-tags" aria-label="Sonami features">
               <li>Browser</li>
               <li>Mapbox</li>
@@ -87,10 +87,10 @@ const experience = [
           </div>
           <figure class="project-visual">
             <div class="screenshot-stage">
-              <div class="visual-label eyebrow"><span>Sonami</span><span>Tōhoku 2011</span></div>
+              <div class="visual-label eyebrow"><span>Sonami</span><span>Peru–Chile trench</span></div>
               <Image
                 src={sonamiScreenshot}
-                alt="Sonami: the 2011 Tōhoku tsunami spreading across the Pacific on a dark globe, eight hours in, with each city it has reached labelled with the time the wave took."
+                alt="Sonami: plate boundaries drawn on a dark globe, with a magnitude 9.1 rupture along the trench off central Chile and its tsunami crossing the Pacific four hours in, each coastal city labelled with the time the wave took to reach it."
                 width={800}
                 height={500}
                 class="app-screenshot wide"
