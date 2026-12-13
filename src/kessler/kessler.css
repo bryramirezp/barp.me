@@ -27,7 +27,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mono { font-family: var(--mono); }
 .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .accent-text { color: var(--accent); }
-.panel { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.panel { background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 
 .map { position: fixed; inset: 0; background: var(--space); }
 .map-note { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); z-index: 3; padding: 8px 16px; background: var(--glass); border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
@@ -58,7 +58,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.3); }
 .instruction { margin-top: 14px; font-size: 13px; color: var(--muted); }
 
 /* A selected object */
-.info { position: fixed; z-index: 3; left: 24px; bottom: 88px; width: min(320px, calc(100vw - 48px)); padding: 14px 16px 16px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.info { position: fixed; z-index: 3; left: 24px; bottom: 88px; width: min(320px, calc(100vw - 48px)); padding: 14px 16px 16px; background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .info-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .info-kind { --dot: #fff; display: flex; align-items: center; gap: 6px; }
 .info-kind::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); }
@@ -73,7 +73,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.3); }
 .info-mass { margin-top: 8px; font-size: 11.5px; color: var(--faint); }
 
 /* Launching */
-.launch { position: fixed; z-index: 3; top: 64px; right: 16px; width: 340px; max-height: calc(100vh - 140px); overflow-y: auto; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.launch { position: fixed; z-index: 3; top: 64px; right: 16px; width: 340px; max-height: calc(100vh - 140px); overflow-y: auto; background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .launch summary { list-style: none; cursor: pointer; padding: 12px 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
 .launch summary::-webkit-details-marker { display: none; }
 .launch summary::after { content: '+'; font-family: var(--mono); color: var(--muted); }
@@ -107,7 +107,7 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.3); }
 .note { font-size: 11.5px; color: var(--faint); }
 
 /* Time */
-.timebar { position: fixed; z-index: 2; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center; }
+.timebar { position: fixed; z-index: 2; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center; }
 .clock-wrap { display: flex; flex-direction: column; line-height: 1.2; }
 .clock { font-size: 14px; color: var(--ink); white-space: nowrap; }
 .data-age { font-size: 10.5px; color: var(--warm); }
@@ -149,15 +149,21 @@ button.chip:hover { border-color: rgba(255, 255, 255, 0.3); }
   .chip { padding: 2px 6px; font-size: 11px; }
   .instruction { display: none; }
   .intro::before { content: ''; position: fixed; z-index: -1; inset: 0 0 auto; height: 230px; background: linear-gradient(rgba(3, 4, 10, 0.92) 60%, transparent); pointer-events: none; }
-  .launch { top: auto; bottom: 92px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 260px); }
+  /* Panels stack over the legend and each other here: blur alone still lets bright text show through. */
+  .launch, .info { background: rgba(8, 11, 19, 0.96); }
+  /* The bottom 34px is left to the map's logo and attribution, which Mapbox requires to stay visible. */
+  .launch { top: auto; bottom: 116px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 284px); }
   .launch summary { padding: 10px 14px; }
-  .info { left: 12px; right: 12px; width: auto; bottom: 92px; z-index: 4; }
-  .timebar { left: 12px; right: 12px; bottom: 10px; transform: none; max-width: none; display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 6px 8px; }
+  .info { left: 12px; right: 12px; width: auto; bottom: 116px; z-index: 4; }
+  .timebar { left: 12px; right: 12px; bottom: 34px; transform: none; max-width: none; display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 6px 8px; }
   .clock-wrap { align-self: center; }
   .clock { font-size: 12px; }
   .speeds { grid-column: 1 / -1; grid-row: 2; }
   .speeds button { flex: 1; padding: 5px 2px; font-size: 10px; }
   .timebar #now { padding: 4px 8px; }
-  .status { bottom: 148px; }
-  .mapboxgl-ctrl-bottom-right { bottom: 140px; }
+  .status { bottom: 172px; }
+  /* Five columns do not fit: the table scrolls on its own instead of pushing the whole dialog sideways. */
+  .about { padding: 18px 16px; }
+  .about table { display: block; overflow-x: auto; font-size: 12px; }
+  .about th, .about td { padding: 6px 6px; }
 }
