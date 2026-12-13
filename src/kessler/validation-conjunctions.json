@@ -1,0 +1,93 @@
+{
+ "reference": "2026-12-13T22:32:00.000Z",
+ "hours": 6,
+ "stepSeconds": 5,
+ "objects": 30030,
+ "minSpeedKms": 0.5,
+ "thresholds": [
+  {
+   "missKm": 1,
+   "countedPerDay": 1512,
+   "medianSpeedKms": 12.03,
+   "modelPerDay": 9530,
+   "modelPerDayAtMeasuredSpeed": 11463.7,
+   "pairKinds": {
+    "starlink–working": 352,
+    "debris–debris": 340,
+    "starlink–starlink": 316,
+    "debris–working": 140,
+    "working–working": 76,
+    "dead–debris": 76,
+    "debris–starlink": 52,
+    "dead–starlink": 36,
+    "debris–rocket": 28,
+    "dead–working": 24,
+    "dead–rocket": 20,
+    "rocket–working": 16,
+    "rocket–starlink": 12,
+    "debris–unknown": 8,
+    "dead–dead": 8,
+    "rocket–unknown": 4,
+    "unknown–working": 4
+   },
+   "byShell50km": {
+    "350": 28,
+    "450": 756,
+    "500": 56,
+    "550": 32,
+    "600": 60,
+    "650": 52,
+    "700": 72,
+    "750": 112,
+    "800": 84,
+    "850": 48,
+    "900": 52,
+    "950": 52
+   }
+  },
+  {
+   "missKm": 5,
+   "countedPerDay": 55748,
+   "medianSpeedKms": 12.43,
+   "modelPerDay": 238250.3,
+   "modelPerDayAtMeasuredSpeed": 296203.6,
+   "pairKinds": {
+    "starlink–starlink": 25560,
+    "starlink–working": 9892,
+    "debris–debris": 7120,
+    "debris–working": 3212,
+    "working–working": 2028,
+    "dead–debris": 1688,
+    "debris–starlink": 1300,
+    "debris–rocket": 1280,
+    "debris–unknown": 704,
+    "dead–starlink": 656,
+    "rocket–starlink": 644,
+    "dead–working": 492,
+    "rocket–working": 464,
+    "dead–rocket": 192,
+    "dead–dead": 156,
+    "unknown–working": 104,
+    "rocket–rocket": 76,
+    "rocket–unknown": 64,
+    "dead–unknown": 56,
+    "starlink–unknown": 40,
+    "unknown–unknown": 20
+   },
+   "byShell50km": {
+    "350": 952,
+    "450": 37384,
+    "500": 1232,
+    "550": 1060,
+    "600": 1412,
+    "650": 808,
+    "700": 1460,
+    "750": 3076,
+    "800": 2656,
+    "850": 1512,
+    "900": 864,
+    "950": 740
+   }
+  }
+ ]
+}

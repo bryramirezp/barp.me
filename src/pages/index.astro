@@ -8,6 +8,8 @@ import vox0Screenshot from '../assets/vox0-screenshot.png';
 import rumbot1Screenshot from '../assets/rumbot1-screenshot.png';
 // Atlas view of https://atlas.caracara-plancus.workers.dev/, captured on 2026-12-04.
 import caracaraScreenshot from '../assets/caracara-plancus-screenshot.png';
+// Kessler at /kessler/: a million-satellite constellation launched at 480 km over the catalogue as downloaded on 2026-12-13, captured in English.
+import kesslerScreenshot from '../assets/kessler-screenshot.jpg';
 // Sonami at /sonami/: a Mw 9.1 rupture held on the Peru-Chile trench off central Chile, +4 h 19 min, captured in English.
 import sonamiScreenshot from '../assets/sonami-screenshot.jpg';
 // Atlas view of https://bateleur.caracara-plancus.workers.dev/, captured on 2026-12-13.
@@ -59,7 +61,36 @@ const experience = [
           </div>
 
           <div class="sphere-panel" aria-live="polite">
-            <article class="project" aria-labelledby="sonami-heading" data-card data-number="01" data-name="Sonami">
+            <article class="project" aria-labelledby="kessler-heading" data-card data-number="01" data-name="Kessler">
+              <div class="project-copy">
+                <p class="eyebrow project-category">Simulation</p>
+                <h3 id="kessler-heading">Kessler</h3>
+                <p class="project-tagline">How many more fit?</p>
+                <p class="project-description">Every one of the 32,726 objects with a public orbit, moved along it on the GPU by SGP4’s core in a three.js layer on a Mapbox globe. Launch a constellation to see how crowded its shell gets, checked against the close passes counted in the real sky, or break a satellite with NASA’s breakup model and watch the debris spread.</p>
+                <div class="project-links">
+                  <a class="text-link" href="/kessler/" aria-label="Open Kessler, the orbital capacity simulator">Open simulator <Arrow /></a>
+                </div>
+              </div>
+              <figure class="project-visual">
+                <div class="screenshot-stage">
+                  <div class="visual-label eyebrow"><span>Kessler</span><span>1,000,000 at 480 km</span></div>
+                  <Image
+                    src={kesslerScreenshot}
+                    alt="Kessler: a dark globe ringed by the catalogue’s satellites and debris, wrapped in a green shell of a million hypothetical satellites at 480 km, with the launch panel showing the passes and collisions they would cause."
+                    width={800}
+                    height={500}
+                    class="app-screenshot wide"
+                    data-three-bend
+                    loading="lazy"
+                    decoding="async"
+                    format="webp"
+                  />
+                  <figcaption>Every orbit is worked out in your browser.</figcaption>
+                </div>
+              </figure>
+            </article>
+
+            <article class="project" aria-labelledby="sonami-heading" data-card data-number="02" data-name="Sonami" hidden>
               <div class="project-copy">
                 <p class="eyebrow project-category">Simulation</p>
                 <h3 id="sonami-heading">Sonami</h3>
@@ -88,7 +119,7 @@ const experience = [
               </figure>
             </article>
 
-            <article class="project" aria-labelledby="caracara-heading" data-card data-number="02" data-name="Caracara plancus" hidden>
+            <article class="project" aria-labelledby="caracara-heading" data-card data-number="03" data-name="Caracara plancus" hidden>
               <div class="project-copy">
                 <p class="eyebrow project-category">Web application</p>
                 <h3 id="caracara-heading">Caracara plancus</h3>
@@ -117,7 +148,7 @@ const experience = [
               </figure>
             </article>
 
-            <article class="project" aria-labelledby="rumbot1-heading" data-card data-number="03" data-name="RumboT1" hidden>
+            <article class="project" aria-labelledby="rumbot1-heading" data-card data-number="04" data-name="RumboT1" hidden>
               <div class="project-copy">
                 <p class="eyebrow project-category">Personal project</p>
                 <h3 id="rumbot1-heading">RumboT1</h3>
@@ -146,7 +177,7 @@ const experience = [
               </figure>
             </article>
 
-            <article class="project" aria-labelledby="vox0-heading" data-card data-number="04" data-name="Vox0" hidden>
+            <article class="project" aria-labelledby="vox0-heading" data-card data-number="05" data-name="Vox0" hidden>
               <div class="project-copy">
                 <p class="eyebrow project-category">Personal project</p>
                 <h3 id="vox0-heading">Vox0</h3>
@@ -176,7 +207,7 @@ const experience = [
               </figure>
             </article>
 
-            <article class="project" aria-labelledby="bateleur-heading" data-card data-number="05" data-name="Bateleur" hidden>
+            <article class="project" aria-labelledby="bateleur-heading" data-card data-number="06" data-name="Bateleur" hidden>
               <div class="project-copy">
                 <p class="eyebrow project-category">Web application</p>
                 <h3 id="bateleur-heading">Bateleur</h3>

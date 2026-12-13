@@ -1,0 +1,170 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+
+const title = 'Kessler — How many more fit? | barp.me';
+const description = 'Every catalogued object in orbit on a real globe, moved by its orbit on the GPU. Launch a constellation and see how crowded its shell gets, or break a satellite with NASA’s breakup model and watch the debris spread.';
+const canonical = new URL('/kessler/', Astro.site);
+const image = new URL('/social-preview.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#03040a" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/kessler/catalog.bin.gz" as="fetch" crossorigin="anonymous" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="barp.me" />
+    <meta property="og:title" content="Kessler — How many more fit?" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div id="map" class="map"></div>
+    <p id="map-note" class="map-note" hidden></p>
+
+    <header class="topbar">
+      <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-i18n="back">barp.me</span></a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span class="crumb-current">Kessler</span>
+      <div class="topbar-actions">
+        <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
+        <button id="language" class="ghost" type="button">Español</button>
+      </div>
+    </header>
+
+    <section class="intro" aria-labelledby="question">
+      <p class="eyebrow accent-text" data-i18n="kicker">Orbital capacity</p>
+      <h1 id="question" data-i18n="question">How many more fit?</h1>
+      <p id="lede" class="lede"></p>
+      <div id="legend" class="legend" role="group" aria-label="Show or hide"></div>
+      <p class="instruction" data-i18n="instruction">Click any dot to see what it is.</p>
+    </section>
+
+    <aside id="info" class="info" hidden aria-live="polite">
+      <div class="info-head">
+        <div>
+          <p id="info-kind" class="eyebrow info-kind"></p>
+          <h2 id="info-name"></h2>
+          <p id="info-id" class="mono info-id"></p>
+        </div>
+        <button id="info-close" class="ghost" type="button" data-i18n="close">Close</button>
+      </div>
+      <dl>
+        <div><dt data-i18n="orbit">Orbit</dt><dd id="info-orbit" class="mono"></dd></div>
+        <div><dt data-i18n="period">Period</dt><dd id="info-period" class="mono"></dd></div>
+      </dl>
+      <button id="break" class="danger" type="button" data-i18n="breakIt">Break it</button>
+      <p id="info-mass" class="info-mass"></p>
+    </aside>
+
+    <details id="launch" class="launch">
+      <summary data-i18n="launchTitle">Launch a constellation</summary>
+      <div class="launch-body">
+        <div class="scale-wrap">
+          <p class="eyebrow" data-i18n="scaleTitle">How many satellites</p>
+          <div id="scale" class="scale" aria-hidden="true"></div>
+          <ul id="scale-list" class="scale-list"></ul>
+        </div>
+        <label class="field"><span data-i18n="altitude">Altitude</span><output id="altitude-value" class="mono"></output>
+          <input id="altitude" type="range" min="300" max="2000" step="10" value="480" /></label>
+        <label class="field"><span data-i18n="inclination">Inclination</span><output id="inclination-value" class="mono"></output>
+          <input id="inclination" type="range" min="0" max="98" step="1" value="53" /></label>
+        <label class="field"><span data-i18n="satellites">Satellites</span><output id="count-value" class="mono"></output>
+          <input id="count" type="range" min="2" max="7" step="0.05" value="4" /></label>
+        <div class="launch-actions">
+          <button id="launch-button" class="primary" type="button" data-i18n="launch">Launch</button>
+          <button id="clear" class="ghost" type="button" data-i18n="clear" hidden>Clear</button>
+        </div>
+        <dl class="readout">
+          <div><dt data-i18n="inShell">In this 10 km shell now</dt><dd id="shell-now" class="mono"></dd></div>
+          <div><dt data-i18n="withYours">If you launch these</dt><dd id="shell-after" class="mono"></dd></div>
+          <div><dt data-i18n="closeCalls">Passes within 1 km, per day</dt><dd><span id="close-calls" class="mono"></span><small id="close-every"></small></dd></div>
+          <div><dt data-i18n="collisions">Collisions a year if nobody dodged</dt><dd><span id="collisions" class="mono"></span><small id="collision-every"></small></dd></div>
+        </dl>
+        <p id="random-note" class="note"></p>
+      </div>
+    </details>
+
+    <section class="timebar" aria-label="Time">
+      <p class="clock-wrap"><span id="clock" class="clock mono"></span><span id="data-age" class="data-age"></span></p>
+      <div id="speeds" class="speeds" role="group" aria-label="Speed"></div>
+      <button id="now" class="ghost" type="button" data-i18n="now">Now</button>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <dialog id="about" class="about" aria-labelledby="about-title">
+      <div class="about-head">
+        <h2 id="about-title" data-i18n="about">How it works</h2>
+        <button id="about-close" class="ghost" type="button" data-i18n="close">Close</button>
+      </div>
+
+      <div data-lang="en">
+        <p>Kessler draws every object with a public orbit, moves each along it while you watch, and uses the same orbits to measure how crowded space is. It is named after Donald Kessler, the NASA scientist who warned in 1978 that collisions between satellites could feed on their own debris.</p>
+        <h3>1 · The sky</h3>
+        <p>The orbits are the US Space Force’s general perturbations (GP) sets, as published by CelesTrak, downloaded on <span data-value="fetched"></span>, with each object’s kind from CelesTrak’s satellite catalogue (SATCAT). <span data-value="drawn"></span> objects are drawn; the catalogue lists <span data-value="satcat"></span> in Earth orbit, and the rest have no public orbit. “Working” is CelesTrak’s list of active satellites; the radars track pieces down to about 10 cm, so the much more numerous smaller debris is not on the globe.</p>
+        <h3>2 · The orbits, on the GPU</h3>
+        <p>A GP set is meant to be run through SGP4, the model it was fitted with. Kessler runs SGP4’s core in a three.js layer inside Mapbox’s own WebGL context: the slow turning of each orbit under the Earth’s equatorial bulge (J2), its long-period (J3) and short-period (J2) wobbles, and Kepler’s equation, solved for every object in every frame. It leaves out SGP4’s drag model (it keeps only the published decay of the mean motion) and the Moon’s and Sun’s pull on high orbits. Against SGP4 itself, for <span data-value="sampled"></span> objects (median, with the 90th percentile in brackets):</p>
+        <div id="propagator-en"></div>
+        <p>Positions run from the moment the orbits were downloaded; the further the clock is from it, the less exact they are, and satellites that manoeuvre drift from their published orbit within days.</p>
+        <h3>3 · How crowded a shell is</h3>
+        <p>Studies of orbital debris often start from the kinetic theory of gases: objects spread evenly through a shell of volume <var>V</var> pass within a distance <var>d</var> of each other at a rate</p>
+        <p class="equation">passes per second = ½ · N² · π d² · v / V</p>
+        <p>where <var>N</var> is how many share the shell and <var>v</var> how fast they cross (10 km/s, typical in low orbit). An eccentric orbit counts in each 10 km shell it crosses for the share of its period it spends there. A pass within 1 km is what makes an operator look closer; within 10 m, centre to centre, it is a collision. The number of passes grows with the square of the number of satellites: ten times more satellites, a hundred times more passes.</p>
+        <h3>4 · Does it match the real sky?</h3>
+        <p>To check, the <span data-value="lowObjects"></span> catalogued objects below 2 050 km were flown together for <span data-value="hours"></span> hours with the model above, every pair screened every 5 seconds, and each pass at crossing speed counted where it came closest. The real sky has <strong><span data-value="counted1"></span> passes within 1 km a day</strong>; the even-gas formula predicts <span data-value="model1"></span>, <span data-value="ratio1"></span> times more. Within 5 km: <span data-value="counted5"></span> counted against <span data-value="model5"></span>.</p>
+        <p>The gap is the point of this page. Satellites are not a gas: a constellation’s planes and slots are laid out so its own satellites cross where the others are not. <span data-value="shell450"></span> % of the passes within 5 km happen in the shell between 450 and 500 km, where most Starlink satellites fly. With orbits 1–2 km uncertain, any single pass may be off, but the totals are a fair count. Each launch on this page assumes the worst case, satellites spread at random, and says how much less today’s coordinated sky sees.</p>
+        <h3>5 · So how many fit?</h3>
+        <p>There is no single number, because it depends on how carefully they fly. Between 2017 and 2022 more than a million satellites were filed with the International Telecommunication Union, in over 300 constellations (Falle et al., <cite>Science</cite>, 2023). An MIT source-sink model estimated that the band between 200 and 900 km could hold about 12.6 million satellites in a stable balance, if 7 % of them fail and become debris (D’Ambrosio, Lifson &amp; Linares, 2022); its authors note the model has not yet been checked against history. Satellites placed in coordinated slots, as in Arnas et al.’s lattice flower constellations (2021), never meet each other, so a shell holds far more of them than the gas formula allows. What limits the sky is less the room than the debris: below about 600 km the thin air brings pieces down within years; at 800 km they stay for decades, and above 1 000 km for a century or more (NASA Orbital Debris Program Office).</p>
+        <h3>6 · Breaking a satellite</h3>
+        <p>Breaking a satellite follows NASA’s standard breakup model (Johnson et al., 2001) for a catastrophic collision with a 10 kg piece at 10 km/s. The number of fragments larger than a size <var>L</var> is</p>
+        <p class="equation">N(&gt;L) = 0.1 · M<sup>0.75</sup> · L<sup>−1.71</sup></p>
+        <p>for a total mass <var>M</var> in kilograms (assumed by kind: 800 kg for a Starlink, 1 000 kg for other satellites, 1 500 kg for a rocket body, 10 kg for debris, 420 t for the International Space Station). The hit is catastrophic only above 40 joules per gram of target; below that, as for the station, only a crater’s worth breaks off and <var>M</var> becomes the impactor’s mass times its speed in km/s. Each fragment of 10 cm or more gets an area-to-mass ratio and an ejection speed from the model’s distributions, flies its own orbit, and is pulled down by drag, with air density from an exponential atmosphere (Vallado’s table from CIRA-72). The cloud first follows its parent, then spreads into a ring as the bulge turns each orbit at a slightly different rate. For the 2009 collision of Iridium 33 and Cosmos 2251, about 1.5 t together, the model gives about 1 200 pieces of 10 cm or more; the catalogue has listed 2 370.</p>
+        <h3>7 · What it leaves out</h3>
+        <p>Satellites here never manoeuvre, though working ones dodge and keep station; air density is for an average Sun, while a solar maximum can raise it several times; masses are assumptions; and the encounter rates are averages over a whole shell, though orbits crowd towards the latitudes of their inclination. Kessler is a way to see the problem, not a collision warning service.</p>
+        <p class="sources">Data: CelesTrak GP data and SATCAT (from the US Space Force’s space-track.org). Models: SGP4 (Hoots &amp; Roehrich 1980; Vallado et al. 2006), NASA standard breakup model (Johnson et al. 2001), Kessler &amp; Cour-Palais (1978), Vallado, <cite>Fundamentals of Astrodynamics</cite>. Checked with satellite.js. Map: Mapbox, © OpenStreetMap contributors.</p>
+      </div>
+
+      <div data-lang="es" hidden>
+        <p>Kessler dibuja cada objeto con órbita pública, lo mueve por ella mientras miras y usa esas mismas órbitas para medir qué tan lleno está el espacio. Su nombre viene de Donald Kessler, el científico de la NASA que advirtió en 1978 que los choques entre satélites podían alimentarse de sus propios escombros.</p>
+        <h3>1 · El cielo</h3>
+        <p>Las órbitas son los conjuntos de perturbaciones generales (GP) de la Fuerza Espacial de EE. UU., tal como los publica CelesTrak, descargados el <span data-value="fetched"></span>, con el tipo de cada objeto según el catálogo de satélites de CelesTrak (SATCAT). Se dibujan <span data-value="drawn"></span> objetos; el catálogo registra <span data-value="satcat"></span> en órbita terrestre, y el resto no tiene órbita pública. «Activos» es la lista de satélites en funcionamiento de CelesTrak; los radares siguen pedazos desde unos 10 cm, así que los escombros más pequeños, mucho más numerosos, no están en el globo.</p>
+        <h3>2 · Las órbitas, en la GPU</h3>
+        <p>Un conjunto GP está hecho para pasarse por SGP4, el modelo con que se ajustó. Kessler corre el núcleo de SGP4 en una capa de three.js dentro del propio contexto WebGL de Mapbox: el giro lento de cada órbita por el abultamiento ecuatorial de la Tierra (J2), sus oscilaciones de período largo (J3) y corto (J2), y la ecuación de Kepler, resuelta para cada objeto en cada cuadro. Deja fuera el modelo de arrastre de SGP4 (conserva solo el decaimiento publicado del movimiento medio) y la atracción de la Luna y el Sol sobre las órbitas altas. Frente al propio SGP4, para <span data-value="sampled"></span> objetos (mediana, con el percentil 90 entre paréntesis):</p>
+        <div id="propagator-es"></div>
+        <p>Las posiciones parten del momento en que se descargaron las órbitas; cuanto más lejos esté el reloj de ese momento, menos exactas son, y los satélites que maniobran se alejan de su órbita publicada en pocos días.</p>
+        <h3>3 · Qué tan llena está una capa</h3>
+        <p>Los estudios de escombros orbitales suelen partir de la teoría cinética de los gases: objetos repartidos de manera pareja en una capa de volumen <var>V</var> pasan a menos de una distancia <var>d</var> entre sí a un ritmo de</p>
+        <p class="equation">pasadas por segundo = ½ · N² · π d² · v / V</p>
+        <p>donde <var>N</var> es cuántos comparten la capa y <var>v</var> qué tan rápido se cruzan (10 km/s, lo típico en órbita baja). Una órbita excéntrica cuenta en cada capa de 10 km que atraviesa, según la parte de su período que pasa en ella. Una pasada a menos de 1 km es la que hace que un operador mire con más atención; a menos de 10 m, de centro a centro, es un choque. El número de pasadas crece con el cuadrado del número de satélites: diez veces más satélites, cien veces más pasadas.</p>
+        <h3>4 · ¿Coincide con el cielo real?</h3>
+        <p>Para comprobarlo, los <span data-value="lowObjects"></span> objetos catalogados bajo 2 050 km volaron juntos durante <span data-value="hours"></span> horas con el modelo de arriba, revisando cada par cada 5 segundos, y cada pasada a velocidad de cruce se contó donde llegó más cerca. El cielo real tiene <strong><span data-value="counted1"></span> pasadas a menos de 1 km al día</strong>; la fórmula del gas parejo predice <span data-value="model1"></span>, <span data-value="ratio1"></span> veces más. A menos de 5 km: <span data-value="counted5"></span> contadas frente a <span data-value="model5"></span>.</p>
+        <p>Esa diferencia es el punto de esta página. Los satélites no son un gas: los planos y puestos de una constelación se disponen para que sus satélites se crucen donde los demás no están. El <span data-value="shell450"></span> % de las pasadas a menos de 5 km ocurre en la capa entre 450 y 500 km, donde vuela la mayoría de los Starlink. Con órbitas inciertas en 1–2 km, cualquier pasada puede estar errada, pero los totales son un conteo justo. Cada lanzamiento en esta página supone el peor caso, satélites repartidos al azar, y dice cuánto menos ve el cielo coordinado de hoy.</p>
+        <h3>5 · Entonces, ¿cuántos caben?</h3>
+        <p>No hay un solo número, porque depende de qué tan ordenados vuelen. Entre 2017 y 2022 se solicitaron más de un millón de satélites ante la Unión Internacional de Telecomunicaciones, en más de 300 constelaciones (Falle et al., <cite>Science</cite>, 2023). Un modelo de fuentes y sumideros del MIT estimó que la franja entre 200 y 900 km podría sostener unos 12,6 millones de satélites en equilibrio estable, si el 7 % falla y se vuelve escombro (D’Ambrosio, Lifson y Linares, 2022); sus autores advierten que el modelo aún no se ha contrastado con la historia. Satélites ubicados en puestos coordinados, como en las constelaciones de flor en retícula de Arnas et al. (2021), nunca se encuentran entre sí, así que una capa admite muchos más de los que permite la fórmula del gas. Lo que limita el cielo es menos el espacio que los escombros: bajo unos 600 km el aire tenue los hace caer en pocos años; a 800 km se quedan por décadas, y sobre 1 000 km por un siglo o más (Oficina del Programa de Escombros Orbitales de la NASA).</p>
+        <h3>6 · Romper un satélite</h3>
+        <p>Romper un satélite sigue el modelo estándar de fragmentación de la NASA (Johnson et al., 2001) para un choque catastrófico con un pedazo de 10 kg a 10 km/s. El número de fragmentos mayores que un tamaño <var>L</var> es</p>
+        <p class="equation">N(&gt;L) = 0,1 · M<sup>0,75</sup> · L<sup>−1,71</sup></p>
+        <p>para una masa total <var>M</var> en kilogramos (supuesta según el tipo: 800 kg para un Starlink, 1 000 kg para otros satélites, 1 500 kg para una etapa de cohete, 10 kg para un escombro, 420 t para la Estación Espacial Internacional). El choque es catastrófico solo sobre 40 julios por gramo del objeto golpeado; bajo eso, como en la estación, solo se desprende lo de un cráter y <var>M</var> pasa a ser la masa del proyectil por su velocidad en km/s. Cada fragmento de 10 cm o más recibe una razón área-masa y una velocidad de salida de las distribuciones del modelo, vuela su propia órbita y el arrastre lo hace bajar, con la densidad del aire de una atmósfera exponencial (la tabla de Vallado, de CIRA-72). La nube primero sigue a su origen y luego se abre en un anillo, porque el abultamiento hace girar cada órbita a un ritmo apenas distinto. Para el choque de 2009 entre Iridium 33 y Cosmos 2251, de unas 1,5 t entre los dos, el modelo da unos 1 200 pedazos de 10 cm o más; el catálogo ha registrado 2 370.</p>
+        <h3>7 · Lo que deja fuera</h3>
+        <p>Aquí los satélites nunca maniobran, aunque los activos esquivan y corrigen su posición; la densidad del aire es la de un Sol promedio, y un máximo solar puede multiplicarla varias veces; las masas son supuestos; y los ritmos de encuentro son promedios sobre toda una capa, aunque las órbitas se amontonan hacia las latitudes de su inclinación. Kessler es una forma de ver el problema, no un servicio de alerta de choques.</p>
+        <p class="sources">Datos: GP y SATCAT de CelesTrak (de space-track.org, de la Fuerza Espacial de EE. UU.). Modelos: SGP4 (Hoots y Roehrich 1980; Vallado et al. 2006), modelo estándar de fragmentación de la NASA (Johnson et al. 2001), Kessler y Cour-Palais (1978), Vallado, <cite>Fundamentals of Astrodynamics</cite>. Comprobado con satellite.js. Mapa: Mapbox, © colaboradores de OpenStreetMap.</p>
+      </div>
+    </dialog>
+
+    <script>
+      import 'mapbox-gl/dist/mapbox-gl.css';
+      import '../kessler/kessler.css';
+      import '../kessler/app.ts';
+    </script>
+  </body>
+</html>

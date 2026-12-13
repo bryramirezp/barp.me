@@ -1,0 +1,25 @@
+{
+  "source": "CelesTrak GP data and SATCAT (celestrak.org)",
+  "fetched": "2026-12-13T22:32:00.000Z",
+  "drawn": 32726,
+  "counts": {
+    "working": 5805,
+    "starlink": 11154,
+    "dead": 2531,
+    "rocket": 2220,
+    "debris": 10430,
+    "unknown": 586
+  },
+  "satcatOnOrbit": {
+    "PAY": 20563,
+    "R/B": 2307,
+    "DEB": 12525,
+    "UNK": 8,
+    "total": 35403
+  },
+  "skipped": {
+    "stale": 0,
+    "decayed": 0,
+    "staleDays": 30
+  }
+}
