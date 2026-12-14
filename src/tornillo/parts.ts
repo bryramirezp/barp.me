@@ -337,6 +337,7 @@ export const PARTS: Part[] = [
     name: f('Forward skirt', 'Faldón delantero'),
     text: f('The top of the core stage. It houses the flight computers and avionics that fly the whole rocket.',
       'La parte superior de la etapa central. Aloja las computadoras de vuelo y la aviónica que pilotan todo el cohete.'),
+    facts: [fact('Height', 'Altura', '3.17 m (10.4 ft); 3.1 m in the model', '3,17 m; 3,1 m en el modelo'), fact('Structure', 'Estructura', 'aluminium isogrid', 'isorretícula de aluminio')],
   },
   {
     id: 'core-flight-computers', group: 'core', finish: 'dark', source: 'rebuilt',
@@ -364,7 +365,8 @@ export const PARTS: Part[] = [
     name: f('Liquid oxygen tank barrels', 'Barriles del tanque de oxígeno líquido'),
     text: f('The oxygen tank’s wall is two welded barrels, each built from eight aluminium panels. Together with its domes it holds the oxidiser for the four engines, under orange foam that keeps the propellant cold and ice off the outside.',
       'La pared del tanque de oxígeno son dos barriles soldados, cada uno armado con ocho paneles de aluminio. Junto con sus domos guarda el oxidante de los cuatro motores, bajo espuma naranja que mantiene frío el propelente y evita que se forme hielo afuera.'),
-    facts: [fact('Tank holds', 'El tanque guarda', '196,000 gal (742,000 L)', '742 000 L'), fact('Temperature', 'Temperatura', '−183 °C (−297 °F)', '−183 °C'), fact('Material', 'Material', 'aluminium 2219', 'aluminio 2219')],
+    facts: [fact('Tank holds', 'El tanque guarda', '196,000 gal (742,000 L)', '742 000 L'), fact('Temperature', 'Temperatura', '−183 °C (−297 °F)', '−183 °C'), fact('Material', 'Material', 'aluminium 2219', 'aluminio 2219'),
+      fact('Tank height', 'Altura del tanque', '16 m (51 ft) with its domes', '16 m con sus domos'), fact('Barrel height', 'Alto de cada barril', '4.75 m (15.6 ft); 5.1 m in the model', '4,75 m; 5,1 m en el modelo')],
   },
   {
     id: 'lox-aft-dome', group: 'core', finish: 'silver', source: 'rebuilt',
@@ -384,7 +386,7 @@ export const PARTS: Part[] = [
     name: f('Intertank', 'Intertanque'),
     text: f('The ring between the two tanks, stiffened by stringers. It is the only bolted section of the core, and where the boosters push the rocket up through their forward attachments. Avionics are housed inside it.',
       'El anillo entre los dos tanques, reforzado con largueros. Es la única sección atornillada de la etapa y donde los propulsores empujan el cohete a través de sus uniones delanteras. Dentro van equipos de aviónica.'),
-    facts: [fact('Panels', 'Paneles', '8'), fact('Fasteners', 'Sujetadores', 'more than 7,500', 'más de 7500')],
+    facts: [fact('Panels', 'Paneles', '8'), fact('Fasteners', 'Sujetadores', 'more than 7,500', 'más de 7500'), fact('Height', 'Altura', '6.64 m (21.8 ft); 6.2 m in the model', '6,64 m; 6,2 m en el modelo')],
   },
   {
     id: 'intertank-thrust-beam', group: 'core', finish: 'metal', source: 'rebuilt',
@@ -411,7 +413,7 @@ export const PARTS: Part[] = [
     name: f('Liquid hydrogen tank barrels', 'Barriles del tanque de hidrógeno líquido'),
     text: f('The largest part of the rocket: five welded barrels, each built from eight aluminium panels. Hydrogen is so light that its tank is more than twice as long as the oxygen tank for the same burn. Filled, the tank shrinks about 15 cm in length from the cold.',
       'La pieza más grande del cohete: cinco barriles soldados, cada uno armado con ocho paneles de aluminio. El hidrógeno es tan liviano que su tanque mide más del doble que el de oxígeno para el mismo encendido. Lleno, el tanque se encoge unos 15 cm de largo por el frío.'),
-    facts: [fact('Barrel height', 'Alto de cada barril', '22 ft (6.7 m)', '6,7 m'), fact('Tank holds', 'El tanque guarda', '537,000 gal (2.03 million L)', '2,03 millones de L'), fact('Temperature', 'Temperatura', '−253 °C (−423 °F)', '−253 °C'), fact('Tank length', 'Largo del tanque', 'about 40 m (130 ft)', 'unos 40 m')],
+    facts: [fact('Barrel height', 'Alto de cada barril', '6.7 m (22 ft); 6.44 m in the model', '6,7 m; 6,44 m en el modelo'), fact('Tank holds', 'El tanque guarda', '537,000 gal (2.03 million L)', '2,03 millones de L'), fact('Temperature', 'Temperatura', '−253 °C (−423 °F)', '−253 °C'), fact('Tank length', 'Largo del tanque', 'about 40 m (130 ft)', 'unos 40 m')],
   },
   {
     id: 'lh2-aft-dome', group: 'core', finish: 'silver', source: 'rebuilt',
@@ -425,7 +427,7 @@ export const PARTS: Part[] = [
     name: f('Engine section', 'Sección de motores'),
     text: f('The bottom barrel of the core stage. It holds the four RS-25s on its thrust structure, their hydraulics and the aft attachments of the boosters. Outside it is covered in sheets of P50 cork, painted white with Hypalon on the parts most exposed to heat.',
       'El barril inferior de la etapa central. Sostiene los cuatro RS-25 sobre su estructura de empuje, su hidráulica y las uniones traseras de los propulsores. Por fuera lo cubren láminas de corcho P50, pintadas de blanco con Hypalon en las zonas más expuestas al calor.'),
-    facts: [fact('Insulation', 'Aislante', 'P50 cork (ground cork and phenolic binder)', 'corcho P50 (corcho molido y aglutinante fenólico)'), fact('Built by', 'Fabricante', 'Boeing')],
+    facts: [fact('Insulation', 'Aislante', 'P50 cork (ground cork and phenolic binder)', 'corcho P50 (corcho molido y aglutinante fenólico)'), fact('Built by', 'Fabricante', 'Boeing'), fact('Height', 'Altura', '6.86 m (22.5 ft), one barrel', '6,86 m, un solo barril')],
   },
   {
     id: 'thrust-structure', group: 'core', finish: 'metal', source: 'rebuilt',

@@ -63,8 +63,17 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       Second lead (14 Dec 11:35): NASA's "piece by piece" feature gives the LH2 tank as "more than 130 feet" (39.6 m)
       tall; in the model it spans 10.2-46.8 m with its domes, 36.6 m (120 ft), so it is at least 3 m short. Still no
       LOX tank, intertank or engine section length.
+      Found (14 Dec 13:20), NASA SLS Reference Guide (Artemis II), pp. 34-36: engine section 6.86 m (one barrel), LH2
+      tank 39.6 m (5 barrels of 6.7 m), intertank 6.64 m, LOX tank 16 m (2 barrels of 4.75 m), forward skirt 3.17 m;
+      the 212 ft (64.6 m) runs from the forward skirt to the engines' exit plane. Model (barrels): engine section 6.9
+      (ok), LH2 5 x 6.44 = 32.2 (1.3 short), intertank 6.2 (0.44 short), LOX 2 x 5.1 = 10.2 (0.7 LONG), forward skirt
+      3.1 (ok); nozzle exit 0.83 to skirt top 64.1 = 63.27 m, so the core is only 1.33 m short, not 5.8 (the earlier
+      figure measured from the heat shield, not the nozzle exit). Also: LVSA 8.1 vs 8.38 m, boosters 53.3 vs 53.9 m,
+      RS-25 4.64 vs "roughly" 4.3 m. Next: a rescale pass would stretch the LH2 barrels and intertank and shrink the
+      LOX barrels, shifting everything above them (boosters' forward attach, downcomers, upper stack); cards now
+      state the published heights next to the model's.
 - [x] Core stage systems (engine section): thrust structure, 4 TVC platforms with their CAPUs, 5 helium bottles.
-- [ ] Engine section height and RS-25 positions against published figures (no figure found yet; NTRS base-heating
+- [ ] Engine section height (done 14 Dec: 6.86 m published, 6.9 m in the model) and RS-25 positions against published figures (no figure found yet; NTRS base-heating
       papers are over 10 MB, try another route). Where the 8 small "TSM_parts" clusters around the barrel at
       z 6.7–7.0 really belong (now filed under the tail service mast plates).
 - [x] Core avionics: NASA says the intertank houses avionics and the stage carries the flight computers; find
@@ -165,6 +174,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   injector's 1 circular and 5 radial baffles (NTRS 19850008631, 19840011401; sizes schematic) · 123 → 127. About copy
   now 4.3 MB. Not pushed: barp-preview start declined again, no browser check (astro check 0 errors, build OK, GLB ids
   match the 127 cards).
+- 2026-12-14 13:25 · Scale, research pass: NASA's SLS Reference Guide gives every core section's height; the model's
+  core is 1.33 m short (not 5.8 m): LH2 barrels and intertank short, LOX barrels 0.7 m long. Published heights added
+  to the five section cards next to the model's; nothing rescaled · 127 → 127. Not pushed, same reason.
 
 ## Sources
 
@@ -213,3 +225,4 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA, SSME design and operational experience (fuel preburner injector: 264 concentric elements, three baffles, its own ASI): https://ntrs.nasa.gov/citations/19850008631
 - NASA MSFC, low-loss injector study (OPB and FPB coaxial elements, 3 radial baffles per preburner; main injector 1 circular and 5 radial baffles; chamber 17.74 in): https://ntrs.nasa.gov/citations/19840011401
 - US patent 6,189,315 (gives the LOX preburner 120 injector elements; not confirmed by NASA): https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6189315
+- NASA SLS Reference Guide, Artemis II (Dec 2025; heights of every core section, barrel sizes, 212 ft to the exit plane, RS-25 about 14 ft): https://www.nasa.gov/wp-content/uploads/2025/12/sls-5558-artemis-ii-sls-reference-guide.pdf
