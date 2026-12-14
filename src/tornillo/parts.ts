@@ -132,9 +132,9 @@ export const PARTS: Part[] = [
   {
     id: 'orion-cm', group: 'orion', finish: 'silver', source: 'mixed',
     name: f('Crew module', 'Módulo de tripulación'),
-    text: f('The capsule where the astronauts ride, and the only part of the whole stack that comes back to Earth.',
-      'La cápsula donde viajan los astronautas, y la única parte de todo el cohete que vuelve a la Tierra.'),
-    facts: [fact('Diameter', 'Diámetro', '5 m (16.5 ft)', '5 m'), fact('Crew', 'Tripulación', 'up to 4', 'hasta 4'), fact('Habitable volume', 'Volumen habitable', 'about 9 m³', 'unos 9 m³'), fact('Built by', 'Fabricante', 'Lockheed Martin')],
+    text: f('The capsule where the astronauts ride, and the only part of the whole stack that comes back to Earth. Its pressure vessel is seven large aluminium alloy pieces joined by friction-stir welding: seven welds, down from the 33 of the first designs, which saved about 320 kg. The back shell is covered by about 1,300 tiles of AETB-8 silica fibre, on average 20 × 20 cm, much like the Space Shuttle’s, with a toughened coating. In the model the shell is one smooth shape.',
+      'La cápsula donde viajan los astronautas, y la única parte de todo el cohete que vuelve a la Tierra. Su recipiente a presión son siete grandes piezas de aleación de aluminio unidas por soldadura por fricción-agitación: siete soldaduras, frente a las 33 de los primeros diseños, lo que ahorró unos 320 kg. El casco trasero lo cubren unas 1300 losetas de fibra de sílice AETB-8, de 20 × 20 cm de media, parecidas a las del transbordador, con un recubrimiento endurecido. En el modelo el casco es una sola forma lisa.'),
+    facts: [fact('Diameter', 'Diámetro', '5 m (16.5 ft)', '5 m'), fact('Back shell tiles', 'Losetas del casco trasero', 'about 1,300, AETB-8', 'unas 1300, AETB-8'), fact('Pressure vessel welds', 'Soldaduras del recipiente a presión', '7 (friction-stir)', '7 (fricción-agitación)'), fact('Crew', 'Tripulación', 'up to 4', 'hasta 4'), fact('Habitable volume', 'Volumen habitable', 'about 9 m³', 'unos 9 m³'), fact('Built by', 'Fabricante', 'Lockheed Martin')],
   },
   {
     id: 'cm-docking-tunnel', group: 'orion', finish: 'metal', source: 'rebuilt',
@@ -217,7 +217,7 @@ export const PARTS: Part[] = [
     name: f('Heat shield', 'Escudo térmico'),
     text: f('Covered in Avcoat, a material that chars and wears away on purpose, carrying heat off with it as the capsule returns from the Moon at about 40,000 km/h.',
       'Cubierto de Avcoat, un material que se carboniza y se desgasta a propósito, llevándose el calor mientras la cápsula vuelve de la Luna a unos 40 000 km/h.'),
-    facts: [fact('Diameter', 'Diámetro', '5 m'), fact('Re-entry heat', 'Calor en la reentrada', 'about 2,760 °C (5,000 °F)', 'unos 2760 °C'), fact('Material', 'Material', 'Avcoat ablator', 'ablativo Avcoat')],
+    facts: [fact('Diameter', 'Diámetro', '5 m'), fact('Re-entry heat', 'Calor en la reentrada', 'about 2,760 °C (5,000 °F)', 'unos 2760 °C'), fact('Material', 'Material', 'Avcoat ablator', 'ablativo Avcoat'), fact('Avcoat blocks', 'Bloques de Avcoat', '186')],
   },
   {
     id: 'esm-fairing', group: 'orion', finish: 'white', source: 'nasa',

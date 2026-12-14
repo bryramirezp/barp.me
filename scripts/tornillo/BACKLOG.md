@@ -229,10 +229,13 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:30 · TVC cards from NTRS 20230001023: each hydraulic system's components (pumps, reservoir,
   accumulators, heat exchanger), single fault tolerance, the four Ares I-derived actuator controllers. The paper has
   no engine positions or spacing · 136 → 136. Not pushed, same reason.
-- 2026-12-14 15:35 · ICPS: ULA's Delta IV user's guide (June 2013) downloaded with curl at last (16.5 MB): it gives the
+- 2026-12-14 15:31 · ICPS: ULA's Delta IV user's guide (June 2013) downloaded with curl at last (16.5 MB): it gives the
   stage's pressurization (hydrogen bleed for LH2, helium for LOX, 4,500 psi COPVs), boil-off settling thrusters and
   the 5 m stage's longer LOX tank, all now on the cards. Still no place or count for the ICPS's own bottles or
   thrusters (the parts list's columns come out scrambled), nothing modelled · 136 → 136. Not pushed, same reason.
+- 2026-12-14 15:35 · Crew module cards from NASA's crew module page: ~1,300 AETB-8 back shell tiles (8 x 8 in), seven
+  friction-stir welds in the pressure vessel (33 originally), 186 Avcoat blocks on the heat shield · 136 → 136.
+  Not pushed, same reason. Next idea: the back shell tiles and the heat shield's 186 blocks as patterns.
 
 ## Sources
 
