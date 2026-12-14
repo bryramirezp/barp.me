@@ -88,7 +88,10 @@ def assign(o):
             if any(c.startswith('Aft_parts') for c in C): return ('srb-aft-skirt', side)
             if n.startswith(('Box7096', 'Box7097')): return ('srb-systems-tunnel', side)
             return ('srb-fwd-skirt', side)
-    if any(c.startswith('Cam_boat') for c in C): return ('cameras', 0)
+    if any(c.startswith('Cam_boat') for c in C):  # NASA's camera housings, split by the section they sit on
+        if 'Intertank0' in C: return ('intertank-cameras', 0)
+        if 'Cam_boatt3' in C: return ('fwd-skirt-camera', 0)
+        return ('cameras', 0)
     if 'BoatTail' in C:
         if any(c.startswith('TSM_parts') for c in C) or (n.startswith('Object') and C[0] == 'BoatTail'): return ('tsm-umbilicals', 0)
         for k, quarter in enumerate(('BoatTail_F', 'BoatTail_0', 'BoatTail_1', 'BoatTail_2')):
@@ -448,6 +451,14 @@ for k in range(4):
 for k, a in enumerate((0.0, math.pi)):
     for j, da in enumerate((-0.09, 0.09)):
         wall_box('engine-section-avionics', k, f'es_av{k}_{j}', a + da, 8.7, 0.34, 0.28, 0.55)
+
+# Cameras inside the LVSA that watch the ICPS separate (NASA SLS Reference Guide: two). NASA's model has the outer
+# ones (engine section, intertank, forward skirt) but not these: places on the inner wall and housings schematic.
+for k, a in enumerate((30, 210)):
+    ang, r, z = math.radians(a), 2.95, 68.45
+    add('lvsa-cameras', k, box(f'lvsa_cam{k}_body', r * math.cos(ang), r * math.sin(ang), z, 0.16, 0.14, 0.24, rot=ang))
+    add('lvsa-cameras', k, lathe(f'lvsa_cam{k}_lens', cyl(0.045, z + 0.24, z + 0.3), cx=r * math.cos(ang), cy=r * math.sin(ang), seg=16))
+
 
 # Turbopump insides (hidden in the housings): impellers at the pump end, a two-stage turbine at the top under the
 # preburner whose gas drives it, and the shaft. Counts from the RS-25 references; sizes and spacing schematic.

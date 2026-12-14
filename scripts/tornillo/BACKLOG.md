@@ -102,6 +102,12 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       model against NASA's 17 x 3 ft; NASA gives no ACM or jettison motor size): the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
       valves, the jettison motor's 4 nozzles. Check heights against NASA/Northrop figures.
 
+### Cameras and markings
+- [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
+      aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
+- [ ] Photogrammetric markings (guide: 122 on SLS, 176 in all for Artemis II; LVSA 8 inside, ICPS 4): find the
+      Artemis I layout before drawing any.
+
 ### Viewer
 - [ ] Parts list search and sub-groups once the list passes about 90 parts. (Search and sub-groups added 14 Dec, both
       unverified in a browser: tick once checked.)
@@ -174,12 +180,16 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   injector's 1 circular and 5 radial baffles (NTRS 19850008631, 19840011401; sizes schematic) · 123 → 127. About copy
   now 4.3 MB. Not pushed: barp-preview start declined again, no browser check (astro check 0 errors, build OK, GLB ids
   match the 127 cards).
-- 2026-12-14 13:25 · Scale, research pass: NASA's SLS Reference Guide gives every core section's height; the model's
+- 2026-12-14 13:18 · Scale, research pass: NASA's SLS Reference Guide gives every core section's height; the model's
   core is 1.33 m short (not 5.8 m): LH2 barrels and intertank short, LOX barrels 0.7 m long. Published heights added
   to the five section cards next to the model's; nothing rescaled · 127 → 127. Not pushed, same reason.
-- 2026-12-14 13:30 · ICPS cards from NASA's SLS Reference Guide: 5.09 m diameter, LH2 tank lengthened 46.7 cm, a second
+- 2026-12-14 13:19 · ICPS cards from NASA's SLS Reference Guide: 5.09 m diameter, LH2 tank lengthened 46.7 cm, a second
   hydrazine bottle (two in all; places still not found, nothing modelled), RL10 in-flight helium injector purge for
   restarts (the card had credited the restart to the LH2 vent valve) · 127 → 127. Not pushed, same reason.
+- 2026-12-14 13:35 · Cameras: NASA's camera housings split into the engine section's four, the intertank's four (the
+  guide lists two) and one near the forward skirt top (role not found); two LVSA cameras rebuilt inside the adapter
+  (places schematic). Avionics cards gain NASA's counts (26 systems in the intertank, 10 in the engine section)
+  · 127 → 130. Not pushed, same reason.
 
 ## Sources
 

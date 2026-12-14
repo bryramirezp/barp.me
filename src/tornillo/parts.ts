@@ -297,6 +297,13 @@ export const PARTS: Part[] = [
     facts: [fact('Fires at', 'Actúa a los', 'about 500 s', 'unos 500 s')],
   },
   {
+    id: 'lvsa-cameras', group: 'upper', finish: 'dark', source: 'rebuilt',
+    name: f('Adapter cameras', 'Cámaras del adaptador'),
+    text: f('Two cameras inside the stage adapter that film the upper stage pulling away once the frangible joint fires, and tell engineers how the separation went. NASA gives their number, not their place: on the inner wall here, with housings, schematic.',
+      'Dos cámaras dentro del adaptador de etapa que filman cómo se aleja la etapa superior cuando se activa la junta frangible, y les dicen a los ingenieros cómo fue la separación. La NASA da cuántas son, no dónde van: aquí en la pared interior, con carcasas esquemáticas.'),
+    facts: [fact('Cameras', 'Cámaras', '2')],
+  },
+  {
     id: 'icps-lh2', group: 'upper', finish: 'white', source: 'mixed',
     name: f('Upper stage hydrogen tank', 'Tanque de hidrógeno de la etapa superior'),
     text: f('The Interim Cryogenic Propulsion Stage, adapted from the second stage of the Delta IV. After the core stage drops away, it gives Orion the push out of Earth orbit towards the Moon. For SLS its hydrogen tank was lengthened.',
@@ -399,7 +406,7 @@ export const PARTS: Part[] = [
     name: f('Intertank avionics', 'Aviónica del intertanque'),
     text: f('NASA says part of the core stage’s avionics is spread through the intertank, but does not list the boxes. The model shows four schematic racks on the wall, clear of the thrust beam and the oxygen outlets.',
       'La NASA dice que parte de la aviónica de la etapa central está repartida en el intertanque, pero no detalla las cajas. El modelo muestra cuatro bastidores esquemáticos en la pared, sin tocar la viga de empuje ni las salidas de oxígeno.'),
-    facts: [fact('Racks here', 'Bastidores aquí', '4, schematic', '4, esquemáticos')],
+    facts: [fact('Racks here', 'Bastidores aquí', '4, schematic', '4, esquemáticos'), fact('Avionics systems in the intertank (NASA)', 'Sistemas de aviónica en el intertanque (NASA)', '26')],
   },
   {
     id: 'lh2-fwd-dome', group: 'core', finish: 'silver', source: 'rebuilt',
@@ -461,7 +468,7 @@ export const PARTS: Part[] = [
     name: f('Engine section avionics', 'Aviónica de la sección de motores'),
     text: f('NASA says the engine section houses the avionics used to steer the engines, among the rest of the stage’s avionics. Which boxes they are and where they sit is not published: the model shows two schematic racks on the wall, above the thrust structure.',
       'La NASA dice que la sección de motores aloja la aviónica que orienta los motores, entre el resto de la aviónica de la etapa. Qué cajas son y dónde van no está publicado: el modelo muestra dos bastidores esquemáticos en la pared, sobre la estructura de empuje.'),
-    facts: [fact('Racks here', 'Bastidores aquí', '2, schematic', '2, esquemáticos')],
+    facts: [fact('Racks here', 'Bastidores aquí', '2, schematic', '2, esquemáticos'), fact('Avionics systems in the engine section (NASA)', 'Sistemas de aviónica en la sección de motores (NASA)', '10')],
   },
   {
     id: 'core-heat-shield', group: 'core', finish: 'ablator', source: 'rebuilt',
@@ -545,9 +552,23 @@ export const PARTS: Part[] = [
   },
   {
     id: 'cameras', group: 'core', finish: 'dark', source: 'nasa',
-    name: f('Ascent cameras', 'Cámaras de ascenso'),
-    text: f('Small camera housings that film the climb, booster separation and the engines.',
-      'Pequeñas carcasas de cámara que filman el ascenso, la separación de los propulsores y los motores.'),
+    name: f('Engine section cameras', 'Cámaras de la sección de motores'),
+    text: f('Four camera housings low on the engine section, looking forward up the rocket to film the climb and the boosters separating. NASA gives them a tilt of 10 degrees and no pan.',
+      'Cuatro carcasas de cámara en la parte baja de la sección de motores, que miran hacia arriba a lo largo del cohete para filmar el ascenso y la separación de los propulsores. La NASA les da una inclinación de 10 grados y ningún giro lateral.'),
+    facts: [fact('Cameras', 'Cámaras', '4, looking forward', '4, mirando hacia adelante'), fact('Tilt, pan', 'Inclinación, giro', '10°, 0°')],
+  },
+  {
+    id: 'intertank-cameras', group: 'core', finish: 'dark', source: 'nasa',
+    name: f('Intertank cameras', 'Cámaras del intertanque'),
+    text: f('Camera housings at the bottom of the intertank, looking aft down the rocket at the boosters and the engines. NASA’s model has four housings here; NASA’s reference guide lists two aft-facing intertank cameras, tilted 2.5 degrees and panned 5.',
+      'Carcasas de cámara en la parte baja del intertanque, que miran hacia atrás a lo largo del cohete, a los propulsores y los motores. El modelo de la NASA tiene aquí cuatro carcasas; la guía de referencia de la NASA cita dos cámaras del intertanque mirando hacia atrás, inclinadas 2,5 grados y giradas 5.'),
+    facts: [fact('Housings in NASA’s model', 'Carcasas en el modelo de la NASA', '4'), fact('Cameras per NASA’s guide', 'Cámaras según la guía de la NASA', '2, looking aft', '2, mirando hacia atrás'), fact('Tilt, pan', 'Inclinación, giro', '2.5°, 5°', '2,5°, 5°')],
+  },
+  {
+    id: 'fwd-skirt-camera', group: 'core', finish: 'dark', source: 'nasa',
+    name: f('Forward skirt camera housing', 'Carcasa de cámara del faldón delantero'),
+    text: f('One more camera-shaped housing in NASA’s model, near the top of the core stage, the same shape as the intertank ones. NASA’s reference guide does not list a camera here, so what it carries was not found.',
+      'Una carcasa más con forma de cámara en el modelo de la NASA, cerca de la parte alta de la etapa central, con la misma forma que las del intertanque. La guía de referencia de la NASA no cita una cámara aquí, así que no se encontró qué lleva.'),
   },
 
   // ---------- RS-25 engines ----------
