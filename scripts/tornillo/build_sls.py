@@ -471,6 +471,10 @@ for i, (x, y) in engine_xy.items():
     # Inside the chamber (hidden): the liner with its ~390 cooling channels as a pattern, the main injector's coaxial
     # elements in rings on the faceplate (count schematic) and the augmented spark igniter at its centre.
     add('rs25-mcc-liner', i, lathe(f'mcc_liner{i}', [(0.33, 4.07), (0.29, 4.18), (0.185, 4.32), (0.26, 4.45), (0.27, 4.64)], cx=x, cy=y, ridges=390, ridge=0.006))
+    # The nozzle's 1,080 coolant tubes as a ribbed skin just inside NASA's nozzle (profile sampled from its mesh).
+    tubes = [(1.10, 0.9), (1.045, 1.376), (0.952, 1.919), (0.834, 2.461), (0.77, 2.733), (0.675, 3.004), (0.556, 3.275),
+             (0.43, 3.547), (0.30, 3.818), (0.225, 4.05)]
+    add('rs25-nozzle-tubes', i, lathe(f'noz_tubes{i}', [(r - 0.012, z) for r, z in tubes], cx=x, cy=y, ridges=1080, ridge=0.008))
     add('rs25-main-injector', i, lathe(f'inj_face{i}', cyl(0.27, 4.63, 4.65), cx=x, cy=y, seg=48))
     for ring_k in range(1, 11):
         rr = 0.021 * ring_k + 0.025

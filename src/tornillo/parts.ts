@@ -565,6 +565,13 @@ export const PARTS: Part[] = [
     ],
   },
   {
+    id: 'rs25-nozzle-tubes', group: 'engines', finish: 'copper', source: 'mixed',
+    name: f('Nozzle coolant tubes', 'Tubos de refrigeración de la tobera'),
+    text: f('The nozzle\'s inner skin: 1,080 tapered tubes of A-286 stainless steel, brazed to each other and to an outer jacket of alloy 718. Liquid hydrogen runs through them before it is burned. Drawn here as ribs following the shape of NASA\'s nozzle; their section is schematic.',
+      'La piel interior de la tobera: 1080 tubos cónicos de acero inoxidable A-286, soldados entre sí y a una camisa exterior de aleación 718. El hidrógeno líquido corre por ellos antes de quemarse. Aquí se dibujan como nervios que siguen la forma de la tobera de la NASA; su sección es esquemática.'),
+    facts: [fact('Tubes', 'Tubos', '1,080', '1080'), fact('Tube alloy', 'Aleación de los tubos', 'A-286 stainless steel', 'acero inoxidable A-286'), fact('Jacket', 'Camisa', 'alloy 718', 'aleación 718')],
+  },
+  {
     id: 'rs25-aft-manifold', group: 'engines', finish: 'metal', source: 'nasa',
     name: f('Aft manifold', 'Colector de popa'),
     text: f('The thick ring at the nozzle’s rim. Hydrogen brought down by the feed lines enters the coolant tubes here and flows up the nozzle toward the engine.',

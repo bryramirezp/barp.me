@@ -92,7 +92,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 ### Viewer
 - [ ] Parts list search and sub-groups once the list passes about 90 parts. (Search and sub-groups added 14 Dec, both
       unverified in a browser: tick once checked.)
-- [ ] Next-level breakdowns (turbopump rotors, main injector, ASI and chamber liner done; nozzle tubes and preburner injectors left): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
+- [ ] Next-level breakdowns (turbopump rotors, main injector, ASI, chamber liner and nozzle tubes done; preburner injectors left): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
       nozzle tubes as a pattern.
 
 ## Log
@@ -148,6 +148,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 11:22 · Parts list sub-groups: Orion, core, engines and boosters split under small headings (SUBGROUPS in
   parts.ts, each starting at a part id); search hides empty headings · 122 → 122. Not tried in a browser: check
   headings, search ("valv") and the Spanish list next session. Not pushed, same reason.
+- 2026-12-14 11:27 · RS-25 nozzle's 1,080 A-286 coolant tubes as a ribbed skin inside NASA's nozzle (profile sampled
+  from its mesh) · 122 → 123. About copy now about 1.1 million triangles, 4.1 MB. Not pushed, same reason.
 
 ## Sources
 
@@ -191,3 +193,4 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA, Orion crew systems (four adjustable seats, commander and pilot left of the hatch, 90-degree knees, foot pans, 6 in slide): https://www.nasa.gov/reference/crew-systems/
 - NASA, Orion windows (four cone windows, three panes, acrylic inner pane): https://www.nasa.gov/missions/artemis/orion/orion-windows-provide-new-outlook-for-spacecrafts-future/
 - NASA, A window to space (docking hatch window: glass, acrylic and a redundant pane): https://www.nasa.gov/missions/artemis/orion/a-window-to-space/
+- Superalloys 1991, SSME alloy 718 parts (nozzle: 1,080 A-286 tapered tubes brazed to an alloy 718 jacket): https://www.tms.org/Superalloys/10.7449/1991/Superalloys_1991_749_760.pdf
