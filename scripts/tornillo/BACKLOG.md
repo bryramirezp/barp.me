@@ -383,6 +383,11 @@ are built only when the user asks in a live session; any item added here stays o
 - 2026-12-14 20:02 · Orion parachute mortars: a tube with its breech round each drogue and pilot pack (NASA crew module
   page; count and size not published, schematic) · 148 → 149. Not pushed, same reason (astro check 0 errors, build
   OK, GLB ids match the 149 cards, placement checked in a Blender render).
+- 2026-12-14 20:03 · Session ends (19:07-20:03): LAS hatch with the side hatch and seats turned to it, booster avionics,
+  RS-25 oxidizer heat exchanger and POGO accumulator, ESM solar array drives and power electronics, parachute mortars;
+  crew module adapter queued · 142 → 149. Seven commits not pushed: barp-preview start was declined and nothing
+  answers on port 4330, so the browser check could not run. Next session: verify all seven new parts by hash (x-ray,
+  hide, Spanish, console), then push.
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
