@@ -292,9 +292,16 @@ export const PARTS: Part[] = [
   {
     id: 'esm-tanks', group: 'orion', finish: 'silver', source: 'rebuilt',
     name: f('Propellant tanks', 'Tanques de propelente'),
-    text: f('Four tanks inside the service module: two of MMH fuel and two of MON oxidiser, which ignite on contact, so the engines need no igniter. Together they carry about nine tonnes of propellant for all 33 engines. Sized here from their volume; their places are schematic.',
-      'Cuatro tanques dentro del módulo de servicio: dos de combustible MMH y dos de oxidante MON, que se encienden al tocarse, así que los motores no necesitan ignitor. Juntos llevan unas nueve toneladas de propelente para los 33 motores. Su tamaño aquí sale de su volumen; su ubicación es esquemática.'),
-    facts: [fact('Each', 'Cada uno', '2,000 L at 25 bar', '2000 L a 25 bar'), fact('Propellant', 'Propelente', 'about 9 t', 'unas 9 t')],
+    text: f('Four tanks inside the service module: two of MMH fuel and two of MON oxidiser, which ignite on contact, so the engines need no igniter. Together they carry about nine tonnes of propellant for all 33 engines. Each is 1,154 mm across and 2,542 mm tall, with walls 1 cm thick, and holds its propellant at 25 bar. Sized here from ESA’s figures with rounded ends; their places are schematic.',
+      'Cuatro tanques dentro del módulo de servicio: dos de combustible MMH y dos de oxidante MON, que se encienden al tocarse, así que los motores no necesitan ignitor. Juntos llevan unas nueve toneladas de propelente para los 33 motores. Cada uno mide 1154 mm de diámetro y 2542 mm de alto, con paredes de 1 cm, y guarda su propelente a 25 bar. Su tamaño aquí sale de las cifras de la ESA con extremos redondeados; su ubicación es esquemática.'),
+    facts: [fact('Each', 'Cada uno', '2,000 L at 25 bar', '2000 L a 25 bar'), fact('Size', 'Tamaño', '1,154 × 2,542 mm', '1154 × 2542 mm'), fact('Wall', 'Pared', '1 cm'), fact('Propellant', 'Propelente', 'about 9 t', 'unas 9 t')],
+  },
+  {
+    id: 'esm-helium-tanks', group: 'orion', finish: 'silver', source: 'rebuilt',
+    name: f('Helium tanks', 'Tanques de helio'),
+    text: f('Two high-pressure helium tanks feed the pressure-control system that keeps the four propellant tanks at 25 bar: the helium pushes the fuel and oxidiser through the lines to the main engine and the thrusters. ESA gives their number but not their size or place: here two spheres stacked on the module’s axis between the propellant tanks, schematic.',
+      'Dos tanques de helio de alta presión alimentan el sistema de control de presión que mantiene los cuatro tanques de propelente a 25 bar: el helio empuja el combustible y el oxidante por las líneas hasta el motor principal y los propulsores. La ESA da su número pero no su tamaño ni su ubicación: aquí dos esferas apiladas en el eje del módulo, entre los tanques de propelente, esquemáticas.'),
+    facts: [fact('Tanks', 'Tanques', '2, high pressure', '2, de alta presión'), fact('Propellant tanks at', 'Tanques de propelente a', '25 bar'), fact('Size and place', 'Tamaño y ubicación', 'not published (schematic)', 'no publicados (esquemáticos)')],
   },
   {
     id: 'esm-water-tanks', group: 'orion', finish: 'metal', source: 'rebuilt',

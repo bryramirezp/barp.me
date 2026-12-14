@@ -226,11 +226,24 @@ for k in range(4):
     for j in range(3):
         r = 2.06 + 0.05 * j
         add('esm-solar-arrays', k, box(f'esm_wing{k}_{j}', r * math.cos(a), r * math.sin(a), 77.6, 0.035, 1.92, 2.13, rot=a))
-# Inside (hidden): four 2,000-litre propellant tanks, two MMH and two MON (ESA); size from the volume, places schematic.
+
+
+def capsule(name, r, length, cx, cy, z0, seg=24):
+    q = [i / 6 * math.pi / 2 for i in range(7)]
+    return lathe(name, [(r * math.sin(t), z0 + r - r * math.cos(t)) for t in q]
+                 + [(r * math.cos(t), z0 + r + length + r * math.sin(t)) for t in q], cx=cx, cy=cy, seg=seg)
+
+
+# Inside (hidden): four 2,000-litre propellant tanks, two MMH and two MON, 1,154 mm across and 2,542 mm tall (ESA;
+# hemispherical ends assumed, places schematic).
+TANK_R, TANK_H = 0.577, 2.542
 for k in range(4):
     a = TAU * k / 4
-    add('esm-tanks', k, lathe(f'esm_tank{k}', [(0.6 * math.sin(t), 77.35 + 0.6 - 0.6 * math.cos(t)) for t in (math.pi / 2 * i / 6 for i in range(7))]
-                              + [(0.6 * math.cos(t), 77.95 + 0.97 + 0.6 * math.sin(t)) for t in (math.pi / 2 * i / 6 for i in range(7))], cx=1.05 * math.cos(a), cy=1.05 * math.sin(a), seg=32))
+    add('esm-tanks', k, capsule(f'esm_tank{k}', TANK_R, TANK_H - 2 * TANK_R, 1.05 * math.cos(a), 1.05 * math.sin(a), 77.35, seg=32))
+# Two high-pressure helium tanks that push the propellants into the engines (ESA). Size and place not published: two
+# spheres stacked on the module's axis, between the propellant tanks, schematic.
+for k, z0 in enumerate((77.45, 78.4)):
+    add('esm-helium-tanks', k, capsule(f'esm_helium{k}', 0.4, 0.0, 0.0, 0.0, z0, seg=32))
 # Primary structure (hidden; NASA/Airbus 2014): six longerons that carry the propulsion pods and solar wings, the tank
 # bulkhead the propellant and consumables tanks stand on, and the lower platform that carries the main engine and
 # auxiliary thrusters. Thicknesses and heights schematic.
@@ -242,12 +255,6 @@ add('esm-structure', 0, lathe('esm_lower_platform', cyl(1.84, 76.87, 76.95), seg
 # Consumables (hidden; ESA): four cylindrical water tanks with metal bellows, 240 L in all (60 L each: r 0.18 m,
 # 0.6 m long), standing between the propellant tanks; three oxygen tanks (90 kg) and one nitrogen tank (30 kg),
 # cylinders with domed ends, on top of the tank bulkhead. Sizes from the volumes, places schematic.
-def capsule(name, r, length, cx, cy, z0, seg=24):
-    q = [i / 6 * math.pi / 2 for i in range(7)]
-    return lathe(name, [(r * math.sin(t), z0 + r - r * math.cos(t)) for t in q]
-                 + [(r * math.cos(t), z0 + r + length + r * math.sin(t)) for t in q], cx=cx, cy=cy, seg=seg)
-
-
 for k in range(4):
     a = TAU * k / 4 + math.pi / 4
     add('esm-water-tanks', k, capsule(f'esm_water{k}', 0.18, 0.47, 1.45 * math.cos(a), 1.45 * math.sin(a), 77.5))

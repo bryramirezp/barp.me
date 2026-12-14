@@ -122,6 +122,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Orion forward bay cover (added 14 Dec): split from the crew module shell above the windows with its own 158 tiles
       (NASA: same tiles as the back shell, protects the parachutes, jettisoned at about 23,000 ft; lower edge schematic).
 
+- [x] ESM helium tanks and propellant tank size (added 14 Dec): ESA's propulsion page gives two high-pressure helium
+      tanks and the propellant tanks' size (1,154 x 2,542 mm, 1 cm walls); helium tanks' size and place schematic.
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -305,6 +308,10 @@ are built only when the user asks in a live session; any item added here stays o
   (schematic edge on a tile row line, 83.4 m) with its 158 tiles; the back shell keeps 509. Added to x-ray. Card text
   written for the viewer without pull-apart ("hide it to see the parachutes"). Checked in the browser (card by hash,
   x-ray, hidden with the ogive to show the parachutes, Spanish, no console errors) · 139 → 140.
+- 2026-12-14 17:58 · ESM: two high-pressure helium tanks (ESA propulsion page; spheres on the module's axis, size and
+  place schematic); the four propellant tanks resized to ESA's 1,154 x 2,542 mm (were 1.2 x 2.17 m from the volume),
+  card gains size and 1 cm walls. Checked in the browser (helium card by hash, x-ray with wings and radiators hidden,
+  Spanish, no console errors) · 140 → 141.
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
