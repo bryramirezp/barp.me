@@ -105,8 +105,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
-- [ ] Photogrammetric markings (guide: 122 on SLS, 176 in all for Artemis II; LVSA 8 inside, ICPS 4): find the
-      Artemis I layout before drawing any.
+- [ ] Photogrammetric markings (Artemis I guide: 0.5 cm to 0.9 m, booster checkers 0.6 x 3.3 m; LVSA 8 inside,
+      ICPS 12, ESM forward bay 30, spacecraft adapter 12, jettison panel 1 12): find the Artemis I layout before drawing
+      any.
 
 ### Viewer
 - [ ] Parts list search and sub-groups once the list passes about 90 parts. (Search and sub-groups added 14 Dec, both
@@ -190,6 +191,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   guide lists two) and one near the forward skirt top (role not found); two LVSA cameras rebuilt inside the adapter
   (places schematic). Avionics cards gain NASA's counts (26 systems in the intertank, 10 in the engine section)
   · 127 → 130. Not pushed, same reason.
+- 2026-12-14 13:40 · NASA's Artemis I SLS Reference Guide checked: it confirms the section heights (6.9, 39.7, 6.7,
+  15.6, 3.2 m) and the eight cameras for Artemis I; markings counts noted. Rescale still not done: stretching the LH2
+  barrels and intertank lifts the boosters' forward attach about 1.4 m while the boosters grow only 0.6 m, so the
+  booster-to-core heights need a source first (try NTRS 20240016417's attach stations) · 130 → 130.
 
 ## Sources
 
@@ -239,3 +244,4 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA MSFC, low-loss injector study (OPB and FPB coaxial elements, 3 radial baffles per preburner; main injector 1 circular and 5 radial baffles; chamber 17.74 in): https://ntrs.nasa.gov/citations/19840011401
 - US patent 6,189,315 (gives the LOX preburner 120 injector elements; not confirmed by NASA): https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6189315
 - NASA SLS Reference Guide, Artemis II (Dec 2025; heights of every core section, barrel sizes, 212 ft to the exit plane, RS-25 about 14 ft): https://www.nasa.gov/wp-content/uploads/2025/12/sls-5558-artemis-ii-sls-reference-guide.pdf
+- NASA SLS Reference Guide 2022, Artemis I (section heights, eight onboard cameras with tilt and pan, markings, ICPS changes): https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf
