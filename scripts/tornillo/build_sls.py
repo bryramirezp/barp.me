@@ -481,6 +481,34 @@ for k, y in enumerate((-1.0, -0.4, 0.4, 1.0)):
     add('cm-seats', k, box(f'cm_seat_back{k}', -0.45, y, 81.75, 1.0, 0.5, 0.08))
     add('cm-seats', k, box(f'cm_seat_legs{k}', 0.09, y, 81.75, 0.08, 0.5, 0.45))
     add('cm-seats', k, box(f'cm_seat_feet{k}', 0.33, y, 82.15, 0.4, 0.5, 0.05))
+# Pressure vessel (hidden, inside the outer shell; NASA crew module page): seven aluminium alloy elements welded at
+# Michoud, three cone panels from AMRO and the barrel, tunnel, forward and aft bulkheads from Ingersoll. The tunnel is
+# the docking tunnel part; the other six are here, the cone's three panels split at their weld lines. Shape and
+# sizes schematic, kept inside the shell and around the seats.
+def sector(name, profile, a0, a1, seg=24):
+    verts, faces = [], []
+    for r, z in profile:
+        for j in range(seg + 1):
+            a = a0 + (a1 - a0) * j / seg
+            verts.append((r * math.cos(a), r * math.sin(a), z))
+    for i in range(len(profile) - 1):
+        for j in range(seg):
+            q = i * (seg + 1) + j
+            faces.append((q, q + 1, q + seg + 2, q + seg + 1))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    o = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(o)
+    return o
+
+
+PV_R, PV_TOP_R, PV_TOP = 2.25, 1.3, 83.3
+add('cm-pressure-vessel', 0, lathe('cm_pv_aft', [(0, 81.48), (1.2, 81.52), (PV_R, 81.6)], seg=96))
+add('cm-pressure-vessel', 0, lathe('cm_pv_barrel', [(PV_R, 81.6), (PV_R, 81.85)], seg=96))
+for k in range(3):
+    gap = 0.012 / PV_R
+    add('cm-pressure-vessel', 0, sector(f'cm_pv_cone{k}', [(PV_R, 81.85), (PV_TOP_R, PV_TOP)], TAU * k / 3 + gap, TAU * (k + 1) / 3 - gap, seg=40))
+add('cm-pressure-vessel', 0, lathe('cm_pv_fwd', [(0.45, PV_TOP), (PV_TOP_R, PV_TOP)], seg=96))
 # Crew module uprighting system (hidden, on top of the capsule above the parachute packs): five airbags packed in
 # containers (NASA) and five composite-overwrapped helium bottles that inflate them (ARDE, per NASA's SLS guide).
 # Container and bottle sizes and places schematic.
