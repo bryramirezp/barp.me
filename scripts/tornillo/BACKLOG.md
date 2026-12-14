@@ -191,10 +191,11 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   guide lists two) and one near the forward skirt top (role not found); two LVSA cameras rebuilt inside the adapter
   (places schematic). Avionics cards gain NASA's counts (26 systems in the intertank, 10 in the engine section)
   · 127 → 130. Not pushed, same reason.
-- 2026-12-14 13:40 · NASA's Artemis I SLS Reference Guide checked: it confirms the section heights (6.9, 39.7, 6.7,
+- 2026-12-14 13:36 · NASA's Artemis I SLS Reference Guide checked: it confirms the section heights (6.9, 39.7, 6.7,
   15.6, 3.2 m) and the eight cameras for Artemis I; markings counts noted. Rescale still not done: stretching the LH2
   barrels and intertank lifts the boosters' forward attach about 1.4 m while the boosters grow only 0.6 m, so the
-  booster-to-core heights need a source first (try NTRS 20240016417's attach stations) · 130 → 130.
+  booster-to-core heights need a source first (NTRS 20240016417, read 13:40, gives none: try the SRB attach ring or
+  the ML vehicle support posts) · 130 → 130. Session ends 25 commits ahead of origin.
 
 ## Sources
 
