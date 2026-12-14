@@ -106,6 +106,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       body-mounted radiators (ESA; sizes from volumes, places schematic). Helium pressurant tanks left: ESA names them
       but gives no count.
 
+- [x] Crew module uprighting system (added 14 Dec): five airbags in containers on top of the capsule, five helium
+      bottles (places schematic). Left: the ARDE nitrox tank for life support (NASA names one; place not found).
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -207,6 +210,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:18 · ESM consumables: four water tanks (240 L), three oxygen tanks (90 kg) and one nitrogen tank
   (30 kg), six radiators on the module's side (ESA; NTRS 20140008543 for the two loops) · 130 → 133. Not pushed: no
   browser check (astro check 0 errors, build OK, GLB ids match the 133 cards). GLB 4.3 MB.
+- 2026-12-14 15:23 · Crew module uprighting system: five airbag containers above the parachute packs, five helium
+  COPVs from ARDE (NASA; sizes and places schematic) · 133 → 135. Not pushed, same reason (astro check 0 errors,
+  build OK, GLB ids match the 135 cards).
 
 ## Sources
 
@@ -260,3 +266,5 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - ESA, ESM air and water (four water tanks 240 L, Thales Alenia; one N2 tank 30 kg, three O2 tanks 90 kg, Vivace): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Air_and_water
 - ESA Moon media kit (six radiators outside the ESM, hydrofluoroether coolant, helium tanks push the fuel): https://esamultimedia.esa.int/docs/HRE/Moon_Media_Kit.pdf
 - NASA/Airbus 2014, MPCV ESM (two independent thermal loops, tank bulkhead; older design: six water tanks, four gas tanks at 275 bar): https://ntrs.nasa.gov/api/citations/20140008543/downloads/20140008543.pdf
+- NASA, tests ensure Orion is upright after splashdown (five airbags on top of the capsule, works with one failed): https://www.nasa.gov/missions/artemis/orion/tests-ensure-orion-spacecraft-is-upright-after-splashdown/
+- NASA SLS Reference Guide 2022, industry partners (ARDE: Orion nitrox tank, five helium COPVs for the flotation system): https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf

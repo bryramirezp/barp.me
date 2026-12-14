@@ -199,6 +199,20 @@ export const PARTS: Part[] = [
     facts: [fact('Seats', 'Asientos', '4'), fact('Slide', 'Desplazamiento', '6 in (15 cm)', '15 cm (6 in)')],
   },
   {
+    id: 'cm-uprighting-bags', group: 'orion', finish: 'gray', source: 'rebuilt',
+    name: f('Uprighting airbags', 'Bolsas de enderezamiento'),
+    text: f('Five airbags packed in containers on top of the capsule. If Orion splashes down upside down, they inflate to bright orange balloons and roll it right side up; tests showed it still rights itself if one bag fails. Container sizes and places here are schematic.',
+      'Cinco bolsas de aire guardadas en contenedores encima de la cápsula. Si Orion amariza boca abajo, se inflan como globos naranja brillante y la dan vuelta; las pruebas mostraron que se endereza aunque falle una bolsa. El tamaño y la ubicación de los contenedores aquí son esquemáticos.'),
+    facts: [fact('Airbags', 'Bolsas', '5'), fact('Works with', 'Funciona con', '4 of 5 inflated', '4 de 5 infladas')],
+  },
+  {
+    id: 'cm-uprighting-helium', group: 'orion', finish: 'gray', source: 'rebuilt',
+    name: f('Uprighting helium bottles', 'Botellas de helio de enderezamiento'),
+    text: f('Five composite-overwrapped pressure vessels, built by Aerojet Rocketdyne’s ARDE in New Jersey, store the high-pressure helium that inflates the uprighting airbags after splashdown. Sizes and places here are schematic.',
+      'Cinco recipientes a presión envueltos en material compuesto, fabricados por ARDE, filial de Aerojet Rocketdyne en Nueva Jersey, guardan el helio a alta presión que infla las bolsas de enderezamiento tras el amerizaje. Su tamaño y su ubicación aquí son esquemáticos.'),
+    facts: [fact('Bottles', 'Botellas', '5'), fact('Gas', 'Gas', 'helium', 'helio'), fact('Built by', 'Fabricante', 'ARDE (Aerojet Rocketdyne)', 'ARDE (Aerojet Rocketdyne)')],
+  },
+  {
     id: 'orion-heatshield', group: 'orion', finish: 'ablator', source: 'rebuilt',
     name: f('Heat shield', 'Escudo térmico'),
     text: f('Covered in Avcoat, a material that chars and wears away on purpose, carrying heat off with it as the capsule returns from the Moon at about 40,000 km/h.',

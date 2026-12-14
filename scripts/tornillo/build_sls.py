@@ -338,6 +338,16 @@ for k, y in enumerate((-1.0, -0.4, 0.4, 1.0)):
     add('cm-seats', k, box(f'cm_seat_back{k}', -0.45, y, 81.75, 1.0, 0.5, 0.08))
     add('cm-seats', k, box(f'cm_seat_legs{k}', 0.09, y, 81.75, 0.08, 0.5, 0.45))
     add('cm-seats', k, box(f'cm_seat_feet{k}', 0.33, y, 82.15, 0.4, 0.5, 0.05))
+# Crew module uprighting system (hidden, on top of the capsule above the parachute packs): five airbags packed in
+# containers (NASA) and five composite-overwrapped helium bottles that inflate them (ARDE, per NASA's SLS guide).
+# Container and bottle sizes and places schematic.
+for k in range(5):
+    a = TAU * k / 5 + math.radians(18)
+    add('cm-uprighting-bags', k, lathe(f'cm_cmus_bag{k}', [(0, 84.02), (0.12, 84.02), (0.12, 84.14), (0, 84.14)],
+                                       cx=0.85 * math.cos(a), cy=0.85 * math.sin(a), seg=20))
+    b = a + TAU / 10
+    add('cm-uprighting-helium', k, lathe(f'cm_cmus_he{k}', [(0.09 * math.sin(math.pi * i / 8), 84.03 + 0.09 - 0.09 * math.cos(math.pi * i / 8)) for i in range(9)],
+                                         cx=0.6 * math.cos(b), cy=0.6 * math.sin(b), seg=16))
 add('esm-engine', 0, lathe('esm_engine', [(0, 75.5), (0.48, 75.5), (0.42, 75.9), (0.2, 76.45), (0.24, 76.85), (0, 76.85)], seg=48))
 
 # Orion stage adapter: Artemis I carried ten CubeSats bolted inside it.
