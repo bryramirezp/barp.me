@@ -435,7 +435,7 @@ export const PARTS: Part[] = [
     name: f('Intertank', 'Intertanque'),
     text: f('The ring between the two tanks, stiffened by stringers. It is the only bolted section of the core, and where the boosters push the rocket up through their forward attachments. Avionics are housed inside it.',
       'El anillo entre los dos tanques, reforzado con largueros. Es la única sección atornillada de la etapa y donde los propulsores empujan el cohete a través de sus uniones delanteras. Dentro van equipos de aviónica.'),
-    facts: [fact('Panels', 'Paneles', '8'), fact('Fasteners', 'Sujetadores', 'more than 7,500', 'más de 7500'), fact('Height', 'Altura', '6.64 m (21.8 ft); 6.2 m in the model', '6,64 m; 6,2 m en el modelo')],
+    facts: [fact('Panels', 'Paneles', '8'), fact('Bolts joining the panels', 'Pernos entre paneles', 'about 7,500', 'unos 7500'), fact('Fasteners drilled and filled', 'Sujetadores perforados y colocados', 'roughly 14,500', 'unos 14 500'), fact('Height', 'Altura', '6.64 m (21.8 ft); 6.2 m in the model', '6,64 m; 6,2 m en el modelo')],
   },
   {
     id: 'intertank-thrust-beam', group: 'core', finish: 'metal', source: 'rebuilt',

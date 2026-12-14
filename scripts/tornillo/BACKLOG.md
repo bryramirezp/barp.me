@@ -223,6 +223,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:29 · ESM primary structure as one part: six longerons, the tank bulkhead under the propellant and
   consumables tanks, the lower platform above the main engine (NTRS 20140008543; sizes schematic); ESM card gains ESA's
   11 km of cabling · 135 → 136. Not pushed, same reason (astro check 0 errors, build OK, GLB ids match the 136 cards).
+- 2026-12-14 15:31 · Intertank fasteners settled: NASA's Michoud pages give 7,500 bolts joining the eight panels; the
+  reference guide's roughly 14,500 counts every fastener drilled and filled. Card shows both · 136 → 136. Not pushed,
+  same reason.
 
 ## Sources
 
@@ -278,3 +281,4 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA/Airbus 2014, MPCV ESM (two independent thermal loops, tank bulkhead; older design: six water tanks, four gas tanks at 275 bar): https://ntrs.nasa.gov/api/citations/20140008543/downloads/20140008543.pdf
 - NASA, tests ensure Orion is upright after splashdown (five airbags on top of the capsule, works with one failed): https://www.nasa.gov/missions/artemis/orion/tests-ensure-orion-spacecraft-is-upright-after-splashdown/
 - NASA SLS Reference Guide 2022, industry partners (ARDE: Orion nitrox tank, five helium COPVs for the flotation system): https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf
+- NASA, SLS intertank (eight panels joined by 7,500 bolts; walls too thick to weld): https://www.nasa.gov/image-article/sls-intertank/
