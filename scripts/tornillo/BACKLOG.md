@@ -123,8 +123,11 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Hide a part (asked for 14 Dec): "Hide" on the card and the H key hide the whole part with its copies, so what is
       behind or inside shows; "Show hidden (n)" in the dock brings them all back; hidden parts are struck through in
       the list, and picking one there shows it again.
-- [x] Section cut (asked for 14 Dec): "Cut" in the dock (and the C key) clips everything on the near side of a vertical
-      plane through the orbit point, facing the camera; "Depth" slides it; clicks pass through the removed half.
+- [x] Section cut, second version (14 Dec; the camera-facing first one was disliked): a plane fixed in the scene,
+      horizontal or vertical, slid across the model's extent like 3DHOP's sections; "Flip side"; the back faces right
+      at the plane are hatched as the wall in section (BioDigital's naive-cap idea, banded since shells have no
+      thickness), the inside drawn darker; an accent outline marks the plane. Dock regrouped: cut panel above,
+      "Reset view" instead of the house icon, buttons no longer selectable as text.
 - [ ] Next viewer ideas: x-ray (outer shells see-through), a link that keeps the view and hidden parts, measuring.
 - [x] Parts list search and sub-groups once the list passes about 90 parts. (Checked in the browser 14 Dec: "valv" and
       "paracaídas" filter the Spanish list and hide empty headings; clearing it brings back all 136.)
@@ -260,6 +263,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 16:48 · Fix: the left booster had no case. Its segments, field joints, skirts, nose and TVC actuators were
   built on the right booster's axis (a stale x from the previous loop, since the 09:34 attachments change), so the
   left one showed its dark insulation. Each booster's case now uses its own axis · 136 → 136.
+- 2026-12-14 16:56 · Viewer: section cut rebuilt as a fixed, sliding plane (horizontal rises bottom to top, vertical
+  goes front to back, flip side) with hatched cut walls and an outlined plane; camera tilts to look down on a horizontal
+  slice; dock regrouped. Checked in the browser (whole rocket both ways, ESM close-up, click through, C key, flip,
+  Spanish, 375 px) · 136 → 136.
 
 ## Sources
 
@@ -319,3 +326,5 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - ULA, Delta IV Launch Services User's Guide (June 2013; DCSS pressurization, settling thrusters, 4,500 psi helium COPVs, 5 m LOX tank 0.5 m longer): https://www.ulalaunch.com/docs/default-source/rockets/delta-iv-user's-guide.pdf
 - NASA, Orion crew module (1,300 AETB-8 back shell tiles, seven friction-stir welds, 186 Avcoat blocks): https://www.nasa.gov/reference/crew-module/
 - NASA, Orion by the Numbers (2026; module heights and masses, 15,000 solar cells, fairings 454 kg): https://www.nasa.gov/wp-content/uploads/2026/01/orion-by-the-numbers-2026b.pdf
+- 3DHOP, sections example (per-axis plane, slider across the scene, flip, plane and border): https://3dhop.net/examples.php?id=3.5
+- BioDigital, cross-section rendering (clip in the shader, back-face caps, stencil caps): https://shrekshao.github.io/2016/08/27/BioDigital-Intern-Review-3-Cross-Section

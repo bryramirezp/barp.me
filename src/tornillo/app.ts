@@ -67,11 +67,16 @@ let selected: Piece | null = null;
 let hovered: Piece | null = null;
 let isolated = false;
 const hiddenParts = new Set<string>(); // parts the visitor hid to see behind or inside them
-// Section view: a vertical plane through the point the camera orbits, always facing the camera, removes the near
-// half of everything; the depth slider slides it towards or away from the viewer.
+// Section view: a plane fixed in the scene, horizontal or vertical, that the visitor slides across the rocket. What
+// lies on one side is clipped away; the inside faces the cut exposes are hatched so the cut reads as solid.
 let cutOn = false;
-let cutDepth = 0; // -1..1
+let cutAxis: 'h' | 'v' = 'h';
+let cutPos = 0.5; // 0..1 across the model
+let cutFlip = false;
 const cutPlane = new THREE.Plane();
+const capUniform = { value: 0 };
+const bandUniform = { value: 0.1 }; // how deep (m) behind the cut the hatching reaches: the 'wall' in section
+let model: THREE.Object3D | null = null;
 let explode = 0;
 
 // ---------- scene ----------
@@ -197,7 +202,9 @@ loader.load(
       const [id, inst] = mesh.name.split('#');
       const part = PART_BY_ID.get(id);
       if (!part) return;
-      mesh.material = new THREE.MeshStandardMaterial({ ...FINISHES[part.finish], side: THREE.DoubleSide, emissive: '#000000' });
+      const mat = new THREE.MeshStandardMaterial({ ...FINISHES[part.finish], side: THREE.DoubleSide, emissive: '#000000' });
+      mat.onBeforeCompile = hatchCut;
+      mesh.material = mat;
       mesh.geometry.computeBoundingBox();
       const box = mesh.geometry.boundingBox!.clone();
       const piece: Piece = { mesh, part, inst: Number(inst), copies: 0, box, apart: new THREE.Vector3() };
@@ -211,6 +218,7 @@ loader.load(
     }
     for (const p of pieces) p.apart = apartOffset(p);
     scene.add(gltf.scene);
+    model = gltf.scene;
     const home = homeView();
     controls.target.copy(home.target);
     camera.position.copy(home.position);
@@ -402,32 +410,120 @@ $('#card-hide').addEventListener('click', hideSelected);
 
 // ---------- section view ----------
 
-const cutDir = new THREE.Vector3();
+// With the cut on, a part's back faces show through the opening. The ones right at the plane stand for the wall in
+// section and are hatched like a cut in a technical drawing; the rest is the inside, drawn a little darker. Shells
+// here have no thickness and many meshes are not watertight, so this stands in for stencil caps.
+function hatchCut(shader: THREE.WebGLProgramParametersWithUniforms) {
+  shader.uniforms.uCut = capUniform;
+  shader.uniforms.uBand = bandUniform;
+  shader.fragmentShader = 'uniform float uCut;\nuniform float uBand;\n' + shader.fragmentShader.replace(
+    '#include <dithering_fragment>',
+    `#include <dithering_fragment>
+    #if NUM_CLIPPING_PLANES > 0
+    if (uCut > 0.5 && !gl_FrontFacing) {
+      float depth = clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz);
+      if (depth < uBand) {
+        float stripe = step(0.5, fract((gl_FragCoord.x + gl_FragCoord.y) / 8.0));
+        gl_FragColor = vec4(mix(diffuseColor.rgb * 0.35, diffuseColor.rgb * 0.85, stripe), 1.0);
+      } else {
+        gl_FragColor.rgb *= 0.72;
+      }
+    }
+    #endif`,
+  );
+}
+
+// An accent outline marks where the plane is.
+const cutSheet = new THREE.Group();
+{
+  const edge = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.5, -0.5, 0), new THREE.Vector3(0.5, -0.5, 0), new THREE.Vector3(0.5, 0.5, 0), new THREE.Vector3(-0.5, 0.5, 0)]),
+    new THREE.LineBasicMaterial({ color: '#ed4e22', transparent: true, opacity: 0.8 }),
+  );
+  cutSheet.add(edge);
+  cutSheet.visible = false;
+  scene.add(cutSheet);
+}
+
+const modelBox = new THREE.Box3();
 function updateCutPlane() {
-  // Horizontal direction from the orbit point to the camera; keep what lies beyond the plane.
-  cutDir.subVectors(camera.position, controls.target).setY(0);
-  if (cutDir.lengthSq() < 1e-6) cutDir.set(0, 0, 1);
-  cutDir.normalize();
-  // The depth slider reaches about a core-stage radius either way, scaled down when zoomed in close.
-  const reach = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.04, 0.6, 6);
-  const offset = cutDepth * reach;
-  cutPlane.normal.copy(cutDir).negate();
-  cutPlane.constant = cutDir.dot(controls.target) + offset;
+  if (!model) return;
+  modelBox.setFromObject(model);
+  const size = modelBox.getSize(new THREE.Vector3());
+  const centre = modelBox.getCenter(new THREE.Vector3());
+  const pad = 0.02;
+  let at: number;
+  if (cutAxis === 'h') {
+    // Horizontal: the slider raises the plane from the bottom to the top; what is above it is cut away.
+    at = modelBox.min.y - pad + (size.y + 2 * pad) * cutPos;
+    cutPlane.normal.set(0, cutFlip ? 1 : -1, 0);
+    cutSheet.position.set(centre.x, at + (cutFlip ? 0.01 : -0.01), centre.z);
+    cutSheet.rotation.set(-Math.PI / 2, 0, 0);
+    cutSheet.scale.set(size.x + 2, size.z + 2, 1);
+  } else {
+    // Vertical: the slider pushes the plane from the front of the rocket to the back; what is in front is cut away.
+    at = modelBox.max.z + pad - (size.z + 2 * pad) * cutPos;
+    cutPlane.normal.set(0, 0, cutFlip ? 1 : -1);
+    cutSheet.position.set(centre.x, centre.y, at + (cutFlip ? 0.01 : -0.01));
+    cutSheet.rotation.set(0, 0, 0);
+    cutSheet.scale.set(size.x + 2, size.y + 2, 1);
+  }
+  cutPlane.constant = cutFlip ? -at : at;
+}
+
+function renderCutControls() {
+  const b = $('#cut');
+  b.setAttribute('aria-pressed', String(cutOn));
+  b.classList.toggle('is-on', cutOn);
+  $('#cut-panel').hidden = !cutOn;
+  $('#cut-h').setAttribute('aria-pressed', String(cutAxis === 'h'));
+  $('#cut-v').setAttribute('aria-pressed', String(cutAxis === 'v'));
+  $('#cut-flip').setAttribute('aria-pressed', String(cutFlip));
+  $<HTMLInputElement>('#cut-pos').value = String(cutPos);
+}
+
+// A horizontal cut is read from above: if the camera is nearly level, tilt it up so the slice shows.
+function lookAtCut() {
+  const offset = camera.position.clone().sub(controls.target);
+  const elevation = Math.asin(THREE.MathUtils.clamp(offset.y / offset.length(), -1, 1));
+  if (cutAxis === 'h' && Math.abs(elevation) < THREE.MathUtils.degToRad(25)) {
+    const flat = offset.clone().setY(0).normalize();
+    const tilt = THREE.MathUtils.degToRad(cutFlip ? -35 : 35);
+    const dir = flat.multiplyScalar(Math.cos(tilt)).setY(Math.sin(tilt));
+    flyTo(controls.target.clone(), controls.target.clone().add(dir.multiplyScalar(offset.length())));
+  }
 }
 
 function setCut(on: boolean) {
   cutOn = on;
   if (on) updateCutPlane();
   renderer.clippingPlanes = on ? [cutPlane] : [];
-  const b = $('#cut');
-  b.setAttribute('aria-pressed', String(on));
-  b.classList.toggle('is-on', on);
-  $('#cut-depth-wrap').hidden = !on;
+  capUniform.value = on ? 1 : 0;
+  cutSheet.visible = on;
+  renderCutControls();
+  if (on) lookAtCut();
+}
+
+function setCutAxis(axis: 'h' | 'v') {
+  if (axis === cutAxis) return;
+  cutAxis = axis;
+  cutPos = 0.5;
+  updateCutPlane();
+  renderCutControls();
+  lookAtCut();
 }
 
 $('#cut').addEventListener('click', () => setCut(!cutOn));
-$<HTMLInputElement>('#cut-depth').addEventListener('input', (e) => {
-  cutDepth = Number((e.target as HTMLInputElement).value);
+$('#cut-h').addEventListener('click', () => setCutAxis('h'));
+$('#cut-v').addEventListener('click', () => setCutAxis('v'));
+$('#cut-flip').addEventListener('click', () => {
+  cutFlip = !cutFlip;
+  updateCutPlane();
+  renderCutControls();
+});
+$<HTMLInputElement>('#cut-pos').addEventListener('input', (e) => {
+  cutPos = Number((e.target as HTMLInputElement).value);
+  updateCutPlane();
 });
 $('#unhide').addEventListener('click', () => {
   for (const id of [...hiddenParts]) setHidden(id, false);
@@ -528,6 +624,7 @@ slider.addEventListener('input', () => {
   const before = explode;
   explode = Number(slider.value);
   applyExplode();
+  if (cutOn) updateCutPlane();
   // Keep the camera on the same spot of the rocket as it grows.
   const shift = new THREE.Vector3(0, (explode - before) * 12, 0);
   if (!selected) {
@@ -657,6 +754,9 @@ renderer.setAnimationLoop(() => {
     if (k === 1) tween = null;
   }
   controls.update();
-  if (cutOn) updateCutPlane();
+  if (cutOn) {
+    const d = camera.position.distanceTo(controls.target);
+    bandUniform.value = THREE.MathUtils.clamp(d * 0.006, 0.05, 0.8);
+  }
   composer.render();
 });
