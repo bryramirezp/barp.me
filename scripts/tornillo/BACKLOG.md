@@ -47,8 +47,11 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Engine section and boattail: split NASA's boattail into the four engine covers (the domes around each
       powerhead), the base heat shield and the fairing. Check the engine section's height and the RS-25 positions
       against NASA's core-stage figures.
-- [ ] Core stage, hidden structure: LH2 and LOX tank domes (forward and aft of each tank), the LOX tank's
-      anti-vortex and the feedline penetrations. The intertank's booster forward-attach thrust beam.
+- [x] Core stage, hidden structure: tanks as barrels (5 LH2, 2 LOX), the four domes, LOX outlets, intertank thrust
+      beam; the LOX feedline pipes (NASA's model had only their clamps and fairings).
+- [ ] LOX anti-vortex baffles and the LH2 feed to the engines (sources not found yet).
+- [ ] Scale: NASA's model is about 95.5 m tall against 98 m published, and the core spans 5.35–64.1 m (58.8 m)
+      against 64.6 m. Find which sections are short before rescaling anything.
 - [x] Core stage systems (engine section): thrust structure, 4 TVC platforms with their CAPUs, 5 helium bottles.
 - [ ] Engine section height and RS-25 positions against published figures (no figure found yet; NTRS base-heating
       papers are over 10 MB, try another route). Where the 8 small "TSM_parts" clusters around the barrel at
@@ -86,6 +89,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 
 - 2026-12-13 21:40 · RS-25 split into 17 parts each · 50 → 63
 - 2026-12-13 22:08 · Boat-tail in four quarters, engine-mounted heat shields, thrust structure, TVC platforms, CAPUs, helium bottles · 63 → 68
+- 2026-12-13 22:20 · Tank barrels, four domes, LOX outlets, intertank thrust beam, rebuilt feedline pipes · 68 → 74
 
 ## Sources
 
@@ -98,4 +102,6 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - SLS core stage (Wikipedia): https://en.wikipedia.org/wiki/Space_Launch_System_core_stage
 - NASA SLS core stage reference: https://www.nasa.gov/reference/space-launch-system-core-stage
 - NASA, SLS base aerothermal environments (P50 cork, engine-mounted heat shield): https://ntrs.nasa.gov/api/citations/20230017528/downloads/Mehta_AR01_SLS_Base_Aerothermal_SCITECH_2024_Final.pdf
+- NASA, first LH2 tank barrel (22 ft, Al 2219): https://www.nasa.gov/centers-and-facilities/marshall/first-liquid-hydrogen-tank-barrel-segment-for-the-sls-core-stage-completed-at-michoud/
+- NASA SLS solid rocket booster (more than 75 % of liftoff thrust): https://www.nasa.gov/reference/space-launch-system-solid-rocket-booster/
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023

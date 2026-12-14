@@ -246,9 +246,50 @@ for k in range(5):
     a = TAU * (k + 0.5) / 5 + 0.3
     add('helium-bottles', k, lathe(f'he{k}', [(0, 9.0), (0.22, 9.06), (0.3, 9.25), (0.3, 9.95), (0.22, 10.14), (0, 10.2)], cx=3.3 * math.cos(a), cy=3.3 * math.sin(a), seg=24))
 # Weld lands as square lips, so their edges stay sharp and the bands between them shade flat.
-add('core-lh2-tank', 0, lathe('lh2_tank', [(CORE_R, 12.4)] + [p for z in (18.8, 25.2, 31.6, 38.0) for p in ((CORE_R, z - 0.06), (CORE_R + 0.025, z - 0.06), (CORE_R + 0.025, z + 0.06), (CORE_R, z + 0.06))] + [(CORE_R, 44.6)], seg=128))
+# Tanks as their welded barrels (5 for LH2, 2 for LOX), each with a weld land at its upper joint.
+def barrels(pid, z0, z1, n):
+    step = (z1 - z0) / n
+    for k in range(n):
+        lo, hi = z0 + k * step, z0 + (k + 1) * step
+        prof = [(CORE_R, lo), (CORE_R, hi - 0.06)]
+        prof += [(CORE_R + 0.025, hi - 0.06), (CORE_R + 0.025, hi), (CORE_R, hi)] if k < n - 1 else [(CORE_R, hi)]
+        add(pid, k, lathe(f'{pid}{k}', prof, seg=128))
+
+
+barrels('core-lh2-tank', 12.4, 44.6, 5)
 add('intertank', 0, lathe('intertank', [(CORE_R, 44.6), (CORE_R, 50.8)], ridges=96, ridge=0.035))
-add('core-lox-tank', 0, lathe('lox_tank', [(CORE_R, 50.8), (CORE_R, 55.94), (CORE_R + 0.025, 55.94), (CORE_R + 0.025, 56.06), (CORE_R, 56.06), (CORE_R, 61.0)], seg=128))
+barrels('core-lox-tank', 50.8, 61.0, 2)
+
+
+# The four domes that close the tanks (shape schematic: elliptical, 2.2 m deep), hidden inside the neighbouring sections.
+def dome(name, z0, depth):
+    r = CORE_R - 0.03
+    prof = [(r * math.cos(t), z0 + depth * math.sin(t)) for t in (math.pi / 2 * i / 12 for i in range(13))]
+    return lathe(name, prof, seg=96)
+
+
+add('lh2-aft-dome', 0, dome('lh2_aft_dome', 12.4, -2.2))
+add('lh2-fwd-dome', 0, dome('lh2_fwd_dome', 44.6, 2.2))
+add('lox-aft-dome', 0, dome('lox_aft_dome', 50.8, -2.2))
+add('lox-fwd-dome', 0, dome('lox_fwd_dome', 61.0, 2.2))
+# Intertank thrust beam: one I-beam across the intertank between the two booster forward-attach fittings
+# (NASA's Box1274/Box1276 at x = +-4.2, z 46.6-48.1).
+add('intertank-thrust-beam', 0, box('beam_web', 0, 0, 46.85, 8.2, 0.12, 1.0))
+for z in (46.8, 47.82):
+    add('intertank-thrust-beam', 0, box(f'beam_flange{z}', 0, 0, z, 8.2, 0.7, 0.1))
+# NASA's feedlines are only their clamps and intertank fairings: rebuild the two pipes, sized to the clamps
+# (inner diameter about 0.42 m), from the fairing down into the engine section.
+for k, y in ((0, 4.67), (1, -4.50)):
+    add('lox-feedline', k, lathe(f'lox_feed_pipe{k}', cyl(0.2, 11.8, 46.15), cx=0, cy=y, seg=32))
+# LOX outlets: from the aft dome's low point out through the intertank wall to the two feedlines (routing schematic).
+for k, sgn in enumerate((-1, 1)):
+    y_in, z_dome = sgn * 1.9, 50.8 - 2.2 * math.sqrt(1 - (1.9 / (CORE_R - 0.03)) ** 2)
+    pipe = lathe(f'lox_out_v{k}', cyl(0.2, 47.4, z_dome + 0.05), cx=0, cy=y_in, seg=24)
+    add('lox-outlets', k, pipe)
+    run = lathe(f'lox_out_h{k}', cyl(0.2, 0, abs(4.45 - 1.9)), seg=24)
+    run.matrix_world = Matrix.Translation((0, y_in, 47.4)) @ Matrix.Rotation(-sgn * math.pi / 2, 4, 'X')
+    add('lox-outlets', k, run)
+    add('lox-outlets', k, lathe(f'lox_out_elbow{k}', [(0, 47.2), (0.26, 47.2), (0.26, 47.62), (0, 47.62)], cx=0, cy=y_in, seg=24))
 add('core-fwd-skirt', 0, lathe('fwd_skirt', [(CORE_R, 61.0), (CORE_R, 64.1)], ridges=96, ridge=0.025))
 
 # RS-25 above the nozzle (top at z 4.09, r 0.34), hidden inside the boattail: sizes from published figures
