@@ -486,6 +486,13 @@ export const PARTS: Part[] = [
     facts: [fact('Built from', 'Hecho de', '12 gore panels, friction-stir welded', '12 gajos soldados por fricción-agitación'), fact('Shape here', 'Forma aquí', 'schematic', 'esquemática')],
   },
   {
+    id: 'core-rings', group: 'core', finish: 'metal', source: 'rebuilt',
+    name: f('Joining rings', 'Anillos de unión'),
+    text: f('Besides its ten barrels and four domes, the core stage is built from seven rings that attach the pieces to one another at final assembly. They are trimmed at the ring machining centre at NASA’s Michoud Assembly Facility. NASA’s breakdown gives the engine section one ring, each tank two, the forward skirt two and the intertank none. Here each tank’s rings sit where its domes meet the barrels, the skirt’s at both ends and the engine section’s at its forward end; their cross-section is schematic.',
+      'Además de sus diez barriles y cuatro domos, la etapa central se arma con siete anillos que unen las piezas entre sí en el ensamblaje final. Se recortan en el centro de mecanizado de anillos de la planta Michoud de la NASA. Según el desglose de la NASA, la sección de motores lleva un anillo, cada tanque dos, el faldón delantero dos y el intertanque ninguno. Aquí los anillos de cada tanque están donde sus domos se unen a los barriles, los del faldón en sus dos extremos y el de la sección de motores en su extremo delantero; su sección es esquemática.'),
+    facts: [fact('Rings', 'Anillos', '7'), fact('By section', 'Por sección', 'engine section 1, LH2 tank 2, intertank 0, LOX tank 2, forward skirt 2', 'motores 1, tanque de LH2 2, intertanque 0, tanque de LOX 2, faldón delantero 2'), fact('Machined at', 'Mecanizados en', 'Michoud Assembly Facility'), fact('Whole stage', 'Toda la etapa', '10 barrels, 4 domes, 7 rings', '10 barriles, 4 domos, 7 anillos')],
+  },
+  {
     id: 'core-engine-section', group: 'core', finish: 'foam', source: 'mixed',
     name: f('Engine section', 'Sección de motores'),
     text: f('The bottom barrel of the core stage. It holds the four RS-25s on its thrust structure, their hydraulics and the aft attachments of the boosters. Outside it is covered in sheets of P50 cork, painted white with Hypalon on the parts most exposed to heat.',

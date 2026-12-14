@@ -545,6 +545,12 @@ add('lh2-aft-dome', 0, dome('lh2_aft_dome', 12.4, -2.2))
 add('lh2-fwd-dome', 0, dome('lh2_fwd_dome', 44.6, 2.2))
 add('lox-aft-dome', 0, dome('lox_aft_dome', 50.8, -2.2))
 add('lox-fwd-dome', 0, dome('lox_fwd_dome', 61.0, 2.2))
+# Seven machined rings join the core's sections (NASA SLS Reference Guide figure: engine section 1, LH2 tank 2,
+# intertank none, LOX tank 2, forward skirt 2). Each tank's pair sits where its domes meet the barrels; the skirt's at
+# both ends; the engine section's at its forward end (which end is not said). Cross-section schematic: 30 cm tall,
+# 7.5 cm deep, inside the foam-covered wall.
+for k, (z0, z1) in enumerate(((12.1, 12.4), (12.4, 12.7), (44.3, 44.6), (50.8, 51.1), (60.7, 61.0), (61.0, 61.3), (63.8, 64.1))):
+    add('core-rings', k, lathe(f'core_ring{k}', [(CORE_R - 0.08, z0), (CORE_R - 0.005, z0), (CORE_R - 0.005, z1), (CORE_R - 0.08, z1), (CORE_R - 0.08, z0)], seg=128))
 # Intertank thrust beam: one I-beam across the intertank between the two booster forward-attach fittings
 # (NASA's Box1274/Box1276 at x = +-4.2, z 46.6-48.1).
 add('intertank-thrust-beam', 0, box('beam_web', 0, 0, 46.85, 8.2, 0.12, 1.0))

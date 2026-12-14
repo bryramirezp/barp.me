@@ -116,6 +116,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Crew module thermal protection (added 14 Dec): the heat shield's 186 Avcoat blocks and the back shell's AETB-8 tiles
       as parts of their own (NASA crew module page; both layouts schematic, 667 tiles of 20 cm fit the model's cone).
 
+- [x] Core stage joining rings (added 14 Dec): NASA's seven rings, placed by the reference guide's breakdown figure
+      (engine section 1, LH2 2, intertank 0, LOX 2, forward skirt 2; cross-section and the engine section's end schematic).
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -291,6 +294,10 @@ are built only when the user asks in a live session; any item added here stays o
   20 cm in rows up the cone, clear of windows, hatch and thrusters (NASA: about 1,300, 8 x 8 in on average; layouts not
   published). Crew module shell now gray under its silver tiles; tiles join x-ray. About copy: 1.2 million triangles,
   4.5 MB. Checked in the browser (both cards by hash, pulled apart, Spanish, no console errors) · 136 → 138.
+- 2026-12-14 17:43 · Core stage's seven joining rings, one part with seven copies: two per tank where the domes meet the
+  barrels, two on the forward skirt (both ends), one at the engine section's forward end (NASA SLS Reference Guide,
+  Artemis II, p. 35 figure; the core fact sheet: rings trimmed at Michoud's ring machining centre). 30 x 7.5 cm, inside
+  the wall, schematic. Checked in the browser (all seven copies by hash, x-ray, Spanish, no console errors) · 138 → 139.
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
