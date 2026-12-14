@@ -36,22 +36,6 @@ const FINISHES: Record<Finish, THREE.MeshStandardMaterialParameters> = {
   gray: { color: '#878c94', roughness: 0.6, metalness: 0.2 },
 };
 
-/** How far each part travels (metres, Y up) when the rocket is fully pulled apart. */
-const STACK: Record<string, number> = {
-  lvsa: 3, 'lvsa-frangible-joint': 3, 'lvsa-cameras': 3, rl10: 7, 'rl10-nozzle-ext': 7, 'icps-lox': 9, 'icps-small-tank': 9, 'icps-lh2': 11, osa: 14, 'osa-cubesats': 14, 'osa-brackets': 14, 'osa-avionics': 14, 'esm-engine': 16, 'esm-aux-thrusters': 16, 'esm-body': 17, 'esm-structure': 17, 'esm-tanks': 17, 'esm-water-tanks': 17, 'esm-gas-tanks': 17, 'esm-radiators': 17, 'esm-rcs': 17,
-  'esm-solar-arrays': 17, 'esm-fairing': 17, 'orion-heatshield': 20, 'orion-cm': 22, 'cm-docking-tunnel': 22, 'cm-fbc-chutes': 22, 'cm-drogue-chutes': 22, 'cm-pilot-chutes': 22, 'cm-main-chutes': 22, 'cm-rcs': 22, 'cm-windows': 22, 'cm-side-hatch': 22, 'cm-seats': 22, 'cm-uprighting-bags': 22, 'cm-uprighting-helium': 22, 'cm-backshell-tiles': 22.4, 'orion-heatshield-blocks': 19.6, ogive: 26,
-};
-const RADIAL: Record<string, number> = { 'esm-fairing': 4, 'esm-solar-arrays': 1.2, 'osa-cubesats': 1.5, 'osa-brackets': 1.5, 'osa-avionics': 1.5 };
-/** Each engine also opens up: [metres away from its own axis, metres up], on top of the drop below the core stage. */
-const ENGINE_SPREAD: Record<string, [number, number]> = {
-  'rs25-aft-manifold': [0, -0.7], 'rs25-feed-ducts': [0, 0], 'rs25-lines': [0.3, -0.2], 'rs25-mcc': [0, 0.9], 'rs25-mcc-liner': [0, 0.9], 'rs25-main-injector': [0, 0.9], 'rs25-main-injector-baffles': [0, 0.9], 'rs25-asi': [0, 0.9],
-  'rs25-hgm': [0, 1.7], 'rs25-gimbal': [0, 2.6], 'rs25-controller': [1.1, 0.6], 'rs25-valves': [0.8, 1.2],
-  'rs25-hpftp': [1.0, 0.9], 'rs25-hpotp': [1.0, 0.9],
-  'rs25-hpftp-impellers': [1.0, 0.9], 'rs25-hpftp-turbine': [1.0, 0.9], 'rs25-hpotp-impellers': [1.0, 0.9], 'rs25-hpotp-turbine': [1.0, 0.9], 'rs25-fuel-preburner': [1.0, 1.9], 'rs25-ox-preburner': [1.0, 1.9],
-  'rs25-fpb-injector': [1.0, 1.9], 'rs25-opb-injector': [1.0, 1.9], 'rs25-preburner-asi': [1.0, 1.9],
-  'rs25-lpftp': [1.4, 1.3], 'rs25-lpotp': [1.4, 1.3], 'rs25-tvc': [1.2, 2.2],
-};
-
 /** X-ray: the outer shells (cases, tank walls, fairings, skirts) turn see-through so what they hold shows. */
 const SHELLS = new Set([
   'las-nose', 'las-acm', 'las-jettison-motor', 'las-abort-motor', 'las-adapter', 'ogive', 'orion-cm', 'cm-backshell-tiles', 'esm-fairing', 'esm-body',
@@ -66,7 +50,6 @@ interface Piece {
   inst: number;
   copies: number;
   box: THREE.Box3; // at rest
-  apart: THREE.Vector3; // offset when fully pulled apart
 }
 
 const pieces: Piece[] = [];
@@ -86,7 +69,6 @@ const cutPlane = new THREE.Plane();
 const capUniform = { value: 0 };
 const bandUniform = { value: 0.1 }; // how deep (m) behind the cut the hatching reaches: the 'wall' in section
 let model: THREE.Object3D | null = null;
-let explode = 0;
 
 // ---------- scene ----------
 
@@ -111,11 +93,14 @@ const sun = new THREE.DirectionalLight('#fff4e6', 2.2);
 sun.position.set(60, 120, 80);
 scene.add(sun, new THREE.HemisphereLight('#bcd0ff', '#1a1410', 0.6));
 
-const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 2000);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 2000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.minDistance = 3;
+// Zoom heads for whatever is under the pointer, not only the orbit centre, and can get within centimetres of a part.
+controls.zoomToCursor = true;
+controls.zoomSpeed = 1.6;
+controls.minDistance = 0.05;
 controls.maxDistance = 420;
 controls.target.set(0, 47, 0);
 
@@ -163,11 +148,11 @@ addEventListener('resize', resize);
 resize();
 
 function homeView() {
-  // Fit the rocket's ~100 m (and more when pulled apart) in the viewport height.
-  const height = 100 + explode * 34;
+  // Fit the rocket's ~100 m in the viewport height.
+  const height = 100;
   const fit = (height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * (camera.aspect < 0.8 ? 1.45 : 1.08);
   // On tall screens the title sits over the top of the rocket: aim higher so the rocket sits lower.
-  const target = new THREE.Vector3(0, 47 + explode * 12 + (camera.aspect < 0.8 ? 5 : 0), 0);
+  const target = new THREE.Vector3(0, 47 + (camera.aspect < 0.8 ? 5 : 0), 0);
   const position = target.clone().add(new THREE.Vector3(0.62, 0.12, 1).normalize().multiplyScalar(fit));
   return { target, position };
 }
@@ -216,7 +201,7 @@ loader.load(
       mesh.material = mat;
       mesh.geometry.computeBoundingBox();
       const box = mesh.geometry.boundingBox!.clone();
-      const piece: Piece = { mesh, part, inst: Number(inst), copies: 0, box, apart: new THREE.Vector3() };
+      const piece: Piece = { mesh, part, inst: Number(inst), copies: 0, box };
       pieces.push(piece);
       if (!byPart.has(id)) byPart.set(id, []);
       byPart.get(id)!.push(piece);
@@ -225,7 +210,6 @@ loader.load(
       list.sort((a, b) => a.inst - b.inst);
       list.forEach((p) => (p.copies = list.length));
     }
-    for (const p of pieces) p.apart = apartOffset(p);
     scene.add(gltf.scene);
     model = gltf.scene;
     const home = homeView();
@@ -241,36 +225,6 @@ loader.load(
     status.textContent = t('loadFailed');
   },
 );
-
-function apartOffset({ part, box, inst }: Piece): THREE.Vector3 {
-  const c = box.getCenter(new THREE.Vector3());
-  const out = new THREE.Vector3(c.x, 0, c.z);
-  const radial = out.lengthSq() > 0.01 ? out.normalize() : out.set(0, 0, 0);
-  switch (part.group) {
-    case 'las':
-      return new THREE.Vector3(0, 30, 0);
-    case 'orion':
-    case 'upper':
-      return radial.multiplyScalar(RADIAL[part.id] ?? 0).setY(STACK[part.id] ?? 0);
-    case 'engines': {
-      // Drop below the core stage, then open the engine up around its own axis (the nozzle's).
-      const axis = byPart.get('rs25-nozzle')?.[inst]?.box.getCenter(new THREE.Vector3()) ?? c;
-      const [spread, up] = ENGINE_SPREAD[part.id] ?? [0, 0];
-      const side = new THREE.Vector3(c.x - axis.x, 0, c.z - axis.z);
-      if (side.lengthSq() < 0.0004) side.set(0, 0, 0);
-      else side.normalize();
-      return radial.multiplyScalar(1.5).setY(-7 + up).add(side.multiplyScalar(spread));
-    }
-    case 'boosters':
-      return new THREE.Vector3(Math.sign(c.x) * 7, (c.y - 27) * 0.12, 0);
-    default:
-      return new THREE.Vector3(0, (c.y - 35) * 0.06, 0);
-  }
-}
-
-function applyExplode() {
-  for (const p of pieces) p.mesh.position.copy(p.apart).multiplyScalar(explode);
-}
 
 // ---------- looks ----------
 
@@ -599,11 +553,6 @@ function renderMeasure() {
   hint.textContent = t(measurePoints.length === 2 ? 'measureAgain' : measurePoints.length === 1 ? 'measureSecond' : 'measureFirst');
 }
 
-function clearMeasure() {
-  measurePoints.length = 0;
-  renderMeasure();
-}
-
 function addMeasurePoint(point: THREE.Vector3) {
   if (measurePoints.length === 2) measurePoints.length = 0;
   measurePoints.push(point.clone());
@@ -636,13 +585,12 @@ function updateMeasureView() {
 
 // ---------- a link to this view ----------
 
-// "Link" copies a URL that brings back the camera, the pull-apart, the cut, x-ray and the hidden parts; the picked
+// "Link" copies a URL that brings back the camera, the cut, x-ray and the hidden parts; the picked
 // part stays in the hash as before (#id or #id.n).
 const round = (n: number) => String(Math.round(n * 100) / 100);
 function linkUrl() {
   const q = new URLSearchParams();
   q.set('v', [...controls.target.toArray(), ...camera.position.toArray()].map(round).join(','));
-  if (explode > 0) q.set('a', round(explode));
   if (cutOn) q.set('cut', [cutAxis, cutPos.toFixed(3), cutFlip ? 1 : 0].join(','));
   if (xray) q.set('x', '1');
   if (hiddenParts.size) q.set('hide', [...hiddenParts].join(','));
@@ -655,12 +603,6 @@ function applyLinkState() {
   const q = new URLSearchParams(location.search);
   const v = (q.get('v') ?? '').split(',').map(Number);
   if (v.length !== 6 || v.some((n) => !Number.isFinite(n))) return false;
-  const a = THREE.MathUtils.clamp(Number(q.get('a') ?? 0) || 0, 0, 1);
-  if (a > 0) {
-    explode = a;
-    slider.value = String(a);
-    applyExplode();
-  }
   for (const id of (q.get('hide') ?? '').split(',')) if (byPart.has(id)) setHidden(id, true);
   if (q.get('x') === '1') setXray(true);
   const [axis, pos, flip] = (q.get('cut') ?? '').split(',');
@@ -780,23 +722,6 @@ $('#parts-open').addEventListener('click', () => {
 $('#parts-close').addEventListener('click', () => {
   panel.hidden = true;
   $('#parts-open').setAttribute('aria-expanded', 'false');
-});
-
-// ---------- pulling apart ----------
-
-const slider = $<HTMLInputElement>('#explode');
-slider.addEventListener('input', () => {
-  const before = explode;
-  explode = Number(slider.value);
-  applyExplode();
-  if (cutOn) updateCutPlane();
-  if (measurePoints.length) clearMeasure();
-  // Keep the camera on the same spot of the rocket as it grows.
-  const shift = new THREE.Vector3(0, (explode - before) * 12, 0);
-  if (!selected) {
-    controls.target.add(shift);
-    camera.position.add(shift);
-  }
 });
 
 // ---------- picking ----------
@@ -941,6 +866,12 @@ renderer.setAnimationLoop(() => {
     if (k === 1) tween = null;
   }
   controls.update();
+  // Keep the near clipping plane in step with the zoom, so parts close to the camera are not cut off.
+  const near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.01, 0.005, 0.5);
+  if (Math.abs(near - camera.near) > camera.near * 0.2) {
+    camera.near = near;
+    camera.updateProjectionMatrix();
+  }
   updateMeasureView();
   if (cutOn) {
     const d = camera.position.distanceTo(controls.target);
