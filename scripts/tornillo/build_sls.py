@@ -645,6 +645,7 @@ for side, x in enumerate(SRB_X):
 # three aft struts (NTRS 20240016417). Bolts placed at the ball fittings and the struts' middles; size schematic.
 for side, (fx, struts) in enumerate(((-4.25, ((-4.47, -1.49, 6.77), (-4.52, 1.435, 6.71), (-4.3, 0.915, 6.715))),
                                      (4.27, ((4.51, -1.455, 6.9), (4.56, 1.435, 6.85), (4.27, 0.865, 6.855))))):
+    x = SRB_X[side]  # this booster's axis (the case below is built here too)
     add('srb-sep-bolts', side, lathe(f'sep_fwd{side}', cyl(0.04, 48.08, 48.34), cx=fx, cy=-0.085, seg=16))
     for k, (bx, by, bz) in enumerate(struts):
         bolt = lathe(f'sep_aft{side}{k}', cyl(0.05, -0.09, 0.09), seg=16)

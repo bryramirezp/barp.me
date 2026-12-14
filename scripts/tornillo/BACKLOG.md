@@ -257,6 +257,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 16:37 · Viewer: section cut through the orbit point, always facing the camera, with a depth slider and the C
   key; picking skips the removed side. Checked in the browser (whole rocket, ESM close-up, clicking a tank through the
   cut, depth, C key, Spanish, 375 px) · 136 → 136.
+- 2026-12-14 16:48 · Fix: the left booster had no case. Its segments, field joints, skirts, nose and TVC actuators were
+  built on the right booster's axis (a stale x from the previous loop, since the 09:34 attachments change), so the
+  left one showed its dark insulation. Each booster's case now uses its own axis · 136 → 136.
 
 ## Sources
 
