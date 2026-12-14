@@ -459,6 +459,33 @@ def rotor(pid, i, cx, cy, impellers, turbine, z0, z1):
         add(pid + '-turbine', i, lathe(f'{pid}_turb{i}{k}', [(0, z), (0.19, z), (0.19, z + 0.05), (0, z + 0.05)], cx=cx, cy=cy, ridges=40, ridge=0.02))
 
 
+# Preburner and main injector details (hidden inside the powerhead). NTRS 19850008631: the fuel preburner injector has
+# 264 concentric (coaxial) elements and three baffles and is lit by its own augmented spark igniter; NTRS 19840011401:
+# both preburners have coaxial elements and three radial baffles, the main injector one circular and five radial
+# baffles. No NASA count found for the oxidizer preburner's elements (a US patent gives 120). Sizes schematic.
+def injector(pid, i, cx, cy, n, r_out, z, r_in=0.04, h=0.05):
+    """A faceplate at z with n coaxial elements standing on it in rings between r_in and r_out."""
+    add(pid, i, lathe(f'{pid}_face{i}', cyl(r_out + 0.012, z - 0.012, z), cx=cx, cy=cy, seg=40))
+    rings = max(1, round((r_out - r_in) / 0.017) + 1)
+    radii = [r_in + (r_out - r_in) * k / max(1, rings - 1) for k in range(rings)]
+    counts = [round(n * r / sum(radii)) for r in radii]
+    counts[-1] += n - sum(counts)
+    for k, (rr, m) in enumerate(zip(radii, counts)):
+        for e in range(m):
+            a = TAU * (e + 0.5 * (k % 2)) / m
+            add(pid, i, lathe(f'{pid}_el{i}_{k}_{e}', cyl(0.004, z, z + h), cx=cx + rr * math.cos(a), cy=cy + rr * math.sin(a), seg=6))
+
+
+def baffles(pid, i, cx, cy, z, depth, r0, r1, radial, ring=None, rot=0.0):
+    """Radial baffle plates hanging below a faceplate at z, and optionally a circular one at radius ring."""
+    for k in range(radial):
+        a = rot + TAU * k / radial
+        rm = (r0 + r1) / 2
+        add(pid, i, box(f'{pid}_rad{i}_{k}', cx + rm * math.cos(a), cy + rm * math.sin(a), z - depth, r1 - r0, 0.008, depth, rot=a))
+    if ring:
+        add(pid, i, lathe(f'{pid}_ring{i}', [(ring - 0.004, z - depth), (ring + 0.004, z - depth), (ring + 0.004, z), (ring - 0.004, z)], cx=cx, cy=cy, seg=48))
+
+
 # RS-25 above the nozzle (top at z 4.09, r 0.34), hidden inside the boattail: sizes from published figures
 # (throat 0.26 m, chamber 0.45 m, pump envelopes), layout around the engine axis simplified.
 for i, (x, y) in engine_xy.items():
@@ -482,6 +509,7 @@ for i, (x, y) in engine_xy.items():
         for e in range(n):
             a = TAU * (e + 0.5 * (ring_k % 2)) / n
             add('rs25-main-injector', i, lathe(f'inj_el{i}_{ring_k}_{e}', cyl(0.006, 4.65, 4.715), cx=x + rr * math.cos(a), cy=y + rr * math.sin(a), seg=6))
+    baffles('rs25-main-injector-baffles', i, x, y, 4.63, 0.07, 0.125, 0.255, 5, ring=0.12)
     add('rs25-asi', i, lathe(f'asi{i}', [(0, 4.6), (0.012, 4.6), (0.012, 4.65), (0.028, 4.66), (0.028, 4.715), (0, 4.715)], cx=x, cy=y, seg=16))
     add('rs25-hgm', i, lathe(f'hgm{i}', [(0, 4.72), (0.45, 4.72), (0.5, 4.8), (0.5, 5.0), (0.4, 5.12), (0, 5.12)], cx=x, cy=y, seg=48))
     add('rs25-gimbal', i, lathe(f'gimbal{i}', [(0, 5.12), (0.24, 5.12), (0.24, 5.17), (0.13, 5.2), (0.15, 5.3), (0.13, 5.38), (0.26, 5.4), (0.26, 5.47), (0, 5.47)], cx=x, cy=y, seg=32))
@@ -490,10 +518,16 @@ for i, (x, y) in engine_xy.items():
     add('rs25-hpftp', i, lathe(f'hpftp{i}', [(0, 3.95), (0.15, 3.95), (0.25, 4.05), (0.275, 4.2), (0.275, 4.55), (0.22, 4.65), (0.25, 4.72), (0.25, 4.95), (0, 4.95)], cx=cx, cy=cy, seg=40))
     rotor('rs25-hpftp', i, cx, cy, ((4.1, 0.2), (4.25, 0.21), (4.4, 0.21)), (4.76, 4.85), 4.02, 4.92)
     add('rs25-fuel-preburner', i, lathe(f'fpb{i}', [(0, 4.95), (0.19, 4.95), (0.19, 5.12), (0.13, 5.25), (0, 5.3)], cx=cx, cy=cy, seg=32))
+    injector('rs25-fpb-injector', i, cx, cy, 264, 0.165, 5.1, h=0.06)
+    baffles('rs25-fpb-injector', i, cx, cy, 5.088, 0.06, 0.035, 0.17, 3)
+    add('rs25-preburner-asi', i, lathe(f'fpb_asi{i}', [(0, 5.07), (0.012, 5.07), (0.012, 5.1), (0.024, 5.11), (0.024, 5.18), (0, 5.18)], cx=cx, cy=cy, seg=16))
     cx, cy = at(0.68, -1.9)
     add('rs25-hpotp', i, lathe(f'hpotp{i}', [(0, 4.05), (0.2, 4.05), (0.3, 4.15), (0.3, 4.55), (0.24, 4.65), (0.26, 4.72), (0.26, 4.92), (0, 4.92)], cx=cx, cy=cy, seg=40))
     rotor('rs25-hpotp', i, cx, cy, ((4.22, 0.23), (4.42, 0.15)), (4.75, 4.84), 4.1, 4.9)
     add('rs25-ox-preburner', i, lathe(f'opb{i}', [(0, 4.92), (0.16, 4.92), (0.16, 5.08), (0.11, 5.2), (0, 5.24)], cx=cx, cy=cy, seg=32))
+    injector('rs25-opb-injector', i, cx, cy, 120, 0.13, 5.06, r_in=0.035, h=0.05)
+    baffles('rs25-opb-injector', i, cx, cy, 5.048, 0.05, 0.03, 0.14, 3, rot=0.5)
+    add('rs25-preburner-asi', i, lathe(f'opb_asi{i}', [(0, 5.03), (0.011, 5.03), (0.011, 5.06), (0.022, 5.07), (0.022, 5.13), (0, 5.13)], cx=cx, cy=cy, seg=16))
     # Low-pressure pumps further out (45 x 60 cm and 45 x 45 cm).
     cx, cy = at(0.92, 0.8)
     add('rs25-lpftp', i, lathe(f'lpftp{i}', [(0, 4.55), (0.16, 4.55), (0.225, 4.65), (0.225, 5.0), (0.17, 5.15), (0, 5.15)], cx=cx, cy=cy, seg=32))

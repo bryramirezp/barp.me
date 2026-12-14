@@ -96,7 +96,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 ### Viewer
 - [ ] Parts list search and sub-groups once the list passes about 90 parts. (Search and sub-groups added 14 Dec, both
       unverified in a browser: tick once checked.)
-- [ ] Next-level breakdowns (turbopump rotors, main injector, ASI, chamber liner and nozzle tubes done; preburner injectors left): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
+- [x] Next-level breakdowns (turbopump rotors, main injector, ASI, chamber liner, nozzle tubes, preburner injectors and baffles done): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
       nozzle tubes as a pattern.
 
 ## Log
@@ -160,6 +160,11 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 11:35 · ICPS re-searched (fact sheet, AIAA guide 403, DCSS pages): still no count or place for its helium
   bottles, hydrazine bottles or thrusters, nothing modelled. Scale: LH2 tank at least 3 m short against NASA's
   "more than 130 feet", noted under the item, nothing rescaled · 123 → 123. Session ends 19 commits ahead of origin.
+- 2026-12-14 13:15 · RS-25 preburner injectors: fuel preburner's 264 coaxial elements and 3 baffles, oxidizer preburner's
+  coaxial elements (120 in the model, NASA count not found) and 3 baffles, the two preburner spark igniters, the main
+  injector's 1 circular and 5 radial baffles (NTRS 19850008631, 19840011401; sizes schematic) · 123 → 127. About copy
+  now 4.3 MB. Not pushed: barp-preview start declined again, no browser check (astro check 0 errors, build OK, GLB ids
+  match the 127 cards).
 
 ## Sources
 
@@ -205,3 +210,6 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA, A window to space (docking hatch window: glass, acrylic and a redundant pane): https://www.nasa.gov/missions/artemis/orion/a-window-to-space/
 - Superalloys 1991, SSME alloy 718 parts (nozzle: 1,080 A-286 tapered tubes brazed to an alloy 718 jacket): https://www.tms.org/Superalloys/10.7449/1991/Superalloys_1991_749_760.pdf
 - NASA, piece by piece: building the SLS core stage (LH2 tank more than 130 ft tall): https://www.nasa.gov/exploration/systems/sls/piece-by-piece-building-sls-core-stage
+- NASA, SSME design and operational experience (fuel preburner injector: 264 concentric elements, three baffles, its own ASI): https://ntrs.nasa.gov/citations/19850008631
+- NASA MSFC, low-loss injector study (OPB and FPB coaxial elements, 3 radial baffles per preburner; main injector 1 circular and 5 radial baffles; chamber 17.74 in): https://ntrs.nasa.gov/citations/19840011401
+- US patent 6,189,315 (gives the LOX preburner 120 injector elements; not confirmed by NASA): https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6189315

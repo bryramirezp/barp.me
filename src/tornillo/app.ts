@@ -44,10 +44,11 @@ const STACK: Record<string, number> = {
 const RADIAL: Record<string, number> = { 'esm-fairing': 4, 'esm-solar-arrays': 1.2, 'osa-cubesats': 1.5, 'osa-brackets': 1.5, 'osa-avionics': 1.5 };
 /** Each engine also opens up: [metres away from its own axis, metres up], on top of the drop below the core stage. */
 const ENGINE_SPREAD: Record<string, [number, number]> = {
-  'rs25-aft-manifold': [0, -0.7], 'rs25-feed-ducts': [0, 0], 'rs25-lines': [0.3, -0.2], 'rs25-mcc': [0, 0.9], 'rs25-mcc-liner': [0, 0.9], 'rs25-main-injector': [0, 0.9], 'rs25-asi': [0, 0.9],
+  'rs25-aft-manifold': [0, -0.7], 'rs25-feed-ducts': [0, 0], 'rs25-lines': [0.3, -0.2], 'rs25-mcc': [0, 0.9], 'rs25-mcc-liner': [0, 0.9], 'rs25-main-injector': [0, 0.9], 'rs25-main-injector-baffles': [0, 0.9], 'rs25-asi': [0, 0.9],
   'rs25-hgm': [0, 1.7], 'rs25-gimbal': [0, 2.6], 'rs25-controller': [1.1, 0.6], 'rs25-valves': [0.8, 1.2],
   'rs25-hpftp': [1.0, 0.9], 'rs25-hpotp': [1.0, 0.9],
   'rs25-hpftp-impellers': [1.0, 0.9], 'rs25-hpftp-turbine': [1.0, 0.9], 'rs25-hpotp-impellers': [1.0, 0.9], 'rs25-hpotp-turbine': [1.0, 0.9], 'rs25-fuel-preburner': [1.0, 1.9], 'rs25-ox-preburner': [1.0, 1.9],
+  'rs25-fpb-injector': [1.0, 1.9], 'rs25-opb-injector': [1.0, 1.9], 'rs25-preburner-asi': [1.0, 1.9],
   'rs25-lpftp': [1.4, 1.3], 'rs25-lpotp': [1.4, 1.3], 'rs25-tvc': [1.2, 2.2],
 };
 

@@ -622,6 +622,13 @@ export const PARTS: Part[] = [
     facts: [fact('Joined to', 'Unido a', 'hot-gas manifold (welded)', 'colector de gas caliente (soldado)'), fact('Elements in the model', 'Elementos en el modelo', '420 (schematic)', '420 (esquemático)')],
   },
   {
+    id: 'rs25-main-injector-baffles', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Main injector baffles', 'Deflectores del inyector principal'),
+    text: f('Thin walls standing out from the main injector’s face into the chamber: one circular baffle and five radial ones, per a NASA study of the engine’s injectors. They break up the pressure waves that could make the flame oscillate and shake the engine apart. Their height and thickness here are schematic.',
+      'Paredes delgadas que sobresalen de la cara del inyector principal hacia la cámara: un deflector circular y cinco radiales, según un estudio de la NASA sobre los inyectores del motor. Rompen las ondas de presión que podrían hacer oscilar la llama y sacudir el motor hasta romperlo. Su altura y grosor aquí son esquemáticos.'),
+    facts: [fact('Baffles', 'Deflectores', '1 circular, 5 radial', '1 circular, 5 radiales'), fact('Chamber inside diameter', 'Diámetro interior de la cámara', '45 cm (17.74 in)', '45 cm (17,74 in)')],
+  },
+  {
     id: 'rs25-asi', group: 'engines', finish: 'gold', source: 'rebuilt',
     name: f('Augmented spark igniter', 'Encendedor de chispa aumentada'),
     text: f('A small hydrogen-oxygen flame at the centre of the main injector, lit by spark plugs, that lights the main chamber at start. Each preburner has its own at the centre of its injector. Its size here is schematic.',
@@ -647,6 +654,13 @@ export const PARTS: Part[] = [
     name: f('Fuel preburner', 'Prequemador de combustible'),
     text: f('A small combustion chamber that burns a little oxygen with plenty of hydrogen. Its hot, fuel-rich gas spins the turbine of the high-pressure fuel turbopump beneath it, then goes on to the main chamber to finish burning.',
       'Una pequeña cámara de combustión que quema un poco de oxígeno con mucho hidrógeno. Su gas caliente y rico en combustible hace girar la turbina de la turbobomba de combustible de alta presión que tiene debajo, y luego sigue a la cámara principal para terminar de arder.'),
+  },
+  {
+    id: 'rs25-fpb-injector', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Fuel preburner injector', 'Inyector del prequemador de combustible'),
+    text: f('The plate at the head of the fuel preburner that sprays oxygen and hydrogen into it. NASA gives it 264 coaxial elements, each a tube of oxygen inside a ring of hydrogen, and three baffles on its face to keep the burning steady. The model shows all 264; their rings, sizes and the baffles’ size are schematic.',
+      'La placa en la cabeza del prequemador de combustible que rocía oxígeno e hidrógeno en su interior. Según la NASA tiene 264 elementos coaxiales, cada uno un tubo de oxígeno dentro de un anillo de hidrógeno, y tres deflectores en la cara para que la combustión sea estable. El modelo muestra los 264; sus anillos, tamaños y el tamaño de los deflectores son esquemáticos.'),
+    facts: [fact('Elements', 'Elementos', '264 coaxial', '264 coaxiales'), fact('Baffles', 'Deflectores', '3 radial', '3 radiales'), fact('Lit by', 'Encendido por', 'its own augmented spark igniter', 'su propio encendedor de chispa aumentada')],
   },
   {
     id: 'rs25-hpftp', group: 'engines', finish: 'silver', source: 'rebuilt',
@@ -678,6 +692,20 @@ export const PARTS: Part[] = [
     name: f('Oxidizer preburner', 'Prequemador de oxidante'),
     text: f('The smaller of the two preburners. Its fuel-rich gas drives the turbine of the high-pressure oxygen turbopump; how much oxygen it gets sets how hard the engine pushes.',
       'El menor de los dos prequemadores. Su gas rico en combustible mueve la turbina de la turbobomba de oxígeno de alta presión; cuánto oxígeno recibe fija con cuánta fuerza empuja el motor.'),
+  },
+  {
+    id: 'rs25-opb-injector', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Oxidizer preburner injector', 'Inyector del prequemador de oxidante'),
+    text: f('The injector of the smaller preburner, also of coaxial elements, with three radial baffles on its face (NASA). No NASA count of its elements was found; the model shows 120, the figure a US patent gives. Rings and sizes are schematic.',
+      'El inyector del prequemador menor, también de elementos coaxiales, con tres deflectores radiales en la cara (NASA). No se encontró una cifra de la NASA para sus elementos; el modelo muestra 120, la que da una patente de EE. UU. Los anillos y tamaños son esquemáticos.'),
+    facts: [fact('Elements', 'Elementos', 'coaxial; 120 in the model', 'coaxiales; 120 en el modelo'), fact('Baffles', 'Deflectores', '3 radial', '3 radiales')],
+  },
+  {
+    id: 'rs25-preburner-asi', group: 'engines', finish: 'gold', source: 'rebuilt',
+    name: f('Preburner spark igniters', 'Encendedores de los prequemadores'),
+    text: f('Each preburner is lit by its own augmented spark igniter, a small combustion chamber at the centre of its injector with spark plugs that light a little hydrogen and oxygen. With the one in the main injector, each engine has three. Their size here is schematic.',
+      'Cada prequemador se enciende con su propio encendedor de chispa aumentada, una pequeña cámara de combustión en el centro de su inyector con bujías que prenden un poco de hidrógeno y oxígeno. Con el del inyector principal, cada motor tiene tres. Su tamaño aquí es esquemático.'),
+    facts: [fact('Per engine', 'Por motor', '2 here, 3 with the main chamber’s', '2 aquí, 3 con el de la cámara principal')],
   },
   {
     id: 'rs25-hpotp', group: 'engines', finish: 'silver', source: 'rebuilt',
