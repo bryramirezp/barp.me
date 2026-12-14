@@ -103,6 +103,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       Not found: builder, mounting, hinges, launch hold-downs.
       Power electronics added 19:55: PCDU and SADE as two boxes above the tanks (ESA, NASA; sizes and places schematic).
 
+- [x] Orion parachute mortars (added 14 Dec): NASA crew module page: drogues and pilots are mortar-deployed (100 and
+      112 ft/s), mortars by GD-OTS through Lockheed Martin; forward bay cover chutes use pyrotechnic linear thrusters.
+      One tube per mortar-deployed pack, schematic. Left: the linear thrusters (no count or size found).
+
 ### Upper stage
 - [ ] ICPS (nozzle done; rest needs the Delta IV payload planners guide): RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
       control thrusters, avionics.
@@ -376,6 +380,9 @@ are built only when the user asks in a live session; any item added here stays o
 - 2026-12-14 19:55 · ESM power electronics: the PCDU (power interface to the crew module adapter) and the solar array
   drive electronics, as two boxes above the tanks (ESA power page, NASA ESM page; schematic) · 147 → 148. Not pushed,
   same reason (astro check 0 errors, build OK, GLB ids match the 148 cards, placement checked in a Blender render).
+- 2026-12-14 20:02 · Orion parachute mortars: a tube with its breech round each drogue and pilot pack (NASA crew module
+  page; count and size not published, schematic) · 148 → 149. Not pushed, same reason (astro check 0 errors, build
+  OK, GLB ids match the 149 cards, placement checked in a Blender render).
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
@@ -441,7 +448,7 @@ are built only when the user asks in a live session; any item added here stays o
 - NASA SLS Reference Guide 2022, industry partners (ARDE: Orion nitrox tank, five helium COPVs for the flotation system): https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf
 - NASA, SLS intertank (eight panels joined by 7,500 bolts; walls too thick to weld): https://www.nasa.gov/image-article/sls-intertank/
 - ULA, Delta IV Launch Services User's Guide (June 2013; DCSS pressurization, settling thrusters, 4,500 psi helium COPVs, 5 m LOX tank 0.5 m longer): https://www.ulalaunch.com/docs/default-source/rockets/delta-iv-user's-guide.pdf
-- NASA, Orion crew module (1,300 AETB-8 back shell tiles 8 x 8 in, seven friction-stir welds, 186 Avcoat blocks machined at Kennedy, pressure vessel elements by AMRO and Ingersoll, forward bay cover, three hatches): https://www.nasa.gov/reference/crew-module/
+- NASA, Orion crew module (mortar-deployed drogues and pilots, GD-OTS mortars; 1,300 AETB-8 back shell tiles 8 x 8 in, seven friction-stir welds, 186 Avcoat blocks machined at Kennedy, pressure vessel elements by AMRO and Ingersoll, forward bay cover, three hatches): https://www.nasa.gov/reference/crew-module/
 - NASA, Orion by the Numbers (2026; module heights and masses, 15,000 solar cells, fairings 454 kg): https://www.nasa.gov/wp-content/uploads/2026/01/orion-by-the-numbers-2026b.pdf
 - 3DHOP, sections example (per-axis plane, slider across the scene, flip, plane and border): https://3dhop.net/examples.php?id=3.5
 - BioDigital, cross-section rendering (clip in the shader, back-face caps, stencil caps): https://shrekshao.github.io/2016/08/27/BioDigital-Intern-Review-3-Cross-Section

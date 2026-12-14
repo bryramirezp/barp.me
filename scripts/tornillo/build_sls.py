@@ -332,6 +332,14 @@ for kind, n, rad, r, h, a0 in (('cm-main-chutes', 3, 0.78, 0.28, 0.55, 90), ('cm
         z0 = 83.45
         add(kind, k, lathe(f'{kind}{k}', [(0, z0), (r * 0.85, z0), (r, z0 + 0.05), (r, z0 + h - 0.05), (r * 0.85, z0 + h), (0, z0 + h)],
                            cx=rad * math.cos(a), cy=rad * math.sin(a), seg=24))
+# Mortars (NASA crew module page): the two drogues and three pilots are fired out of the forward bay by cannon-like
+# mortars. One tube with its breech round each of those packs; NASA gives no count or size, so schematic.
+for kind, n, rad, r, h, a0 in (('drogue', 2, 0.8, 0.17, 0.4, 30), ('pilot', 3, 0.95, 0.09, 0.22, 0)):
+    for k in range(n):
+        a = math.radians(a0 + 120 * k)
+        r0, z0, z1 = r + 0.005, 83.41, 83.45 + h + 0.02
+        add('cm-chute-mortars', 0, lathe(f'cm_mortar_{kind}{k}', [(0, z0 - 0.04), (r0 + 0.015, z0 - 0.04), (r0 + 0.015, z1), (r0, z1), (r0, z0), (0, z0)],
+                                         cx=rad * math.cos(a), cy=rad * math.sin(a), seg=24))
 # Twelve reaction control thrusters on the capsule's cone, in six pairs (placement and directions schematic).
 for k in range(6):
     a = math.radians(60 * k + 15)

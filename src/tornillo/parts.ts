@@ -192,6 +192,13 @@ export const PARTS: Part[] = [
     facts: [fact('Parachutes', 'Paracaídas', '3'), fact('Diameter', 'Diámetro', '11 ft (3.4 m)', '3,4 m (11 ft)')],
   },
   {
+    id: 'cm-chute-mortars', group: 'orion', finish: 'metal', source: 'rebuilt',
+    name: f('Parachute mortars', 'Morteros de los paracaídas'),
+    text: f('Cannon-like mortars fire the two drogue parachutes out of the forward bay at 100 ft/s (about 110 km/h) and the three pilot parachutes at 112 ft/s (about 123 km/h); the pilots then pull out the mains. The forward bay cover\'s own chutes work with pyrotechnic linear thrusters instead. The mortars come from General Dynamics Ordnance and Tactical Systems, through Lockheed Martin. One tube round each of those five packs here; NASA gives no count or size, so they are schematic.',
+      'Unos morteros, como pequeños cañones, disparan los dos paracaídas de frenado fuera de la bahía delantera a 100 pies/s (unos 110 km/h) y los tres pilotos a 112 pies/s (unos 123 km/h); después los pilotos sacan los principales. Los paracaídas de la cubierta de la bahía delantera usan en su lugar propulsores lineales pirotécnicos. Los morteros los fabrica General Dynamics Ordnance and Tactical Systems, a través de Lockheed Martin. Aquí hay un tubo alrededor de cada uno de esos cinco paquetes; la NASA no da número ni tamaño, así que son esquemáticos.'),
+    facts: [fact('Drogue exit speed', 'Salida de los de frenado', '100 ft/s (30 m/s)', '30 m/s (100 ft/s)'), fact('Pilot exit speed', 'Salida de los pilotos', '112 ft/s (34 m/s)', '34 m/s (112 ft/s)'), fact('Built by', 'Fabricante', 'General Dynamics OTS')],
+  },
+  {
     id: 'cm-main-chutes', group: 'orion', finish: 'white', source: 'rebuilt',
     name: f('Main parachutes', 'Paracaídas principales'),
     text: f('Three huge parachutes that lower the capsule to the splashdown. With the other eight, Orion carries eleven parachutes in all. Packs and places here are schematic.',
