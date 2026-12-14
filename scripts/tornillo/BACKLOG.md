@@ -120,8 +120,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       any.
 
 ### Viewer
-- [ ] Parts list search and sub-groups once the list passes about 90 parts. (Search and sub-groups added 14 Dec, both
-      unverified in a browser: tick once checked.)
+- [x] Parts list search and sub-groups once the list passes about 90 parts. (Checked in the browser 14 Dec: "valv" and
+      "paracaídas" filter the Spanish list and hide empty headings; clearing it brings back all 136.)
 - [x] Next-level breakdowns (turbopump rotors, main injector, ASI, chamber liner, nozzle tubes, preburner injectors and baffles done): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
       nozzle tubes as a pattern.
 
@@ -242,6 +242,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:33 · Session ends 35 commits ahead of origin, nothing pushed: barp-preview start declined again. Every
   remaining queue item still lacks a source (baffles, booster attach heights, RS-25 spacing, ICPS bottle places,
   markings layout) or needs a browser (parts list search and sub-groups).
+- 2026-12-14 15:50 · Browser check at last (barp-preview started): all 136 cards open by hash with their own title, no
+  console errors; new ESM and uprighting parts checked pulled apart, shown alone and in Spanish; parts list search and
+  sub-groups work. Pushed all 36 commits. From now on: verify, push and check barp.me after every item.
 
 ## Sources
 
