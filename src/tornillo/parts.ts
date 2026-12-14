@@ -487,9 +487,9 @@ export const PARTS: Part[] = [
   {
     id: 'tvc-platform', group: 'core', finish: 'gray', source: 'rebuilt',
     name: f('Thrust vector control platforms', 'Plataformas de control vectorial'),
-    text: f('Four identical platforms on top of the thrust structure, one per engine. Each carries an independent hydraulic system that moves its engine’s two actuators and can also take over one actuator of a neighbouring engine.',
-      'Cuatro plataformas idénticas sobre la estructura de empuje, una por motor. Cada una lleva un sistema hidráulico independiente que mueve los dos actuadores de su motor y puede tomar también uno de un motor vecino.'),
-    facts: [fact('Hydraulic systems', 'Sistemas hidráulicos', '4, one per engine', '4, uno por motor')],
+    text: f('Four identical platforms on top of the thrust structure, one per engine. Each carries an independent hydraulic system that moves its engine’s two actuators and can also take over one actuator of a neighbouring engine. NASA lists what each system holds: a main pump and a circulation pump, a reservoir, a filter manifold, supply and return accumulators, an exhaust-gas heat exchanger, check valves, quick disconnects and flex hoses. In the model they are one block per platform.',
+      'Cuatro plataformas idénticas sobre la estructura de empuje, una por motor. Cada una lleva un sistema hidráulico independiente que mueve los dos actuadores de su motor y puede tomar también uno de un motor vecino. La NASA enumera lo que lleva cada sistema: una bomba principal y una de circulación, un depósito, un colector de filtros, acumuladores de suministro y de retorno, un intercambiador de calor de gases de escape, válvulas antirretorno, conexiones rápidas y mangueras flexibles. En el modelo son un bloque por plataforma.'),
+    facts: [fact('Hydraulic systems', 'Sistemas hidráulicos', '4, one per engine', '4, uno por motor'), fact('Fault tolerance', 'Tolerancia a fallos', 'single fault tolerant', 'tolera un fallo')],
   },
   {
     id: 'capu', group: 'core', finish: 'silver', source: 'rebuilt',
@@ -828,9 +828,9 @@ export const PARTS: Part[] = [
   {
     id: 'rs25-tvc', group: 'engines', finish: 'silver', source: 'rebuilt',
     name: f('Steering actuators', 'Actuadores de dirección'),
-    text: f('Two hydraulic rams per engine, one for pitch and one for yaw, push and pull it on its gimbal. Swivelling all four engines together is how the core stage steers. On the first core stages they are reused Space Shuttle actuators.',
-      'Dos pistones hidráulicos por motor, uno para cabeceo y otro para guiñada, lo empujan y lo tiran sobre su cardán. Girando los cuatro motores a la vez es como maniobra la etapa central. En las primeras etapas centrales son actuadores reutilizados del transbordador.'),
-    facts: [fact('Per engine', 'Por motor', '2'), fact('Type', 'Tipo', 'Shuttle-heritage Type III', 'Tipo III, herencia del transbordador')],
+    text: f('Two hydraulic rams per engine, one for pitch and one for yaw, push and pull it on its gimbal. Swivelling all four engines together is how the core stage steers. On the first core stages they are reused Space Shuttle actuators. Four new controllers, adapted from Ares I, turn the flight computers’ commands into servo-valve currents: each drives one channel of all eight actuators, so a faulty servo channel can be bypassed.',
+      'Dos pistones hidráulicos por motor, uno para cabeceo y otro para guiñada, lo empujan y lo tiran sobre su cardán. Girando los cuatro motores a la vez es como maniobra la etapa central. En las primeras etapas centrales son actuadores reutilizados del transbordador. Cuatro controladores nuevos, adaptados de Ares I, convierten las órdenes de las computadoras de vuelo en corrientes para las servoválvulas: cada uno maneja un canal de los ocho actuadores, así que un canal averiado se puede puentear.'),
+    facts: [fact('Per engine', 'Por motor', '2'), fact('Actuator controllers', 'Controladores de actuadores', '4, one channel to each actuator', '4, un canal a cada actuador'), fact('Type', 'Tipo', 'Shuttle-heritage Type III', 'Tipo III, herencia del transbordador')],
   },
 
   // ---------- boosters ----------

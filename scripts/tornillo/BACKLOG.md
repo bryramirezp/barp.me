@@ -223,9 +223,12 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:29 · ESM primary structure as one part: six longerons, the tank bulkhead under the propellant and
   consumables tanks, the lower platform above the main engine (NTRS 20140008543; sizes schematic); ESM card gains ESA's
   11 km of cabling · 135 → 136. Not pushed, same reason (astro check 0 errors, build OK, GLB ids match the 136 cards).
-- 2026-12-14 15:31 · Intertank fasteners settled: NASA's Michoud pages give 7,500 bolts joining the eight panels; the
+- 2026-12-14 15:29 · Intertank fasteners settled: NASA's Michoud pages give 7,500 bolts joining the eight panels; the
   reference guide's roughly 14,500 counts every fastener drilled and filled. Card shows both · 136 → 136. Not pushed,
   same reason.
+- 2026-12-14 15:33 · TVC cards from NTRS 20230001023: each hydraulic system's components (pumps, reservoir,
+  accumulators, heat exchanger), single fault tolerance, the four Ares I-derived actuator controllers. The paper has
+  no engine positions or spacing · 136 → 136. Not pushed, same reason.
 
 ## Sources
 
