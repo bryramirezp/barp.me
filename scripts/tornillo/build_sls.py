@@ -759,6 +759,12 @@ for i, (x, y) in engine_xy.items():
     baffles('rs25-main-injector-baffles', i, x, y, 4.63, 0.07, 0.125, 0.255, 5, ring=0.12)
     add('rs25-asi', i, lathe(f'asi{i}', [(0, 4.6), (0.012, 4.6), (0.012, 4.65), (0.028, 4.66), (0.028, 4.715), (0, 4.715)], cx=x, cy=y, seg=16))
     add('rs25-hgm', i, lathe(f'hgm{i}', [(0, 4.72), (0.45, 4.72), (0.5, 4.8), (0.5, 5.0), (0.4, 5.12), (0, 5.12)], cx=x, cy=y, seg=48))
+    # Oxidizer heat exchanger (hidden, inside the manifold): a coil in the manifold's oxidizer-side bowl, where the
+    # oxidizer turbopump's turbine exhaust is turned onto it (NTRS 19950017018). Coil size and turns schematic.
+    hx, hy = at(0.3, -1.9)
+    coil = [(hx + 0.1 * math.cos(TAU * t / 12), hy + 0.1 * math.sin(TAU * t / 12), 4.79 + 0.18 * t / 48) for t in range(49)]
+    for o in pipe(f'hex{i}', coil, 0.012, seg=8):
+        add('rs25-hex', i, o)
     add('rs25-gimbal', i, lathe(f'gimbal{i}', [(0, 5.12), (0.24, 5.12), (0.24, 5.17), (0.13, 5.2), (0.15, 5.3), (0.13, 5.38), (0.26, 5.4), (0.26, 5.47), (0, 5.47)], cx=x, cy=y, seg=32))
     # High-pressure turbopumps hang beside the chamber, each under its preburner.
     cx, cy = at(0.66, 1.9)

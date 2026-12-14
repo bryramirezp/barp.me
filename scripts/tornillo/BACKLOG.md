@@ -93,6 +93,11 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       count, size or layout found: modelled as four boxes on a shelf ring, schematic. (The July 2024 booster fact sheet
       PDF did not yield text; try it for more.)
 
+- [x] RS-25 oxidizer heat exchanger (added 14 Dec): NTRS 19950017018 puts the GOX heat exchanger coil in the hot-gas
+      manifold's oxidizer bowl, fed by the HPOTP turbine exhaust; NTRS 19920066434: GOX pressurises the POGO accumulator
+      through the GOX control valve. Coil modelled (size schematic). Left: the POGO accumulator itself (place and size
+      not found; the Rocketdyne SSME Orientation PDF at lpi.usra.edu is gone).
+
 ### Upper stage
 - [ ] ICPS (nozzle done; rest needs the Delta IV payload planners guide): RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
       control thrusters, avionics.
@@ -353,11 +358,17 @@ are built only when the user asks in a live session; any item added here stays o
 - 2026-12-14 19:32 · Crew module adapter researched (NASA ESM page) but not modelled: no room between the ESM's top
   and the heat shield, no height published; queued. ESM card gains the two adapters and the CMA's role, fairing card
   NASA's SAJ name and 17 ft housing · 144 → 144. Not pushed, same reason.
+- 2026-12-14 19:36 · RS-25 oxidizer heat exchanger: a coil inside each engine's hot-gas manifold on the oxidizer side
+  (NTRS 19950017018, 19920066434; size schematic) · 144 → 145. About copy: 4.6 MB. Not pushed, same reason (astro
+  check 0 errors, build OK, GLB ids match the 145 cards, placement checked in a Blender render).
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
 
 ## Sources
+
+- NASA/P&W, HGM air flow tests for the HEX vane (HEX vane at the oxidizer bowl inlet turns HPOTP turbine exhaust onto the GOX HEX coil): https://ntrs.nasa.gov/citations/19950017018
+- NASA MSFC, SSME GOX control valve model (the GCV controls the GOX that pressurises the POGO accumulator): https://ntrs.nasa.gov/citations/19920066434
 
 - NASA, European Service Module (crew module adapter: electronics and umbilical connector; spacecraft adapter; three SAJ panels round a 17 ft housing): https://www.nasa.gov/reference/european-service-module/
 

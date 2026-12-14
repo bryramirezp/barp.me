@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 
 const title = 'Tornillo — Every part of a rocket | barp.me';
-const description = 'NASA’s Space Launch System split into 144 clickable parts, from the abort tower to the turbopumps of its engines. Click any part to see what it is and what it does.';
+const description = 'NASA’s Space Launch System split into 145 clickable parts, from the abort tower to the turbopumps of its engines. Click any part to see what it is and what it does.';
 const canonical = new URL('/tornillo/', Astro.site);
 const image = new URL('/social-preview.png', Astro.site);
 ---
@@ -35,7 +35,7 @@ const image = new URL('/social-preview.png', Astro.site);
       <span class="crumb-sep" aria-hidden="true">/</span>
       <span class="crumb-current">Tornillo</span>
       <div class="topbar-actions">
-        <button id="parts-open" class="ghost" type="button" aria-controls="parts" aria-expanded="false">144 parts</button>
+        <button id="parts-open" class="ghost" type="button" aria-controls="parts" aria-expanded="false">145 parts</button>
         <button id="about-open" class="ghost" type="button" data-i18n="about">How it’s made</button>
         <button id="language" class="ghost" type="button">Español</button>
       </div>
@@ -44,7 +44,7 @@ const image = new URL('/social-preview.png', Astro.site);
     <section id="intro" class="intro" aria-labelledby="title">
       <p class="eyebrow accent-text" data-i18n="kicker">Space Launch System · Block 1</p>
       <h1 id="title" data-i18n="title">Every part of a rocket</h1>
-      <p class="lede" data-i18n="lede">NASA’s Moon rocket, split into 144 parts: everything you can see from outside, the pieces hidden inside, and the workings of its four engines.</p>
+      <p class="lede" data-i18n="lede">NASA’s Moon rocket, split into 145 parts: everything you can see from outside, the pieces hidden inside, and the workings of its four engines.</p>
       <p class="instruction" data-i18n="instruction">Click any part.</p>
       <p class="hint" data-i18n="hint">Drag to turn, scroll to zoom.</p>
     </section>
@@ -112,7 +112,7 @@ const image = new URL('/social-preview.png', Astro.site);
         <p>Tornillo (Spanish for “screw”) is an attempt to know a rocket down to the last bolt. The first version stopped at fifty parts: everything you can see from the outside of NASA’s Space Launch System in the configuration that flew Artemis I on 16 November 2022, plus the pieces hidden under the fairings. The second splits each RS-25 engine into seventeen, from the coolant lines on its nozzle to the turbopumps, preburners and computer inside the boattail. Hide parts, cut the rocket open or turn on x-ray to reach them.</p>
         <h3>1 · The model</h3>
         <p>The detail comes from NASA’s own 3D model of SLS Block 1, published in NASA 3D Resources: 4,604 meshes at real scale, down to the 1,851 rivets on each booster’s nose. That file leaves out the large shells (the core stage tanks, the booster cases, the abort tower, the crew module and the upper stage), so those were rebuilt as surfaces of revolution, placed against NASA’s detail parts and NASA’s published diameters: 8.4 m for the core stage, 3.71 m for the boosters, 5 m for Orion. The booster nose profile was fitted to the positions of its rivets.</p>
-        <p>A script in Blender assigns each of NASA’s meshes to one of the parts, joins and simplifies them (from 3.3 million triangles to about 1.2 million) and exports one compressed glTF file of 4.5 MB. Every card says where its part’s shape comes from: NASA’s model, rebuilt here, or both.</p>
+        <p>A script in Blender assigns each of NASA’s meshes to one of the parts, joins and simplifies them (from 3.3 million triangles to about 1.2 million) and exports one compressed glTF file of 4.6 MB. Every card says where its part’s shape comes from: NASA’s model, rebuilt here, or both.</p>
         <h3>2 · The cards</h3>
         <p>Facts come from NASA’s fact sheets for SLS, Orion and their parts. The size under “In the model” is measured on the 3D model itself, so it can differ a little from the official figure.</p>
         <h3>3 · What it leaves out</h3>
@@ -124,7 +124,7 @@ const image = new URL('/social-preview.png', Astro.site);
         <p>Tornillo es un intento de conocer un cohete hasta el último perno. La primera versión llegaba a cincuenta piezas: todo lo que se ve desde afuera del Space Launch System de la NASA en la configuración que voló Artemis I el 16 de noviembre de 2022, más las piezas escondidas bajo los carenados. La segunda separa cada motor RS-25 en diecisiete, desde las líneas de refrigeración de su tobera hasta las turbobombas, los prequemadores y la computadora que van dentro del carenado de cola. Oculta piezas, corta el cohete o activa los rayos X para llegar a ellas.</p>
         <h3>1 · El modelo</h3>
         <p>El detalle viene del propio modelo 3D del SLS Bloque 1 que la NASA publica en NASA 3D Resources: 4604 mallas a escala real, hasta los 1851 remaches del cono de cada propulsor. Ese archivo no trae los cascos grandes (los tanques de la etapa central, las carcasas de los propulsores, la torre de escape, el módulo de tripulación y la etapa superior), así que se reconstruyeron como superficies de revolución, ubicadas contra las piezas de detalle de la NASA y los diámetros que publica: 8,4 m la etapa central, 3,71 m los propulsores, 5 m Orion. El perfil del cono de los propulsores se ajustó a las posiciones de sus remaches.</p>
-        <p>Un script en Blender asigna cada malla de la NASA a una de las piezas, las une y las simplifica (de 3,3 millones de triángulos a unos 1,2 millones) y exporta un solo archivo glTF comprimido de 4,5 MB. Cada ficha dice de dónde viene la forma de su pieza: del modelo de la NASA, reconstruida aquí, o ambas.</p>
+        <p>Un script en Blender asigna cada malla de la NASA a una de las piezas, las une y las simplifica (de 3,3 millones de triángulos a unos 1,2 millones) y exporta un solo archivo glTF comprimido de 4,6 MB. Cada ficha dice de dónde viene la forma de su pieza: del modelo de la NASA, reconstruida aquí, o ambas.</p>
         <h3>2 · Las fichas</h3>
         <p>Los datos vienen de las fichas técnicas de la NASA del SLS, de Orion y de sus partes. La medida de “En el modelo” está tomada del propio modelo 3D, así que puede diferir un poco de la cifra oficial.</p>
         <h3>3 · Lo que deja fuera</h3>
