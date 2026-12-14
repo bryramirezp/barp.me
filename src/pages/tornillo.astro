@@ -64,6 +64,7 @@ const image = new URL('/social-preview.png', Astro.site);
         <button id="card-prev" class="ghost" type="button" data-i18n-label="previous" aria-label="Previous part">←</button>
         <button id="card-focus" class="ghost" type="button" data-i18n="focus">Zoom to it</button>
         <button id="card-isolate" class="ghost" type="button" aria-pressed="false">Show alone</button>
+        <button id="card-hide" class="ghost" type="button" data-i18n="hide">Hide</button>
         <button id="card-next" class="ghost" type="button" data-i18n-label="next" aria-label="Next part">→</button>
       </div>
     </article>
@@ -79,6 +80,7 @@ const image = new URL('/social-preview.png', Astro.site);
 
     <div class="dock">
       <label class="explode"><span class="eyebrow" data-i18n="explode">Pull apart</span><input id="explode" type="range" min="0" max="1" step="0.01" value="0" /></label>
+      <button id="unhide" class="ghost" type="button" hidden></button>
       <button id="home" class="ghost" type="button" aria-label="Whole rocket">⌂</button>
     </div>
 

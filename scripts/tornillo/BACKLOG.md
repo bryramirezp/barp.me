@@ -120,6 +120,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       any.
 
 ### Viewer
+- [x] Hide a part (asked for 14 Dec): "Hide" on the card and the H key hide the whole part with its copies, so what is
+      behind or inside shows; "Show hidden (n)" in the dock brings them all back; hidden parts are struck through in
+      the list, and picking one there shows it again.
 - [x] Parts list search and sub-groups once the list passes about 90 parts. (Checked in the browser 14 Dec: "valv" and
       "paracaídas" filter the Spanish list and hide empty headings; clearing it brings back all 136.)
 - [x] Next-level breakdowns (turbopump rotors, main injector, ASI, chamber liner, nozzle tubes, preburner injectors and baffles done): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
@@ -245,6 +248,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:50 · Browser check at last (barp-preview started): all 136 cards open by hash with their own title, no
   console errors; new ESM and uprighting parts checked pulled apart, shown alone and in Spanish; parts list search and
   sub-groups work. Pushed all 36 commits. From now on: verify, push and check barp.me after every item.
+- 2026-12-14 16:33 · Viewer: hide a part (card button and H key), "Show hidden (n)" in the dock, hidden parts struck
+  through in the list; dock kept on one line on desktop, wraps on phones; keydown handler no longer throws on
+  non-element targets. Checked in the browser (desktop and 375 px, English and Spanish) · 136 → 136.
 
 ## Sources
 

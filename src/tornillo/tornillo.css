@@ -91,6 +91,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dock { position: fixed; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px;
   background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .explode { display: flex; align-items: center; gap: 12px; }
+.dock { width: max-content; max-width: calc(100vw - 24px); }
+.explode .eyebrow { white-space: nowrap; }
 .explode input { width: 180px; accent-color: var(--accent); }
 .dock .ghost { padding: 4px 10px; font-size: 14px; }
 
@@ -121,7 +123,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card h2 { font-size: 19px; }
   .card-text { font-size: 13px; }
   .parts { top: 52px; right: 8px; left: 8px; width: auto; bottom: 76px; }
-  .dock { left: 12px; right: 12px; bottom: 12px; transform: none; justify-content: space-between; }
+  .dock { left: 12px; right: 12px; bottom: 12px; transform: none; justify-content: space-between; width: auto; flex-wrap: wrap; row-gap: 6px; }
   .explode input { width: 140px; }
 }
 @media (prefers-reduced-motion: reduce) { .card.pop { animation: none; } }
+
+/* Parts the visitor hid: dimmed and struck through in the list. */
+.parts button.is-hidden span:nth-child(2) { opacity: 0.45; text-decoration: line-through; }
+#unhide { white-space: nowrap; }

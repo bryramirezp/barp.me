@@ -66,6 +66,7 @@ const byPart = new Map<string, Piece[]>();
 let selected: Piece | null = null;
 let hovered: Piece | null = null;
 let isolated = false;
+const hiddenParts = new Set<string>(); // parts the visitor hid to see behind or inside them
 let explode = 0;
 
 // ---------- scene ----------
@@ -317,6 +318,7 @@ function renderCard() {
   source.title = t(part.source === 'nasa' ? 'sourceNasaTip' : part.source === 'rebuilt' ? 'sourceRebuiltTip' : 'sourceMixedTip');
   $('#card-isolate').textContent = isolated ? t('showAll') : t('isolate');
   $('#card-isolate').setAttribute('aria-pressed', String(isolated));
+  $('#card-hide').title = t('hideTip');
   intro.hidden = true;
   card.hidden = false;
 }
@@ -330,6 +332,7 @@ function pop() {
 
 function select(piece: Piece | null, focus = false) {
   const changed = piece !== selected;
+  if (piece && hiddenParts.has(piece.part.id)) setHidden(piece.part.id, false);
   selected = piece;
   if (!piece) isolated = false;
   renderCard();
@@ -361,6 +364,38 @@ $('#card-focus').addEventListener('click', () => selected && focusOn(selected));
 $('#card-isolate').addEventListener('click', () => {
   isolated = !isolated;
   renderCard();
+  paint();
+});
+
+// ---------- hiding parts ----------
+
+function setHidden(id: string, hide: boolean) {
+  if (hide) hiddenParts.add(id);
+  else hiddenParts.delete(id);
+  for (const p of byPart.get(id) ?? []) p.mesh.visible = !hide;
+  renderUnhide();
+}
+
+function renderUnhide() {
+  const b = $('#unhide');
+  b.hidden = hiddenParts.size === 0;
+  b.textContent = fill(t('unhide'), { n: hiddenParts.size });
+  for (const el of list.querySelectorAll<HTMLButtonElement>('button[data-part]')) el.classList.toggle('is-hidden', hiddenParts.has(el.dataset.part!));
+}
+
+function hideSelected() {
+  if (!selected) return;
+  const id = selected.part.id;
+  if (hovered?.part.id === id) hovered = null;
+  tip.hidden = true;
+  select(null);
+  setHidden(id, true);
+  paint();
+}
+
+$('#card-hide').addEventListener('click', hideSelected);
+$('#unhide').addEventListener('click', () => {
+  for (const id of [...hiddenParts]) setHidden(id, false);
   paint();
 });
 
@@ -398,6 +433,7 @@ function renderList() {
         const n = byPart.get(part.id)?.length ?? 1;
         b.innerHTML = `<span class="mono">${String(partIndex(part) + 1).padStart(2, '0')}</span><span></span>${n > 1 ? `<span class="mono count">×${n}</span>` : ''}`;
         b.children[1].textContent = part.name[lang];
+        b.title = hiddenParts.has(part.id) ? t('hiddenMark') : '';
         li.append(b);
         ol.append(li);
       }
@@ -408,6 +444,7 @@ function renderList() {
   search.placeholder = t('search');
   search.setAttribute('aria-label', t('search'));
   filterList();
+  renderUnhide();
 }
 
 // Search: keep the parts whose name (in either language) or id holds every word typed, ignoring case and accents.
@@ -474,7 +511,7 @@ function pick(x: number, y: number): Piece | null {
   if (!pieces.length) return null;
   pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
-  const targets = isolated && selected ? byPart.get(selected.part.id)!.map((p) => p.mesh) : pieces.map((p) => p.mesh);
+  const targets = isolated && selected ? byPart.get(selected.part.id)!.map((p) => p.mesh) : pieces.filter((p) => p.mesh.visible).map((p) => p.mesh);
   const hit = raycaster.intersectObjects(targets, false)[0];
   return hit ? pieces.find((p) => p.mesh === hit.object) ?? null : null;
 }
@@ -526,12 +563,14 @@ canvas.addEventListener('pointerleave', () => {
 });
 
 addEventListener('keydown', (e) => {
-  if ((e.target as HTMLElement).closest('input, dialog[open]')) return;
+  if (e.target instanceof Element && e.target.closest('input, dialog[open]')) return;
   if (e.key === 'Escape') {
     if (!panel.hidden) {
       panel.hidden = true;
       $('#parts-open').setAttribute('aria-expanded', 'false');
     } else select(null);
+  } else if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    hideSelected();
   } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
     e.preventDefault();
     step(1);
