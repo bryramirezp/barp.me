@@ -63,7 +63,8 @@ def assign(o):
         if n.startswith('LAS_nozzle'): return ('las-abort-nozzles', 0)
         if n.startswith('LAS_Feedli'): return ('las-raceway', 0)
         return ('las-adapter', 0)
-    # Dummy_NewS is the access hatch on the fairing's skin, not part of the capsule.
+    # Dummy_NewS is the access hatch on the fairing's skin, not part of the capsule: its door is the LAS hatch.
+    if n == 'Hatch' and 'Dummy_NewS' in C: return ('las-hatch', 0)
     if 'Ogive_Orio' in C or 'Dummy_NewS' in C: return ('ogive', 0)
     if 'Dummy_Orio' in C: return ('orion-cm', 0)
     if 'Dummy_ESM_' in C: return ('esm-fairing', nearest_panel(o))
@@ -336,6 +337,8 @@ for k in range(6):
 # Windows and side hatch on the capsule's cone (NASA: four cone windows of three panes each, plus a window in the side
 # hatch and one in the docking hatch). Sizes and places are schematic; they sit between the thruster pairs.
 CONE_TILT = math.atan2(2.46 - 1.05, 84.15 - 81.6)
+# The side hatch faces the fairing's own hatch (NASA's mesh "Hatch", centred at 251.8 degrees and z 82.22).
+HATCH_A, HATCH_Z = math.radians(251.8), 82.25
 
 
 def cone_panel(name, ang, zc, w, h, t, out=0.0):
@@ -350,7 +353,7 @@ def cone_panel(name, ang, zc, w, h, t, out=0.0):
 
 for k, deg in enumerate((45, 105, 225, 285)):
     add('cm-windows', 0, cone_panel(f'cm_window{k}', math.radians(deg), 83.0, 0.3, 0.26, 0.03, 0.005))
-add('cm-side-hatch', 0, cone_panel('cm_hatch', 0.0, 82.4, 0.95, 1.0, 0.05, 0.01))
+add('cm-side-hatch', 0, cone_panel('cm_hatch', HATCH_A, HATCH_Z, 0.95, 1.0, 0.05, 0.01))
 
 
 def mesh_from(name, verts, faces):
@@ -437,7 +440,7 @@ tr, tz = (CT[0] - CB[0]) / slant, (CT[1] - CB[1]) / slant   # up the slant
 nr, nz = tz, -tr                                             # outward normal in (r, z)
 TILE, TGAP = 0.2, 0.006
 rows = int(slant // TILE)
-skips = [(math.radians(d), 83.0, 0.25, 0.23) for d in (45, 105, 225, 285)] + [(0.0, 82.4, 0.58, 0.6)]
+skips = [(math.radians(d), 83.0, 0.25, 0.23) for d in (45, 105, 225, 285)] + [(HATCH_A, HATCH_Z, 0.58, 0.6)]
 skips += [(math.radians(60 * k + 15), 83.2, 0.28, 0.14) for k in range(6)]
 n_tiles = 0
 for i in range(rows):
@@ -473,14 +476,17 @@ for i in range(rows):
 add('cm-backshell-tiles', 0, mesh_from('cm_tiles', verts, faces))
 add('cm-forward-bay-cover', 0, mesh_from('cm_fbc_tiles', fbc_verts, fbc_faces))
 print('back shell tiles', n_tiles, 'forward bay cover tiles', n_fbc, 'FBC_Z', round(FBC_Z, 3))
-add('cm-windows', 0, cone_panel('cm_hatch_window', 0.0, 82.55, 0.22, 0.2, 0.03, 0.035))
+add('cm-windows', 0, cone_panel('cm_hatch_window', HATCH_A, HATCH_Z + 0.15, 0.22, 0.2, 0.03, 0.035))
 # Inside the cabin (hidden): four seats, commander and pilot on one side of the hatch opening, the two mission
 # specialists on the other (NASA). The crew lie on their backs, knees bent 90 degrees, feet on foot pans; seat shapes
 # and places schematic.
+# Laid out facing +x, then turned so the feet point at the side hatch.
 for k, y in enumerate((-1.0, -0.4, 0.4, 1.0)):
-    add('cm-seats', k, box(f'cm_seat_back{k}', -0.45, y, 81.75, 1.0, 0.5, 0.08))
-    add('cm-seats', k, box(f'cm_seat_legs{k}', 0.09, y, 81.75, 0.08, 0.5, 0.45))
-    add('cm-seats', k, box(f'cm_seat_feet{k}', 0.33, y, 82.15, 0.4, 0.5, 0.05))
+    for o in (box(f'cm_seat_back{k}', -0.45, y, 81.75, 1.0, 0.5, 0.08),
+              box(f'cm_seat_legs{k}', 0.09, y, 81.75, 0.08, 0.5, 0.45),
+              box(f'cm_seat_feet{k}', 0.33, y, 82.15, 0.4, 0.5, 0.05)):
+        o.matrix_world = Matrix.Rotation(HATCH_A, 4, 'Z') @ o.matrix_basis
+        add('cm-seats', k, o)
 # Pressure vessel (hidden, inside the outer shell; NASA crew module page): seven aluminium alloy elements welded at
 # Michoud, three cone panels from AMRO and the barrel, tunnel, forward and aft bulkheads from Ingersoll. The tunnel is
 # the docking tunnel part; the other six are here, the cone's three panels split at their weld lines. Shape and

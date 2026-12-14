@@ -128,7 +128,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Orion pressure vessel (added 14 Dec): NASA's seven aluminium elements (3 AMRO cone panels; Ingersoll barrel,
       tunnel, forward and aft bulkheads); six modelled inside the shell, the tunnel being its own part; sizes schematic.
 
-- [ ] LAS hatch and side hatch alignment (added 14 Dec): NASA's model has the fairing's hatch (mesh "Hatch" under
+- [x] LAS hatch and side hatch alignment (added 14 Dec; done 19:20, the build takes 4 min 45 s, so the earlier "stall" was likely a kill before it finished): NASA's model has the fairing's hatch (mesh "Hatch" under
       Dummy_NewS, with the skin panel Box11394) at 251.8 degrees, z 81.66-82.78; the rebuilt crew module side hatch sits at
       0 degrees. Split "Hatch" into 'las-hatch' (NASA: one of Orion's three hatches, closed by the ground crew after the
       side hatch), then turn the side hatch, its window, the tile gap and the seats to 251.8 degrees. Tried 14 Dec 18:10:
@@ -331,6 +331,11 @@ are built only when the user asks in a live session; any item added here stays o
 - 2026-12-14 18:32 · Session ends (17:07-18:32): x-ray, view link and measuring (before the 17:30 rule that keeps the loop
   to parts), then Avcoat blocks and back shell tiles, core joining rings, forward bay cover, ESM helium tanks with the
   propellant tanks at ESA's size, Orion pressure vessel · 136 → 142.
+- 2026-12-14 19:20 · LAS hatch: NASA's fairing "Hatch" split out as its own part (NASA crew module page: one of three
+  hatches, closed by the ground crew after the side hatch); the side hatch, its window, the tiles' gap and the four seats
+  turned to face it at 251.8 degrees, hatch centre lowered to 82.25 m to match. No stall: the build takes 4 min 45 s
+  either way. Not pushed: barp-preview start declined and nothing on port 4330, so no browser check (astro check 0
+  errors, build OK, GLB ids match the 143 cards, placement checked in Blender renders) · 142 → 143.
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.

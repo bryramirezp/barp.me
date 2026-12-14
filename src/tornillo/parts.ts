@@ -130,6 +130,13 @@ export const PARTS: Part[] = [
     facts: [fact('Panels', 'Paneles', '4'), fact('Built by', 'Fabricante', 'Lockheed Martin')],
   },
   {
+    id: 'las-hatch', group: 'orion', finish: 'white', source: 'nasa',
+    name: f('Abort system hatch', 'Escotilla del sistema de escape'),
+    text: f('The door in the fairing\'s side, one of Orion\'s three hatches with the side hatch and the docking hatch. It sits right over the capsule\'s side hatch: on the pad the ground crew close the side hatch once the astronauts are in, then this one, and it leaves with the abort tower. In NASA\'s model it faces 252 degrees round the stack; its size is NASA\'s mesh.',
+      'La puerta en el costado del carenado, una de las tres escotillas de Orion junto con la lateral y la de acoplamiento. Queda justo sobre la escotilla lateral de la cápsula: en la plataforma el personal de tierra cierra la lateral con los astronautas dentro y después esta, que se va con la torre de escape. En el modelo de la NASA mira a 252 grados alrededor del cohete; su tamaño es el de la malla de la NASA.'),
+    facts: [fact('Orion hatches', 'Escotillas de Orion', '3'), fact('Closed by', 'La cierra', 'ground crew', 'personal de tierra')],
+  },
+  {
     id: 'orion-cm', group: 'orion', finish: 'gray', source: 'mixed',
     name: f('Crew module', 'Módulo de tripulación'),
     text: f('The capsule where the astronauts ride, and the only part of the whole stack that comes back to Earth. Its pressure vessel is seven large aluminium alloy pieces joined by friction-stir welding: seven welds, down from the 33 of the first designs, which saved about 320 kg. The back shell is covered by about 1,300 tiles of AETB-8 silica fibre, on average 20 × 20 cm, much like the Space Shuttle’s, with a toughened coating. In the model the tiles are a part of their own.',
@@ -208,8 +215,8 @@ export const PARTS: Part[] = [
   {
     id: 'cm-side-hatch', group: 'orion', finish: 'silver', source: 'rebuilt',
     name: f('Side hatch', 'Escotilla lateral'),
-    text: f('The crew\'s main way in and out, in the capsule\'s cone. It swings open on two hinges, helped by a counterbalance, and has its own window; at launch a second hatch in the abort tower\'s cover sits over it. Closing, latching and leak-checking it takes about an hour. Its size here is schematic.',
-      'La entrada y salida principal de la tripulación, en el cono de la cápsula. Se abre sobre dos bisagras, ayudada por un contrapeso, y tiene su propia ventana; en el lanzamiento queda tapada por una segunda escotilla en la cubierta de la torre de escape. Cerrarla, asegurarla y comprobar que no fuga lleva cerca de una hora. Su tamaño aquí es esquemático.'),
+    text: f('The crew\'s main way in and out, in the capsule\'s cone. It swings open on two hinges, helped by a counterbalance, and has its own window; at launch a second hatch in the abort tower\'s cover sits over it. Closing, latching and leak-checking it takes about an hour. It faces the fairing\'s hatch, as in NASA\'s model; its size here is schematic.',
+      'La entrada y salida principal de la tripulación, en el cono de la cápsula. Se abre sobre dos bisagras, ayudada por un contrapeso, y tiene su propia ventana; en el lanzamiento queda tapada por una segunda escotilla en la cubierta de la torre de escape. Cerrarla, asegurarla y comprobar que no fuga lleva cerca de una hora. Mira hacia la escotilla del carenado, como en el modelo de la NASA; su tamaño aquí es esquemático.'),
     facts: [fact('Hinges', 'Bisagras', '2'), fact('Close and leak check', 'Cierre y prueba de fugas', 'about 1 hour', 'cerca de 1 hora')],
   },
   {
