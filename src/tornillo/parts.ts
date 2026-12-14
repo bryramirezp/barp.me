@@ -760,8 +760,8 @@ export const PARTS: Part[] = [
   {
     id: 'rs25-hex', group: 'engines', finish: 'metal', source: 'rebuilt',
     name: f('Oxidizer heat exchanger', 'Intercambiador de calor del oxidante'),
-    text: f('A coil of tubing inside the hot-gas manifold, in the bowl on the oxidizer side. A turning vane at the bowl\'s inlet takes the hot exhaust of the oxidizer turbopump\'s turbine and turns it onto the coil, which warms oxygen flowing through it into gas. The engine\'s gaseous oxygen also pressurises its POGO accumulator, through the GOX control valve. Coil size and turns here are schematic.',
-      'Un serpentín de tubos dentro del colector de gases calientes, en la cámara del lado del oxidante. Un álabe en la entrada de esa cámara recoge el escape caliente de la turbina de la turbobomba de oxidante y lo dirige al serpentín, que calienta el oxígeno que corre por dentro hasta volverlo gas. El oxígeno gaseoso del motor también presuriza su acumulador POGO, a través de la válvula de control de GOX. El tamaño del serpentín y sus vueltas aquí son esquemáticos.'),
+    text: f('A coil of tubing inside the hot-gas manifold, in the bowl on the oxidizer side. A turning vane at the bowl\'s inlet takes the hot exhaust of the oxidizer turbopump\'s turbine and turns it onto the coil, which warms a small flow of oxygen tapped from the turbopump into gas. The gas splits two ways: to pressurise the liquid oxygen tank and to charge the POGO accumulator, through the GOX control valve. Coil size and turns here are schematic.',
+      'Un serpentín de tubos dentro del colector de gases calientes, en la cámara del lado del oxidante. Un álabe en la entrada de esa cámara recoge el escape caliente de la turbina de la turbobomba de oxidante y lo dirige al serpentín, que calienta hasta volverlo gas un pequeño caudal de oxígeno tomado de la turbobomba. El gas se reparte en dos: presuriza el tanque de oxígeno líquido y carga el acumulador POGO, a través de la válvula de control de GOX. El tamaño del serpentín y sus vueltas aquí son esquemáticos.'),
     facts: [fact('Heated by', 'Lo calienta', 'oxidizer turbine exhaust', 'escape de la turbina de oxidante'), fact('Place', 'Ubicación', 'hot-gas manifold, oxidizer side', 'colector de gases calientes, lado del oxidante')],
   },
   {
@@ -839,6 +839,13 @@ export const PARTS: Part[] = [
       fact('Power', 'Potencia', '23,260 hp (17 MW)', '23 260 hp (17 MW)'),
       fact('Size', 'Tamaño', 'about 60 × 90 cm', 'unos 60 × 90 cm'),
     ],
+  },
+  {
+    id: 'rs25-pogo', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('POGO accumulator', 'Acumulador POGO'),
+    text: f('A gas-filled vessel on the oxygen line just before the high-pressure oxidizer turbopump. It damps POGO, the shaking that builds up when thrust swings and the propellant flow swings with it, feeding on each other along the rocket. It has no membrane: helium charges it before and after the burn, gaseous oxygen from the heat exchanger while the engine runs, and the gas recirculates continuously; baffles inside keep the liquid from sloshing and stop gas getting into the pump. Size and place here are schematic.',
+      'Un recipiente con gas en la línea de oxígeno justo antes de la turbobomba de oxidante de alta presión. Amortigua el POGO, la vibración que crece cuando el empuje oscila y el caudal de propelente oscila con él, realimentándose a lo largo del cohete. No tiene membrana: lo carga helio antes y después del encendido y oxígeno gaseoso del intercambiador de calor mientras el motor funciona, y el gas recircula sin parar; unos deflectores por dentro evitan que el líquido se agite y que el gas entre en la bomba. Su tamaño y ubicación aquí son esquemáticos.'),
+    facts: [fact('Charge', 'Carga', 'helium, then gaseous oxygen', 'helio, luego oxígeno gaseoso'), fact('Membrane', 'Membrana', 'none (gas recirculates)', 'ninguna (el gas recircula)')],
   },
   {
     id: 'rs25-hpotp-impellers', group: 'engines', finish: 'silver', source: 'rebuilt',

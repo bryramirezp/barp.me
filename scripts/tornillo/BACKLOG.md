@@ -95,8 +95,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 
 - [x] RS-25 oxidizer heat exchanger (added 14 Dec): NTRS 19950017018 puts the GOX heat exchanger coil in the hot-gas
       manifold's oxidizer bowl, fed by the HPOTP turbine exhaust; NTRS 19920066434: GOX pressurises the POGO accumulator
-      through the GOX control valve. Coil modelled (size schematic). Left: the POGO accumulator itself (place and size
-      not found; the Rocketdyne SSME Orientation PDF at lpi.usra.edu is gone).
+      through the GOX control valve. Coil modelled (size schematic). POGO accumulator added 19:42 from Wikipedia's RS-25
+      article (just upstream of the HPOTP, no membrane, helium and GOX charge, baffles; size not found, schematic).
 
 ### Upper stage
 - [ ] ICPS (nozzle done; rest needs the Delta IV payload planners guide): RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
@@ -361,6 +361,10 @@ are built only when the user asks in a live session; any item added here stays o
 - 2026-12-14 19:36 · RS-25 oxidizer heat exchanger: a coil inside each engine's hot-gas manifold on the oxidizer side
   (NTRS 19950017018, 19920066434; size schematic) · 144 → 145. About copy: 4.6 MB. Not pushed, same reason (astro
   check 0 errors, build OK, GLB ids match the 145 cards, placement checked in a Blender render).
+- 2026-12-14 19:43 · RS-25 POGO accumulator beside each oxidizer turbopump, with a stub to its inlet (Wikipedia RS-25,
+  citing Rocketdyne's SSME orientation; size schematic); heat exchanger card now says where its gas goes (LOX tank
+  pressurisation and the accumulator) · 145 → 146. Not pushed, same reason (astro check 0 errors, build OK, GLB ids
+  match the 146 cards, placement checked in a Blender render).
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
@@ -377,7 +381,7 @@ are built only when the user asks in a live session; any item added here stays o
 - NASA LVSA: https://nasa.gov/reference/space-launch-system-launch-vehicle-stage-adapter-lvsa
 - NASA ICPS: https://www.nasa.gov/reference/space-launch-system-interim-cryogenic-propulsion-stage-icps/
 - NASA Launch Abort System: https://www.nasa.gov/reference/launch-abort-system/
-- RS-25: https://en.wikipedia.org/wiki/RS-25
+- RS-25 (Wikipedia; POGO accumulator before the HPOTP, He and GOX charge, baffles; HEX gas split to LOX tank pressurisation and POGO): https://en.wikipedia.org/wiki/RS-25
 - SLS core stage (Wikipedia): https://en.wikipedia.org/wiki/Space_Launch_System_core_stage
 - NASA SLS core stage reference: https://www.nasa.gov/reference/space-launch-system-core-stage
 - NASA, SLS base aerothermal environments (P50 cork, engine-mounted heat shield): https://ntrs.nasa.gov/api/citations/20230017528/downloads/Mehta_AR01_SLS_Base_Aerothermal_SCITECH_2024_Final.pdf

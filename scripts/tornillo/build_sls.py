@@ -781,6 +781,12 @@ for i, (x, y) in engine_xy.items():
     injector('rs25-opb-injector', i, cx, cy, 120, 0.13, 5.06, r_in=0.035, h=0.05)
     baffles('rs25-opb-injector', i, cx, cy, 5.048, 0.05, 0.03, 0.14, 3, rot=0.5)
     add('rs25-preburner-asi', i, lathe(f'opb_asi{i}', [(0, 5.03), (0.011, 5.03), (0.011, 5.06), (0.022, 5.07), (0.022, 5.13), (0, 5.13)], cx=cx, cy=cy, seg=16))
+    # POGO suppression accumulator, just upstream of the oxidizer turbopump (Wikipedia, RS-25): no membrane, charged
+    # with helium and with gaseous oxygen from the heat exchanger, baffles inside. Size, place and its stub schematic.
+    ax, ay = at(1.0, -1.35)
+    add('rs25-pogo', i, capsule(f'pogo{i}', 0.11, 0.12, ax, ay, 4.3, seg=24))
+    for o in pipe(f'pogo_duct{i}', [(ax, ay, 4.36), (cx + (ax - cx) * 0.45, cy + (ay - cy) * 0.45, 4.36)], 0.04, seg=12):
+        add('rs25-pogo', i, o)
     # Low-pressure pumps further out (45 x 60 cm and 45 x 45 cm).
     cx, cy = at(0.92, 0.8)
     add('rs25-lpftp', i, lathe(f'lpftp{i}', [(0, 4.55), (0.16, 4.55), (0.225, 4.65), (0.225, 5.0), (0.17, 5.15), (0, 5.15)], cx=cx, cy=cy, seg=32))
