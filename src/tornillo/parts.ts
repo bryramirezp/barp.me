@@ -130,11 +130,18 @@ export const PARTS: Part[] = [
     facts: [fact('Panels', 'Paneles', '4'), fact('Built by', 'Fabricante', 'Lockheed Martin')],
   },
   {
-    id: 'orion-cm', group: 'orion', finish: 'silver', source: 'mixed',
+    id: 'orion-cm', group: 'orion', finish: 'gray', source: 'mixed',
     name: f('Crew module', 'Módulo de tripulación'),
-    text: f('The capsule where the astronauts ride, and the only part of the whole stack that comes back to Earth. Its pressure vessel is seven large aluminium alloy pieces joined by friction-stir welding: seven welds, down from the 33 of the first designs, which saved about 320 kg. The back shell is covered by about 1,300 tiles of AETB-8 silica fibre, on average 20 × 20 cm, much like the Space Shuttle’s, with a toughened coating. In the model the shell is one smooth shape.',
-      'La cápsula donde viajan los astronautas, y la única parte de todo el cohete que vuelve a la Tierra. Su recipiente a presión son siete grandes piezas de aleación de aluminio unidas por soldadura por fricción-agitación: siete soldaduras, frente a las 33 de los primeros diseños, lo que ahorró unos 320 kg. El casco trasero lo cubren unas 1300 losetas de fibra de sílice AETB-8, de 20 × 20 cm de media, parecidas a las del transbordador, con un recubrimiento endurecido. En el modelo el casco es una sola forma lisa.'),
+    text: f('The capsule where the astronauts ride, and the only part of the whole stack that comes back to Earth. Its pressure vessel is seven large aluminium alloy pieces joined by friction-stir welding: seven welds, down from the 33 of the first designs, which saved about 320 kg. The back shell is covered by about 1,300 tiles of AETB-8 silica fibre, on average 20 × 20 cm, much like the Space Shuttle’s, with a toughened coating. In the model the tiles are a part of their own.',
+      'La cápsula donde viajan los astronautas, y la única parte de todo el cohete que vuelve a la Tierra. Su recipiente a presión son siete grandes piezas de aleación de aluminio unidas por soldadura por fricción-agitación: siete soldaduras, frente a las 33 de los primeros diseños, lo que ahorró unos 320 kg. El casco trasero lo cubren unas 1300 losetas de fibra de sílice AETB-8, de 20 × 20 cm de media, parecidas a las del transbordador, con un recubrimiento endurecido. En el modelo las losetas son una pieza aparte.'),
     facts: [fact('Diameter', 'Diámetro', '5 m (16.5 ft)', '5 m'), fact('Back shell tiles', 'Losetas del casco trasero', 'about 1,300, AETB-8', 'unas 1300, AETB-8'), fact('Pressure vessel welds', 'Soldaduras del recipiente a presión', '7 (friction-stir)', '7 (fricción-agitación)'), fact('Height', 'Altura', '3.35 m (11 ft); about 3.5 m in the model', '3,35 m; unos 3,5 m en el modelo'), fact('Mass at liftoff', 'Masa al despegue', '10,387 kg', '10 387 kg'), fact('Crew', 'Tripulación', 'up to 4', 'hasta 4'), fact('Habitable volume', 'Volumen habitable', 'about 9 m³ (19.6 m³ pressurized)', 'unos 9 m³ (19,6 m³ presurizados)'), fact('Built by', 'Fabricante', 'Lockheed Martin')],
+  },
+  {
+    id: 'cm-backshell-tiles', group: 'orion', finish: 'silver', source: 'rebuilt',
+    name: f('Back shell tiles', 'Losetas del casco trasero'),
+    text: f('About 1,300 tiles of AETB-8, a silica fibre ceramic much like the Space Shuttle’s tiles, cover the sides of the crew module; the forward bay cover on top wears the same tiles. They carry a toughened coating (TUFI) from the end of the Shuttle programme and guard the capsule from micrometeoroids and from the swing between the cold of space and the heat of re-entry. On average they measure 20 × 20 cm, and many share a standard size and part number. NASA does not publish the layout: here 667 tiles of 20 cm in rows up the model’s cone, leaving out the windows, the hatch and the thrusters.',
+      'Unas 1300 losetas de AETB-8, una cerámica de fibra de sílice muy parecida a las losetas del transbordador, cubren los costados del módulo de tripulación; la cubierta de la bahía delantera, arriba, lleva las mismas. Tienen un recubrimiento endurecido (TUFI) del final del programa del transbordador y protegen la cápsula de los micrometeoroides y del vaivén entre el frío del espacio y el calor de la reentrada. Miden en promedio 20 × 20 cm, y muchas comparten un tamaño y un número de pieza estándar. La NASA no publica la disposición: aquí son 667 losetas de 20 cm en hileras por el cono del modelo, dejando fuera las ventanas, la escotilla y los propulsores.'),
+    facts: [fact('Tiles', 'Losetas', 'about 1,300 (667 in the model, schematic)', 'unas 1300 (667 en el modelo, esquemático)'), fact('Average size', 'Tamaño medio', '8 × 8 in (20 × 20 cm)', '20 × 20 cm'), fact('Material', 'Material', 'AETB-8 silica fibre, TUFI coating', 'fibra de sílice AETB-8, recubrimiento TUFI'), fact('Cold side', 'Lado frío', '−212 °C (−350 °F) in space', '−212 °C en el espacio')],
   },
   {
     id: 'cm-docking-tunnel', group: 'orion', finish: 'metal', source: 'rebuilt',
@@ -213,11 +220,18 @@ export const PARTS: Part[] = [
     facts: [fact('Bottles', 'Botellas', '5'), fact('Gas', 'Gas', 'helium', 'helio'), fact('Built by', 'Fabricante', 'ARDE (Aerojet Rocketdyne)', 'ARDE (Aerojet Rocketdyne)')],
   },
   {
-    id: 'orion-heatshield', group: 'orion', finish: 'ablator', source: 'rebuilt',
+    id: 'orion-heatshield', group: 'orion', finish: 'dark', source: 'rebuilt',
     name: f('Heat shield', 'Escudo térmico'),
-    text: f('Covered in Avcoat, a material that chars and wears away on purpose, carrying heat off with it as the capsule returns from the Moon at about 40,000 km/h.',
-      'Cubierto de Avcoat, un material que se carboniza y se desgasta a propósito, llevándose el calor mientras la cápsula vuelve de la Luna a unos 40 000 km/h.'),
+    text: f('Covered in Avcoat, a material that chars and wears away on purpose, carrying heat off with it as the capsule returns from the Moon at about 40,000 km/h. Under the Avcoat blocks (their own part here) a titanium skeleton and a composite skin give the shield its shape and carry the crew module through descent and splashdown; the gaps between the blocks are filled with adhesive.',
+      'Cubierto de Avcoat, un material que se carboniza y se desgasta a propósito, llevándose el calor mientras la cápsula vuelve de la Luna a unos 40 000 km/h. Bajo los bloques de Avcoat (aquí una pieza aparte), un esqueleto de titanio y una piel de material compuesto le dan la forma al escudo y sostienen el módulo de tripulación en el descenso y el amerizaje; las juntas entre los bloques se rellenan con adhesivo.'),
     facts: [fact('Diameter', 'Diámetro', '5 m'), fact('Re-entry heat', 'Calor en la reentrada', 'about 2,760 °C (5,000 °F)', 'unos 2760 °C'), fact('Material', 'Material', 'Avcoat ablator', 'ablativo Avcoat'), fact('Avcoat blocks', 'Bloques de Avcoat', '186')],
+  },
+  {
+    id: 'orion-heatshield-blocks', group: 'orion', finish: 'ablator', source: 'rebuilt',
+    name: f('Avcoat blocks', 'Bloques de Avcoat'),
+    text: f('The heat shield’s outer surface is 186 blocks, or billets, of Avcoat, a reformulated version of the Apollo ablator. The Avcoat is made into large blocks at NASA’s Michoud Assembly Facility in New Orleans; at Kennedy Space Center each is machined into its own shape, 186 different ones, and bonded on. Engineers then look for voids in the bond lines and measure the steps and gaps between blocks before the gaps are filled. NASA does not publish the layout: here six rings, with each ring’s count set by its area so the total is 186.',
+      'La superficie exterior del escudo térmico son 186 bloques de Avcoat, una versión reformulada del ablativo del Apolo. El Avcoat se fabrica en grandes bloques en la planta Michoud de la NASA, en Nueva Orleans; en el Centro Espacial Kennedy cada uno se mecaniza con su propia forma, 186 distintas, y se pega. Luego se buscan huecos en las uniones y se miden los escalones y las juntas entre bloques antes de rellenarlas. La NASA no publica la disposición: aquí son seis anillos, con tantos bloques en cada uno como su área pide para sumar 186.'),
+    facts: [fact('Blocks', 'Bloques', '186, each a unique shape', '186, cada uno con su forma'), fact('Made at', 'Fabricados en', 'Michoud (Avcoat), Kennedy (machining)', 'Michoud (Avcoat), Kennedy (mecanizado)'), fact('Surface heat', 'Calor en la superficie', 'nearly 2,760 °C (5,000 °F)', 'casi 2760 °C'), fact('Layout', 'Disposición', 'six rings, schematic', 'seis anillos, esquemática')],
   },
   {
     id: 'esm-fairing', group: 'orion', finish: 'white', source: 'nasa',

@@ -112,6 +112,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] ESM primary structure (added 14 Dec): six longerons, tank bulkhead, lower platform (NASA/Airbus 2014; shear webs
       not modelled, sizes schematic).
 
+- [x] Crew module thermal protection (added 14 Dec): the heat shield's 186 Avcoat blocks and the back shell's AETB-8 tiles
+      as parts of their own (NASA crew module page; both layouts schematic, 667 tiles of 20 cm fit the model's cone).
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -282,6 +285,11 @@ are built only when the user asks in a live session; any item added here stays o
   plus its vertical and horizontal parts, dots and line drawn over everything, label over the line's middle; a third
   click starts again, Esc stops, pulling apart clears it. Checked in the browser (43.0 m along the core, Spanish with
   decimal commas, 375 px, no console errors) · 136 → 136.
+- 2026-12-14 17:35 · Crew module thermal protection: the heat shield's 186 Avcoat blocks in six rings (counts by area)
+  standing 2.5 cm proud of a now dark carrier (titanium skeleton, composite skin, filled gaps), and 667 AETB-8 tiles of
+  20 cm in rows up the cone, clear of windows, hatch and thrusters (NASA: about 1,300, 8 x 8 in on average; layouts not
+  published). Crew module shell now gray under its silver tiles; tiles join x-ray. About copy: 1.2 million triangles,
+  4.5 MB. Checked in the browser (both cards by hash, pulled apart, Spanish, no console errors) · 136 → 138.
 
 ## Sources
 

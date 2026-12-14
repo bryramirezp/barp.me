@@ -338,6 +338,121 @@ def cone_panel(name, ang, zc, w, h, t, out=0.0):
 for k, deg in enumerate((45, 105, 225, 285)):
     add('cm-windows', 0, cone_panel(f'cm_window{k}', math.radians(deg), 83.0, 0.3, 0.26, 0.03, 0.005))
 add('cm-side-hatch', 0, cone_panel('cm_hatch', 0.0, 82.4, 0.95, 1.0, 0.05, 0.01))
+
+
+def mesh_from(name, verts, faces):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)  # each block is closed: point every face outward
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(o)
+    return o
+
+
+def slab(verts, faces, grid_lo, grid_hi):
+    """Close a block between two (rows x cols) grids of points: the outer face, the inner face and four sides."""
+    rows, cols = len(grid_lo), len(grid_lo[0])
+    base = len(verts)
+    for g in (grid_lo, grid_hi):
+        for row in g:
+            verts.extend(row)
+    lo = lambda i, j: base + i * cols + j
+    hi = lambda i, j: base + rows * cols + i * cols + j
+    for i in range(rows - 1):
+        for j in range(cols - 1):
+            faces.append((lo(i, j), lo(i, j + 1), lo(i + 1, j + 1), lo(i + 1, j)))
+            faces.append((hi(i, j), hi(i + 1, j), hi(i + 1, j + 1), hi(i, j + 1)))
+    for i in range(rows - 1):
+        faces.append((lo(i, 0), lo(i + 1, 0), hi(i + 1, 0), hi(i, 0)))
+        faces.append((lo(i, cols - 1), hi(i, cols - 1), hi(i + 1, cols - 1), lo(i + 1, cols - 1)))
+    for j in range(cols - 1):
+        faces.append((lo(0, j), hi(0, j), hi(0, j + 1), lo(0, j + 1)))
+        faces.append((lo(rows - 1, j), lo(rows - 1, j + 1), hi(rows - 1, j + 1), hi(rows - 1, j)))
+
+
+# Heat shield's outer surface (NASA, crew module page): 186 Avcoat blocks, each machined to its own shape, bonded to
+# the titanium skeleton and composite skin, the gaps between them filled with adhesive. The block layout is not
+# published: here six rings, the counts set by each ring's area so they add up to 186. Blocks stand 2.5 cm proud.
+HS = [(0, 81.05), (1.4, 81.1), (2.3, 81.2), (2.51, 81.32)]
+
+
+def hs_z(r):
+    for (r0, z0), (r1, z1) in zip(HS, HS[1:]):
+        if r <= r1:
+            return z0 + (z1 - z0) * (r - r0) / (r1 - r0)
+    return HS[-1][1]
+
+
+verts, faces = [], []
+edges = [0, 0.42, 0.84, 1.26, 1.68, 2.08, 2.45]
+counts = [5, 16, 26, 36, 47, 56]
+GAP = 0.008
+for (r0, r1), n in zip(zip(edges, edges[1:]), counts):
+    rr0 = r0 + GAP if r0 else 0.0
+    rr1 = r1 - GAP
+    for k in range(n):
+        ga = GAP / max((r0 + r1) / 2, 0.2)
+        a0, a1 = TAU * k / n + ga + (0.3 * (counts.index(n) % 2)), TAU * (k + 1) / n - ga + (0.3 * (counts.index(n) % 2))
+        lo, hi = [], []
+        for i in range(3):
+            r = rr0 + (rr1 - rr0) * i / 2
+            row_lo, row_hi = [], []
+            for j in range(5):
+                a = a0 + (a1 - a0) * j / 4
+                z = hs_z(r)
+                row_lo.append((r * math.cos(a), r * math.sin(a), z - 0.025))
+                row_hi.append((r * math.cos(a), r * math.sin(a), z + 0.01))
+            lo.append(row_lo)
+            hi.append(row_hi)
+        slab(verts, faces, lo, hi)
+add('orion-heatshield-blocks', 0, mesh_from('hs_blocks', verts, faces))
+print('heat shield blocks', sum(counts))
+
+# Back shell tiles (NASA): about 1,300 AETB-8 tiles, on average 20 x 20 cm, many of a standard size. The layout is not
+# published: here rows of 20 cm tiles up the model's cone, skipping the windows, the side hatch and the thruster pairs.
+# Tiles stand 1.2 cm proud of the shell.
+verts, faces = [], []
+CB, CT = (2.46, 81.6), (1.05, 84.15)
+slant = math.hypot(CB[0] - CT[0], CT[1] - CB[1])
+tr, tz = (CT[0] - CB[0]) / slant, (CT[1] - CB[1]) / slant   # up the slant
+nr, nz = tz, -tr                                             # outward normal in (r, z)
+TILE, TGAP = 0.2, 0.006
+rows = int(slant // TILE)
+skips = [(math.radians(d), 83.0, 0.25, 0.23) for d in (45, 105, 225, 285)] + [(0.0, 82.4, 0.58, 0.6)]
+skips += [(math.radians(60 * k + 15), 83.2, 0.28, 0.14) for k in range(6)]
+n_tiles = 0
+for i in range(rows):
+    s0 = (slant - rows * TILE) / 2 + i * TILE + TGAP
+    s1 = s0 + TILE - 2 * TGAP
+    rm = CB[0] + tr * (s0 + s1) / 2
+    zm = CB[1] + tz * (s0 + s1) / 2
+    n = max(6, round(TAU * rm / TILE))
+    off = (i % 2) * 0.5
+    for k in range(n):
+        ac = TAU * (k + 0.5 + off) / n
+        if any(abs(math.remainder(ac - a, TAU)) * rm < w and abs(zm - z) < h for a, z, w, h in skips):
+            continue
+        ga = TGAP / rm
+        a0, a1 = TAU * (k + off) / n + ga, TAU * (k + 1 + off) / n - ga
+        lo, hi = [], []
+        for s in (s0, s1):
+            r = CB[0] + tr * s
+            z = CB[1] + tz * s
+            row_lo, row_hi = [], []
+            for j in range(3):
+                a = a0 + (a1 - a0) * j / 2
+                for d, row in ((0.012, row_lo), (-0.01, row_hi)):
+                    row.append(((r + nr * d) * math.cos(a), (r + nr * d) * math.sin(a), z + nz * d))
+            lo.append(row_lo)
+            hi.append(row_hi)
+        slab(verts, faces, lo, hi)
+        n_tiles += 1
+add('cm-backshell-tiles', 0, mesh_from('cm_tiles', verts, faces))
+print('back shell tiles', n_tiles)
 add('cm-windows', 0, cone_panel('cm_hatch_window', 0.0, 82.55, 0.22, 0.2, 0.03, 0.035))
 # Inside the cabin (hidden): four seats, commander and pilot on one side of the hatch opening, the two mission
 # specialists on the other (NASA). The crew lie on their backs, knees bent 90 degrees, feet on foot pans; seat shapes

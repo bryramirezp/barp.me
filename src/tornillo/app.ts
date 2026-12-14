@@ -39,7 +39,7 @@ const FINISHES: Record<Finish, THREE.MeshStandardMaterialParameters> = {
 /** How far each part travels (metres, Y up) when the rocket is fully pulled apart. */
 const STACK: Record<string, number> = {
   lvsa: 3, 'lvsa-frangible-joint': 3, 'lvsa-cameras': 3, rl10: 7, 'rl10-nozzle-ext': 7, 'icps-lox': 9, 'icps-small-tank': 9, 'icps-lh2': 11, osa: 14, 'osa-cubesats': 14, 'osa-brackets': 14, 'osa-avionics': 14, 'esm-engine': 16, 'esm-aux-thrusters': 16, 'esm-body': 17, 'esm-structure': 17, 'esm-tanks': 17, 'esm-water-tanks': 17, 'esm-gas-tanks': 17, 'esm-radiators': 17, 'esm-rcs': 17,
-  'esm-solar-arrays': 17, 'esm-fairing': 17, 'orion-heatshield': 20, 'orion-cm': 22, 'cm-docking-tunnel': 22, 'cm-fbc-chutes': 22, 'cm-drogue-chutes': 22, 'cm-pilot-chutes': 22, 'cm-main-chutes': 22, 'cm-rcs': 22, 'cm-windows': 22, 'cm-side-hatch': 22, 'cm-seats': 22, 'cm-uprighting-bags': 22, 'cm-uprighting-helium': 22, ogive: 26,
+  'esm-solar-arrays': 17, 'esm-fairing': 17, 'orion-heatshield': 20, 'orion-cm': 22, 'cm-docking-tunnel': 22, 'cm-fbc-chutes': 22, 'cm-drogue-chutes': 22, 'cm-pilot-chutes': 22, 'cm-main-chutes': 22, 'cm-rcs': 22, 'cm-windows': 22, 'cm-side-hatch': 22, 'cm-seats': 22, 'cm-uprighting-bags': 22, 'cm-uprighting-helium': 22, 'cm-backshell-tiles': 22.4, 'orion-heatshield-blocks': 19.6, ogive: 26,
 };
 const RADIAL: Record<string, number> = { 'esm-fairing': 4, 'esm-solar-arrays': 1.2, 'osa-cubesats': 1.5, 'osa-brackets': 1.5, 'osa-avionics': 1.5 };
 /** Each engine also opens up: [metres away from its own axis, metres up], on top of the drop below the core stage. */
@@ -54,7 +54,7 @@ const ENGINE_SPREAD: Record<string, [number, number]> = {
 
 /** X-ray: the outer shells (cases, tank walls, fairings, skirts) turn see-through so what they hold shows. */
 const SHELLS = new Set([
-  'las-nose', 'las-acm', 'las-jettison-motor', 'las-abort-motor', 'las-adapter', 'ogive', 'orion-cm', 'esm-fairing', 'esm-body',
+  'las-nose', 'las-acm', 'las-jettison-motor', 'las-abort-motor', 'las-adapter', 'ogive', 'orion-cm', 'cm-backshell-tiles', 'esm-fairing', 'esm-body',
   'osa', 'lvsa', 'core-fwd-skirt', 'lox-fwd-dome', 'core-lox-tank', 'lox-aft-dome', 'intertank', 'lh2-fwd-dome', 'core-lh2-tank',
   'lh2-aft-dome', 'core-engine-section', 'boattail', 'srb-nose', 'srb-fwd-skirt', 'srb-fwd-segment', 'srb-center-segment',
   'srb-aft-segment', 'srb-field-joints', 'srb-insulation', 'srb-aft-skirt',
