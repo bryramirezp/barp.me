@@ -301,7 +301,7 @@ export const PARTS: Part[] = [
     name: f('Upper stage hydrogen tank', 'Tanque de hidrógeno de la etapa superior'),
     text: f('The Interim Cryogenic Propulsion Stage, adapted from the second stage of the Delta IV. After the core stage drops away, it gives Orion the push out of Earth orbit towards the Moon. For SLS its hydrogen tank was lengthened.',
       'La etapa de propulsión criogénica interina, adaptada de la segunda etapa del Delta IV. Cuando cae la etapa central, le da a Orion el empujón para salir de la órbita terrestre hacia la Luna. Para el SLS se alargó su tanque de hidrógeno.'),
-    facts: [fact('Diameter', 'Diámetro', '5 m'), fact('Stage height', 'Altura de la etapa', '13.7 m (45 ft)'), fact('Built by', 'Fabricante', 'United Launch Alliance and Boeing', 'United Launch Alliance y Boeing')],
+    facts: [fact('Diameter', 'Diámetro', '5.09 m (16.7 ft)', '5,09 m'), fact('Stage height', 'Altura de la etapa', '13.7 m (45 ft)'), fact('Tank lengthened by', 'Tanque alargado en', '46.7 cm (18.4 in)', '46,7 cm'), fact('Built by', 'Fabricante', 'United Launch Alliance and Boeing', 'United Launch Alliance y Boeing')],
   },
   {
     id: 'icps-lox', group: 'upper', finish: 'gray', source: 'mixed',
@@ -313,8 +313,8 @@ export const PARTS: Part[] = [
   {
     id: 'rl10', group: 'upper', finish: 'nozzle', source: 'rebuilt',
     name: f('RL10B-2 engine', 'Motor RL10B-2'),
-    text: f('The upper stage’s single engine, burning hydrogen and oxygen; it is gimballed electro-mechanically rather than hydraulically. Built by Aerojet Rocketdyne, now L3Harris. NASA modified the stage’s hydrogen vent and relief valve so the engine can restart in flight. Chamber and pumps here are one simplified shape.',
-      'El único motor de la etapa superior, que quema hidrógeno y oxígeno; se orienta con actuadores electromecánicos en vez de hidráulicos. Lo fabrica Aerojet Rocketdyne, hoy L3Harris. La NASA modificó la válvula de venteo y alivio de hidrógeno de la etapa para que el motor pueda volver a encenderse en vuelo. La cámara y las bombas aquí son una sola forma simplificada.'),
+    text: f('The upper stage’s single engine, burning hydrogen and oxygen; it is gimballed electro-mechanically rather than hydraulically. Built by Aerojet Rocketdyne, now L3Harris. For SLS it gained an in-flight helium purge of its injector to support restarts. Chamber and pumps here are one simplified shape.',
+      'El único motor de la etapa superior, que quema hidrógeno y oxígeno; se orienta con actuadores electromecánicos en vez de hidráulicos. Lo fabrica Aerojet Rocketdyne, hoy L3Harris. Para el SLS ganó una purga de helio en vuelo de su inyector que ayuda a volver a encenderlo. La cámara y las bombas aquí son una sola forma simplificada.'),
     facts: [fact('Thrust', 'Empuje', '24,750 lbf (110 kN)', '110 kN (24 750 lbf)'), fact('Specific impulse', 'Impulso específico', '465.5 s (vacuum)', '465,5 s (vacío)')],
   },
   {
@@ -327,8 +327,8 @@ export const PARTS: Part[] = [
   {
     id: 'icps-small-tank', group: 'upper', finish: 'silver', source: 'nasa',
     name: f('Small tank beside the oxygen tank', 'Tanque pequeño junto al de oxígeno'),
-    text: f('NASA’s model has one small tank here, beside the upper stage’s oxygen tank, without saying what it holds. For SLS, NASA added hydrazine bottles to the stage for attitude control; whether this is one of them, and how many there are, was not found.',
-      'El modelo de la NASA tiene aquí un tanque pequeño, junto al tanque de oxígeno de la etapa superior, sin decir qué contiene. Para el SLS la NASA añadió a la etapa botellas de hidracina para el control de actitud; si este es una de ellas, y cuántas hay, no se encontró.'),
+    text: f('NASA’s model has one small tank here, beside the upper stage’s oxygen tank, without saying what it holds. For SLS a second hydrazine bottle was added for attitude control, so the stage carries two; whether this tank is one of them was not found.',
+      'El modelo de la NASA tiene aquí un tanque pequeño, junto al tanque de oxígeno de la etapa superior, sin decir qué contiene. Para el SLS se añadió una segunda botella de hidracina para el control de actitud, así que la etapa lleva dos; si este tanque es una de ellas no se encontró.'),
   },
 
   // ---------- core stage ----------

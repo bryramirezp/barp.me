@@ -177,6 +177,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 13:25 · Scale, research pass: NASA's SLS Reference Guide gives every core section's height; the model's
   core is 1.33 m short (not 5.8 m): LH2 barrels and intertank short, LOX barrels 0.7 m long. Published heights added
   to the five section cards next to the model's; nothing rescaled · 127 → 127. Not pushed, same reason.
+- 2026-12-14 13:30 · ICPS cards from NASA's SLS Reference Guide: 5.09 m diameter, LH2 tank lengthened 46.7 cm, a second
+  hydrazine bottle (two in all; places still not found, nothing modelled), RL10 in-flight helium injector purge for
+  restarts (the card had credited the restart to the LH2 vent valve) · 127 → 127. Not pushed, same reason.
 
 ## Sources
 
