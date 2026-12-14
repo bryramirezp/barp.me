@@ -225,6 +225,49 @@ for k in range(4):
     a = TAU * k / 4
     add('esm-tanks', k, lathe(f'esm_tank{k}', [(0.6 * math.sin(t), 77.35 + 0.6 - 0.6 * math.cos(t)) for t in (math.pi / 2 * i / 6 for i in range(7))]
                               + [(0.6 * math.cos(t), 77.95 + 0.97 + 0.6 * math.sin(t)) for t in (math.pi / 2 * i / 6 for i in range(7))], cx=1.05 * math.cos(a), cy=1.05 * math.sin(a), seg=32))
+# Consumables (hidden; ESA): four cylindrical water tanks with metal bellows, 240 L in all (60 L each: r 0.18 m,
+# 0.6 m long), standing between the propellant tanks; three oxygen tanks (90 kg) and one nitrogen tank (30 kg),
+# cylinders with domed ends, on top of the tank bulkhead. Sizes from the volumes, places schematic.
+def capsule(name, r, length, cx, cy, z0, seg=24):
+    q = [i / 6 * math.pi / 2 for i in range(7)]
+    return lathe(name, [(r * math.sin(t), z0 + r - r * math.cos(t)) for t in q]
+                 + [(r * math.cos(t), z0 + r + length + r * math.sin(t)) for t in q], cx=cx, cy=cy, seg=seg)
+
+
+for k in range(4):
+    a = TAU * k / 4 + math.pi / 4
+    add('esm-water-tanks', k, capsule(f'esm_water{k}', 0.18, 0.47, 1.45 * math.cos(a), 1.45 * math.sin(a), 77.5))
+for k in range(4):
+    a = TAU * k / 4 + math.pi / 4
+    add('esm-gas-tanks', k, capsule(f'esm_gas{k}', 0.22, 0.3, 1.05 * math.cos(a), 1.05 * math.sin(a), 79.65))
+
+
+def arc_panel(name, r0, r1, a0, a1, z0, z1, seg=12):
+    """A curved slab on the module's side, between radii r0-r1, angles a0-a1, heights z0-z1."""
+    bm = bmesh.new()
+    rings = []
+    for i in range(seg + 1):
+        a = a0 + (a1 - a0) * i / seg
+        c, s = math.cos(a), math.sin(a)
+        rings.append([bm.verts.new((r * c, r * s, z)) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))])
+    for i in range(seg):
+        for j in range(4):
+            bm.faces.new((rings[i][j], rings[i + 1][j], rings[i + 1][(j + 1) % 4], rings[i][(j + 1) % 4]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(o)
+    return o
+
+
+# Six body-mounted radiators outside the module (ESA media kit; NASA/Airbus 2014: two coolant loops). Panel sizes and
+# places schematic: between the RCS pods, above the folded wings' root.
+for k in range(6):
+    a = math.radians(60 * k + 30)
+    add('esm-radiators', k, arc_panel(f'esm_radiator{k}', 2.0, 2.02, a - math.radians(20), a + math.radians(20), 79.0, 80.1))
 
 
 def thruster(name, pos, direction, r=0.05, length=0.16):

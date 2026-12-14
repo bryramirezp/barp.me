@@ -254,6 +254,27 @@ export const PARTS: Part[] = [
       'Cuatro tanques dentro del módulo de servicio: dos de combustible MMH y dos de oxidante MON, que se encienden al tocarse, así que los motores no necesitan ignitor. Juntos llevan unas nueve toneladas de propelente para los 33 motores. Su tamaño aquí sale de su volumen; su ubicación es esquemática.'),
     facts: [fact('Each', 'Cada uno', '2,000 L at 25 bar', '2000 L a 25 bar'), fact('Propellant', 'Propelente', 'about 9 t', 'unas 9 t')],
   },
+  {
+    id: 'esm-water-tanks', group: 'orion', finish: 'metal', source: 'rebuilt',
+    name: f('Water tanks', 'Tanques de agua'),
+    text: f('Four cylindrical tanks from Thales Alenia Space Italy hold the crew’s drinking water, filled before launch and pumped to the capsule as needed. A metal bellows inside each one pushes the water out without letting gas mix in. An astronaut needs up to three litres a day. Sized here from their volume; their places are schematic.',
+      'Cuatro tanques cilíndricos de Thales Alenia Space Italia guardan el agua potable de la tripulación, se llenan antes del lanzamiento y la bombean a la cápsula según haga falta. Un fuelle metálico dentro de cada uno empuja el agua sin que se mezcle con gas. Un astronauta necesita hasta tres litros al día. Su tamaño aquí sale de su volumen; su ubicación es esquemática.'),
+    facts: [fact('Tanks', 'Tanques', '4'), fact('Water', 'Agua', '240 kg (240 L)', '240 kg (240 L)'), fact('Built by', 'Fabricante', 'Thales Alenia Space Italy', 'Thales Alenia Space Italia')],
+  },
+  {
+    id: 'esm-gas-tanks', group: 'orion', finish: 'gray', source: 'rebuilt',
+    name: f('Oxygen and nitrogen tanks', 'Tanques de oxígeno y nitrógeno'),
+    text: f('The crew’s air is stored as separate gases and mixed in the capsule: three oxygen tanks and one nitrogen tank, cylinders with domed ends wrapped in composite, made by Vivace in the US. An astronaut breathes almost a kilogram of oxygen a day. Sizes and places here are schematic.',
+      'El aire de la tripulación se guarda como gases separados y se mezcla en la cápsula: tres tanques de oxígeno y uno de nitrógeno, cilindros con extremos abombados envueltos en material compuesto, fabricados por Vivace en EE. UU. Un astronauta respira casi un kilogramo de oxígeno al día. Su tamaño y su ubicación aquí son esquemáticos.'),
+    facts: [fact('Oxygen', 'Oxígeno', '3 tanks, 90 kg in all', '3 tanques, 90 kg en total'), fact('Nitrogen', 'Nitrógeno', '1 tank, 30 kg', '1 tanque, 30 kg'), fact('Built by', 'Fabricante', 'Vivace (US)', 'Vivace (EE. UU.)')],
+  },
+  {
+    id: 'esm-radiators', group: 'orion', finish: 'white', source: 'rebuilt',
+    name: f('Radiators', 'Radiadores'),
+    text: f('Six radiators on the outside of the service module shed the heat of the capsule and its equipment into space. A hydrofluoroether coolant is pumped round a closed circuit, like a car’s, through two independent loops so either can do the job alone. Panel sizes and places here are schematic.',
+      'Seis radiadores en el exterior del módulo de servicio echan al espacio el calor de la cápsula y sus equipos. Un refrigerante de hidrofluoroéter circula por un circuito cerrado, como el de un coche, en dos lazos independientes para que cualquiera de los dos baste por sí solo. El tamaño y la ubicación de los paneles aquí son esquemáticos.'),
+    facts: [fact('Radiators', 'Radiadores', '6'), fact('Coolant', 'Refrigerante', 'hydrofluoroether', 'hidrofluoroéter'), fact('Loops', 'Lazos', '2, independent', '2, independientes')],
+  },
 
   // ---------- upper stage and adapters ----------
   {

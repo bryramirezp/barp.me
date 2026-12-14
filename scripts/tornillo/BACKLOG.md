@@ -102,6 +102,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       model against NASA's 17 x 3 ft; NASA gives no ACM or jettison motor size): the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
       valves, the jettison motor's 4 nozzles. Check heights against NASA/Northrop figures.
 
+- [x] ESM consumables and thermal control (added 14 Dec): four water tanks, three oxygen and one nitrogen tank, six
+      body-mounted radiators (ESA; sizes from volumes, places schematic). Helium pressurant tanks left: ESA names them
+      but gives no count.
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -196,6 +200,13 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   barrels and intertank lifts the boosters' forward attach about 1.4 m while the boosters grow only 0.6 m, so the
   booster-to-core heights need a source first (NTRS 20240016417, read 13:40, gives none: try the SRB attach ring or
   the ML vehicle support posts) · 130 → 130. Session ends 25 commits ahead of origin.
+- 2026-12-14 15:12 · Research: LOX anti-vortex baffles still only in Ares I CFD (NTRS 20170001512, 20170001497);
+  scale blocker unchanged, but NASA's guide places the aft attach rings 20 ft (6 m) aft of the Shuttle ET location, on
+  the engine section, and the booster's aft struts on its aft segment (no heights). Intertank strakes (2.3 m) are an
+  Artemis II change, so not modelled · 130 → 130. barp-preview start declined again: no browser check.
+- 2026-12-14 15:18 · ESM consumables: four water tanks (240 L), three oxygen tanks (90 kg) and one nitrogen tank
+  (30 kg), six radiators on the module's side (ESA; NTRS 20140008543 for the two loops) · 130 → 133. Not pushed: no
+  browser check (astro check 0 errors, build OK, GLB ids match the 133 cards). GLB 4.3 MB.
 
 ## Sources
 
@@ -246,3 +257,6 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - US patent 6,189,315 (gives the LOX preburner 120 injector elements; not confirmed by NASA): https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6189315
 - NASA SLS Reference Guide, Artemis II (Dec 2025; heights of every core section, barrel sizes, 212 ft to the exit plane, RS-25 about 14 ft): https://www.nasa.gov/wp-content/uploads/2025/12/sls-5558-artemis-ii-sls-reference-guide.pdf
 - NASA SLS Reference Guide 2022, Artemis I (section heights, eight onboard cameras with tilt and pan, markings, ICPS changes): https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf
+- ESA, ESM air and water (four water tanks 240 L, Thales Alenia; one N2 tank 30 kg, three O2 tanks 90 kg, Vivace): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Air_and_water
+- ESA Moon media kit (six radiators outside the ESM, hydrofluoroether coolant, helium tanks push the fuel): https://esamultimedia.esa.int/docs/HRE/Moon_Media_Kit.pdf
+- NASA/Airbus 2014, MPCV ESM (two independent thermal loops, tank bulkhead; older design: six water tanks, four gas tanks at 275 bar): https://ntrs.nasa.gov/api/citations/20140008543/downloads/20140008543.pdf
