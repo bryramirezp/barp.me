@@ -179,6 +179,20 @@ export const PARTS: Part[] = [
       'La parte superior de la etapa central. Aloja las computadoras de vuelo y la aviónica que pilotan todo el cohete.'),
   },
   {
+    id: 'core-flight-computers', group: 'core', finish: 'dark', source: 'rebuilt',
+    name: f('Flight computers', 'Computadoras de vuelo'),
+    text: f('Three computers in the forward skirt fly the whole rocket for the first eight minutes, until the core stage separates. Each one processes the data and decides what the rocket does; at least two of the three must work perfectly at all times. They command the engines and the boosters and share their data with Orion and the ground. Their size and place on the wall here are schematic.',
+      'Tres computadoras en el faldón delantero pilotan todo el cohete durante los primeros ocho minutos, hasta que se separa la etapa central. Cada una procesa los datos y decide qué hace el cohete; al menos dos de las tres deben funcionar perfectamente en todo momento. Dan órdenes a los motores y a los propulsores y comparten sus datos con Orion y con tierra. Su tamaño y su lugar en la pared aquí son esquemáticos.'),
+    facts: [fact('Computers', 'Computadoras', '3, at least 2 must agree', '3, al menos 2 deben funcionar'), fact('Flight software', 'Software de vuelo', 'written at NASA Marshall', 'escrito en NASA Marshall'), fact('From Block 1B', 'Desde el Bloque 1B', 'move to the upper stage', 'pasan a la etapa superior')],
+  },
+  {
+    id: 'core-inu', group: 'core', finish: 'gray', source: 'rebuilt',
+    name: f('Inertial navigation unit', 'Unidad de navegación inercial'),
+    text: f('The core stage carries a redundant inertial navigation unit, which measures the rocket’s motion so the flight computers know where it is going. NASA does not say where it is mounted: it sits next to the flight computers in the model, and its size is schematic.',
+      'La etapa central lleva una unidad de navegación inercial redundante, que mide el movimiento del cohete para que las computadoras de vuelo sepan hacia dónde va. La NASA no dice dónde va montada: en el modelo está junto a las computadoras de vuelo y su tamaño es esquemático.'),
+    facts: [fact('Redundancy', 'Redundancia', 'redundant unit', 'unidad redundante'), fact('Place here', 'Ubicación aquí', 'schematic', 'esquemática')],
+  },
+  {
     id: 'lox-fwd-dome', group: 'core', finish: 'silver', source: 'rebuilt',
     name: f('Oxygen tank forward dome', 'Domo delantero del tanque de oxígeno'),
     text: f('Closes the top of the oxygen tank, inside the forward skirt. The stage has four domes like it, one at each end of each tank.',
@@ -217,6 +231,13 @@ export const PARTS: Part[] = [
     name: f('Intertank thrust beam', 'Viga de empuje del intertanque'),
     text: f('A single beam across the intertank, between the two boosters’ forward attachments. With the thickened intertank around it, it carries the boosters’ push into the stage: at liftoff they provide more than three quarters of the thrust. Its section here is schematic.',
       'Una sola viga que cruza el intertanque, entre las uniones delanteras de los dos propulsores. Junto con el intertanque reforzado que la rodea, lleva el empuje de los propulsores a la etapa: al despegar ellos dan más de tres cuartos del empuje. Su sección aquí es esquemática.'),
+  },
+  {
+    id: 'intertank-avionics', group: 'core', finish: 'gray', source: 'rebuilt',
+    name: f('Intertank avionics', 'Aviónica del intertanque'),
+    text: f('NASA says part of the core stage’s avionics is spread through the intertank, but does not list the boxes. The model shows four schematic racks on the wall, clear of the thrust beam and the oxygen outlets.',
+      'La NASA dice que parte de la aviónica de la etapa central está repartida en el intertanque, pero no detalla las cajas. El modelo muestra cuatro bastidores esquemáticos en la pared, sin tocar la viga de empuje ni las salidas de oxígeno.'),
+    facts: [fact('Racks here', 'Bastidores aquí', '4, schematic', '4, esquemáticos')],
   },
   {
     id: 'lh2-fwd-dome', group: 'core', finish: 'silver', source: 'rebuilt',
@@ -272,6 +293,13 @@ export const PARTS: Part[] = [
     text: f('Five composite-overwrapped bottles of helium inside the engine section. The helium keeps the stage’s pneumatic system under pressure, which opens and closes valves. Their size and place here are schematic.',
       'Cinco botellas de helio con envoltura de material compuesto dentro de la sección de motores. El helio mantiene a presión el sistema neumático de la etapa, que abre y cierra válvulas. Su tamaño y ubicación aquí son esquemáticos.'),
     facts: [fact('Bottles', 'Botellas', '5')],
+  },
+  {
+    id: 'engine-section-avionics', group: 'core', finish: 'gray', source: 'rebuilt',
+    name: f('Engine section avionics', 'Aviónica de la sección de motores'),
+    text: f('NASA says the engine section houses the avionics used to steer the engines, among the rest of the stage’s avionics. Which boxes they are and where they sit is not published: the model shows two schematic racks on the wall, above the thrust structure.',
+      'La NASA dice que la sección de motores aloja la aviónica que orienta los motores, entre el resto de la aviónica de la etapa. Qué cajas son y dónde van no está publicado: el modelo muestra dos bastidores esquemáticos en la pared, sobre la estructura de empuje.'),
+    facts: [fact('Racks here', 'Bastidores aquí', '2, schematic', '2, esquemáticos')],
   },
   {
     id: 'core-heat-shield', group: 'core', finish: 'ablator', source: 'rebuilt',

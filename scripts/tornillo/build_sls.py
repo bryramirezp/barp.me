@@ -336,6 +336,25 @@ for i in engine_xy:
     add('lox-prevalves', i, box(f'lox_prevalve_act{i}', ox + 0.23 * math.cos(b), oy + 0.23 * math.sin(b), 6.3, 0.18, 0.14, 0.2, rot=b))
 add('core-fwd-skirt', 0, lathe('fwd_skirt', [(CORE_R, 61.0), (CORE_R, 64.1)], ridges=96, ridge=0.025))
 
+# Core avionics (hidden). NASA: the three flight computers sit in the forward skirt, the stage carries a redundant
+# inertial navigation unit, and more avionics are spread through the intertank and the engine section. NASA does
+# not list the boxes or their places, so these are schematic boxes on the inner wall, clear of the domes, the
+# thrust beam, the oxygen outlets and the downcomers.
+def wall_box(pid, inst, name, ang, z0, w, d, h, r=CORE_R - 0.27):
+    add(pid, inst, box(name, r * math.cos(ang), r * math.sin(ang), z0, d, w, h, rot=ang))
+
+
+for k in range(3):
+    wall_box('core-flight-computers', k, f'fcc{k}', math.radians(150) + (k - 1) * 0.13, 62.3, 0.44, 0.3, 0.5)
+wall_box('core-inu', 0, 'inu', math.radians(330), 62.3, 0.4, 0.34, 0.36)
+for k in range(4):
+    a = math.radians(45 + 90 * k)
+    for j, dz in enumerate((0.0, 0.48)):
+        wall_box('intertank-avionics', k, f'it_av{k}_{j}', a, 48.2 + dz, 0.6, 0.28, 0.4)
+for k, a in enumerate((0.0, math.pi)):
+    for j, da in enumerate((-0.09, 0.09)):
+        wall_box('engine-section-avionics', k, f'es_av{k}_{j}', a + da, 8.7, 0.34, 0.28, 0.55)
+
 # RS-25 above the nozzle (top at z 4.09, r 0.34), hidden inside the boattail: sizes from published figures
 # (throat 0.26 m, chamber 0.45 m, pump envelopes), layout around the engine axis simplified.
 for i, (x, y) in engine_xy.items():

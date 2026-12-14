@@ -64,7 +64,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [ ] Engine section height and RS-25 positions against published figures (no figure found yet; NTRS base-heating
       papers are over 10 MB, try another route). Where the 8 small "TSM_parts" clusters around the barrel at
       z 6.7–7.0 really belong (now filed under the tail service mast plates).
-- [ ] Core avionics: NASA says the intertank houses avionics and the stage carries the flight computers; find
+- [x] Core avionics: NASA says the intertank houses avionics and the stage carries the flight computers; find
       where they sit before modelling.
 
 ### Boosters
@@ -103,6 +103,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   (astro check 0 errors, build OK, GLB ids match the cards). Next session: verify in the browser, then push.
 - 2026-12-14 08:40 · Scale: per-section lengths not found on NASA's core stage page or fact sheet; lead noted under the
   item, nothing rescaled · 79 → 79
+- 2026-12-14 09:15 · Baffles and engine-section height re-searched, still no SLS source; skipped. Core avionics: three
+  flight computers and the redundant INU in the forward skirt, four intertank racks, two engine-section racks (boxes
+  and places schematic: NASA names only the section) · 79 → 83. Committed but not pushed: barp-preview start was
+  declined again, so no browser check (astro check 0 errors, build OK, GLB ids match the 83 cards).
 
 ## Sources
 
@@ -117,4 +121,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA, SLS base aerothermal environments (P50 cork, engine-mounted heat shield): https://ntrs.nasa.gov/api/citations/20230017528/downloads/Mehta_AR01_SLS_Base_Aerothermal_SCITECH_2024_Final.pdf
 - NASA, first LH2 tank barrel (22 ft, Al 2219): https://www.nasa.gov/centers-and-facilities/marshall/first-liquid-hydrogen-tank-barrel-segment-for-the-sls-core-stage-completed-at-michoud/
 - NASA SLS solid rocket booster (more than 75 % of liftoff thrust): https://www.nasa.gov/reference/space-launch-system-solid-rocket-booster/
+- NASA SLS avionics (three flight computers, redundant INU): https://www.nasa.gov/reference/sls-avionics
+- NASA SLS avionics fact sheet (Dec 2025): https://www.nasa.gov/wp-content/uploads/2026/03/sls-5634-sls-avionics-fact-sheet-dec2025-508.pdf
+- NASA, core stage avionics Green Run (flight computers in the forward skirt, more in intertank and engine section): https://www.nasa.gov/humans-in-space/nasa-checks-out-sls-core-stage-avionics-for-artemis-i-mission/
+- NASA SLS core stage, flight computers and much of the avionics: https://www.nasa.gov/reference/space-launch-system-core-stage
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023
