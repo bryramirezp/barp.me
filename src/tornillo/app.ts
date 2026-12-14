@@ -366,6 +366,7 @@ $('#card-isolate').addEventListener('click', () => {
 // ---------- the list of parts ----------
 
 const list = $('#parts-list');
+const search = $<HTMLInputElement>('#parts-search');
 const panel = $('#parts');
 
 function renderList() {
@@ -394,7 +395,28 @@ function renderList() {
       return section;
     }),
   );
+  search.placeholder = t('search');
+  search.setAttribute('aria-label', t('search'));
+  filterList();
 }
+
+// Search: keep the parts whose name (in either language) or id holds every word typed, ignoring case and accents.
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function filterList() {
+  const words = fold(search.value).split(/\s+/).filter(Boolean);
+  for (const section of list.children) {
+    let shown = 0;
+    for (const b of section.querySelectorAll<HTMLButtonElement>('button[data-part]')) {
+      const part = PART_BY_ID.get(b.dataset.part!)!;
+      const text = fold(`${part.name.en} ${part.name.es} ${part.id}`);
+      const hit = words.every((w) => text.includes(w));
+      b.parentElement!.hidden = !hit;
+      if (hit) shown++;
+    }
+    (section as HTMLElement).hidden = shown === 0;
+  }
+}
+search.addEventListener('input', filterList);
 
 list.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-part]');
