@@ -91,7 +91,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 
 ### Viewer
 - [ ] Parts list search and sub-groups once the list passes about 90 parts.
-- [ ] Next-level breakdowns: RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
+- [ ] Next-level breakdowns (turbopump rotors done): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
       nozzle tubes as a pattern.
 
 ## Log
@@ -132,6 +132,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   seats left: no counts or sizes found yet. Not pushed, same reason.
 - 2026-12-14 09:59 · LAS: attitude control valves and jettison motor nozzles as their own parts (NASA: 8 valves,
   ~30 s burn) · 110 → 112. LAS and motor heights: no NASA/Northrop figure found. Not pushed, same reason.
+- 2026-12-14 10:03 · RS-25 turbopump rotors: fuel pump's three impellers and two-stage turbine, oxidizer pump's main
+  and boost impellers and turbine, each with its shaft (sizes schematic) · 112 → 116. About copy now 950,000
+  triangles, 3.4 MB. Not pushed, same reason.
 
 ## Sources
 

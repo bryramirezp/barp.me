@@ -3,7 +3,7 @@ export type Lang = 'en' | 'es';
 const en = {
   kicker: 'Space Launch System · Block 1',
   title: 'Every part of a rocket',
-  lede: 'NASA’s Moon rocket, split into 112 parts: everything you can see from outside, the pieces hidden inside, and the workings of its four engines. 98 metres, 2.6 million kilograms at liftoff.',
+  lede: 'NASA’s Moon rocket, split into 116 parts: everything you can see from outside, the pieces hidden inside, and the workings of its four engines. 98 metres, 2.6 million kilograms at liftoff.',
   instruction: 'Click any part.',
   hint: 'Drag to turn, scroll to zoom.',
   parts: '{n} parts',
@@ -36,7 +36,7 @@ const en = {
 const es: typeof en = {
   kicker: 'Space Launch System · Bloque 1',
   title: 'Cada pieza de un cohete',
-  lede: 'El cohete lunar de la NASA, separado en 112 piezas: todo lo que se ve desde afuera, las piezas escondidas adentro y el interior de sus cuatro motores. 98 metros, 2,6 millones de kilos al despegar.',
+  lede: 'El cohete lunar de la NASA, separado en 116 piezas: todo lo que se ve desde afuera, las piezas escondidas adentro y el interior de sus cuatro motores. 98 metros, 2,6 millones de kilos al despegar.',
   instruction: 'Haz clic en cualquier pieza.',
   hint: 'Arrastra para girar, rueda para acercar.',
   parts: '{n} piezas',

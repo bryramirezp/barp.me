@@ -583,6 +583,20 @@ export const PARTS: Part[] = [
     ],
   },
   {
+    id: 'rs25-hpftp-impellers', group: 'engines', finish: 'silver', source: 'rebuilt',
+    name: f('Fuel pump impellers and shaft', 'Rodetes y eje de la bomba de combustible'),
+    text: f('Inside the high-pressure fuel turbopump: three pump stages in a row on one shaft, each impeller flinging the hydrogen outward and passing it to the next at higher pressure. Their size and spacing here are schematic.',
+      'Dentro de la turbobomba de combustible de alta presión: tres etapas de bombeo en fila sobre un mismo eje; cada rodete lanza el hidrógeno hacia afuera y lo pasa al siguiente a mayor presión. Su tamaño y separación aquí son esquemáticos.'),
+    facts: [fact('Pump stages', 'Etapas de bombeo', '3')],
+  },
+  {
+    id: 'rs25-hpftp-turbine', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Fuel pump turbine', 'Turbina de la bomba de combustible'),
+    text: f('The two-stage turbine at the top of the fuel turbopump, spun by the hot, hydrogen-rich gas of the fuel preburner just above it. Disk size and blades here are schematic.',
+      'La turbina de dos etapas en la parte alta de la turbobomba de combustible, movida por el gas caliente y rico en hidrógeno del prequemador de combustible que tiene justo encima. El tamaño de los discos y los álabes aquí son esquemáticos.'),
+    facts: [fact('Turbine stages', 'Etapas de turbina', '2')],
+  },
+  {
     id: 'rs25-ox-preburner', group: 'engines', finish: 'metal', source: 'rebuilt',
     name: f('Oxidizer preburner', 'Prequemador de oxidante'),
     text: f('The smaller of the two preburners. Its fuel-rich gas drives the turbine of the high-pressure oxygen turbopump; how much oxygen it gets sets how hard the engine pushes.',
@@ -598,6 +612,19 @@ export const PARTS: Part[] = [
       fact('Power', 'Potencia', '23,260 hp (17 MW)', '23 260 hp (17 MW)'),
       fact('Size', 'Tamaño', 'about 60 × 90 cm', 'unos 60 × 90 cm'),
     ],
+  },
+  {
+    id: 'rs25-hpotp-impellers', group: 'engines', finish: 'silver', source: 'rebuilt',
+    name: f('Oxidizer pump impellers and shaft', 'Rodetes y eje de la bomba de oxidante'),
+    text: f('Inside the high-pressure oxidizer turbopump, two pumps share one shaft: the main pump, and a smaller boost pump that raises part of the oxygen further to feed the preburners. Their order, size and spacing here are schematic.',
+      'Dentro de la turbobomba de oxidante de alta presión, dos bombas comparten un mismo eje: la bomba principal y una bomba de refuerzo más pequeña que sube aún más la presión de parte del oxígeno para alimentar los prequemadores. Su orden, tamaño y separación aquí son esquemáticos.'),
+    facts: [fact('Pumps on the shaft', 'Bombas en el eje', '2 (main and preburner boost)', '2 (principal y de refuerzo)')],
+  },
+  {
+    id: 'rs25-hpotp-turbine', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Oxidizer pump turbine', 'Turbina de la bomba de oxidante'),
+    text: f('The turbine at the top of the oxidizer turbopump, spun by the gas of the oxidizer preburner above it. Shown with two stages; disk size and blades here are schematic.',
+      'La turbina en la parte alta de la turbobomba de oxidante, movida por el gas del prequemador de oxidante que tiene encima. Se muestra con dos etapas; el tamaño de los discos y los álabes aquí son esquemáticos.'),
   },
   {
     id: 'rs25-lpftp', group: 'engines', finish: 'gray', source: 'rebuilt',

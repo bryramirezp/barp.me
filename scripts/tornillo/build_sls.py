@@ -423,6 +423,16 @@ for k, a in enumerate((0.0, math.pi)):
     for j, da in enumerate((-0.09, 0.09)):
         wall_box('engine-section-avionics', k, f'es_av{k}_{j}', a + da, 8.7, 0.34, 0.28, 0.55)
 
+# Turbopump insides (hidden in the housings): impellers at the pump end, a two-stage turbine at the top under the
+# preburner whose gas drives it, and the shaft. Counts from the RS-25 references; sizes and spacing schematic.
+def rotor(pid, i, cx, cy, impellers, turbine, z0, z1):
+    add(pid + '-impellers', i, lathe(f'{pid}_shaft{i}', cyl(0.03, z0, z1), cx=cx, cy=cy, seg=12))
+    for k, (z, r) in enumerate(impellers):
+        add(pid + '-impellers', i, lathe(f'{pid}_imp{i}{k}', [(0, z), (r, z + 0.01), (r * 0.55, z + 0.06), (0, z + 0.07)], cx=cx, cy=cy, ridges=12, ridge=0.012))
+    for k, z in enumerate(turbine):
+        add(pid + '-turbine', i, lathe(f'{pid}_turb{i}{k}', [(0, z), (0.19, z), (0.19, z + 0.05), (0, z + 0.05)], cx=cx, cy=cy, ridges=40, ridge=0.02))
+
+
 # RS-25 above the nozzle (top at z 4.09, r 0.34), hidden inside the boattail: sizes from published figures
 # (throat 0.26 m, chamber 0.45 m, pump envelopes), layout around the engine axis simplified.
 for i, (x, y) in engine_xy.items():
@@ -437,9 +447,11 @@ for i, (x, y) in engine_xy.items():
     # High-pressure turbopumps hang beside the chamber, each under its preburner.
     cx, cy = at(0.66, 1.9)
     add('rs25-hpftp', i, lathe(f'hpftp{i}', [(0, 3.95), (0.15, 3.95), (0.25, 4.05), (0.275, 4.2), (0.275, 4.55), (0.22, 4.65), (0.25, 4.72), (0.25, 4.95), (0, 4.95)], cx=cx, cy=cy, seg=40))
+    rotor('rs25-hpftp', i, cx, cy, ((4.1, 0.2), (4.25, 0.21), (4.4, 0.21)), (4.76, 4.85), 4.02, 4.92)
     add('rs25-fuel-preburner', i, lathe(f'fpb{i}', [(0, 4.95), (0.19, 4.95), (0.19, 5.12), (0.13, 5.25), (0, 5.3)], cx=cx, cy=cy, seg=32))
     cx, cy = at(0.68, -1.9)
     add('rs25-hpotp', i, lathe(f'hpotp{i}', [(0, 4.05), (0.2, 4.05), (0.3, 4.15), (0.3, 4.55), (0.24, 4.65), (0.26, 4.72), (0.26, 4.92), (0, 4.92)], cx=cx, cy=cy, seg=40))
+    rotor('rs25-hpotp', i, cx, cy, ((4.22, 0.23), (4.42, 0.15)), (4.75, 4.84), 4.1, 4.9)
     add('rs25-ox-preburner', i, lathe(f'opb{i}', [(0, 4.92), (0.16, 4.92), (0.16, 5.08), (0.11, 5.2), (0, 5.24)], cx=cx, cy=cy, seg=32))
     # Low-pressure pumps further out (45 x 60 cm and 45 x 45 cm).
     cx, cy = at(0.92, 0.8)
