@@ -573,6 +573,27 @@ export const PARTS: Part[] = [
     ],
   },
   {
+    id: 'rs25-mcc-liner', group: 'engines', finish: 'copper', source: 'rebuilt',
+    name: f('Chamber liner', 'Revestimiento de la cámara'),
+    text: f('The inner wall of the combustion chamber, of NARloy-Z copper alloy inside an Inconel shell. Around 390 channels are machined into it, and liquid hydrogen flows through them to keep the wall cool. Here the channels are drawn as ribs on its surface, a pattern rather than their true section.',
+      'La pared interior de la cámara de combustión, de aleación de cobre NARloy-Z dentro de una carcasa de Inconel. Tiene unos 390 canales mecanizados, y por ellos corre hidrógeno líquido que mantiene fría la pared. Aquí los canales se dibujan como nervios en su superficie, un patrón y no su sección real.'),
+    facts: [fact('Cooling channels', 'Canales de refrigeración', 'about 390', 'unos 390'), fact('Liner', 'Revestimiento', 'NARloy-Z', 'NARloy-Z'), fact('Shell', 'Carcasa', 'Inconel 718')],
+  },
+  {
+    id: 'rs25-main-injector', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Main injector', 'Inyector principal'),
+    text: f('The head of the combustion chamber, where hot hydrogen-rich gas from the turbines and liquid oxygen enter and mix through hundreds of small elements. The injector and its dome are welded to the hot-gas manifold above. The number of elements and their rings here are schematic.',
+      'La cabeza de la cámara de combustión, donde el gas caliente rico en hidrógeno que sale de las turbinas y el oxígeno líquido entran y se mezclan a través de cientos de elementos pequeños. El inyector y su cúpula van soldados al colector de gas caliente de arriba. El número de elementos y sus anillos aquí son esquemáticos.'),
+    facts: [fact('Joined to', 'Unido a', 'hot-gas manifold (welded)', 'colector de gas caliente (soldado)'), fact('Elements in the model', 'Elementos en el modelo', '420 (schematic)', '420 (esquemático)')],
+  },
+  {
+    id: 'rs25-asi', group: 'engines', finish: 'gold', source: 'rebuilt',
+    name: f('Augmented spark igniter', 'Encendedor de chispa aumentada'),
+    text: f('A small hydrogen-oxygen flame at the centre of the main injector, lit by spark plugs, that lights the main chamber at start. Each preburner has its own at the centre of its injector. Its size here is schematic.',
+      'Una pequeña llama de hidrógeno y oxígeno en el centro del inyector principal, encendida por bujías, que prende la cámara principal en el arranque. Cada prequemador tiene el suyo en el centro de su inyector. Su tamaño aquí es esquemático.'),
+    facts: [fact('Per engine', 'Por motor', '3 (chamber and two preburners)', '3 (cámara y dos prequemadores)')],
+  },
+  {
     id: 'rs25-hgm', group: 'engines', finish: 'metal', source: 'rebuilt',
     name: f('Hot-gas manifold and main injector', 'Colector de gases calientes e inyector principal'),
     text: f('The backbone of the engine, to which the preburners, the fuel turbopump and the injector are welded or bolted. The hot gas from both turbines flows through it into the main injector, which sprays it into the chamber together with the oxygen. Hydrogen running between its double walls keeps it cool.',

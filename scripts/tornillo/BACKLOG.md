@@ -92,7 +92,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 ### Viewer
 - [ ] Parts list search and sub-groups once the list passes about 90 parts. (Search added 14 Dec, unverified in a
       browser; sub-groups left.)
-- [ ] Next-level breakdowns (turbopump rotors done): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
+- [ ] Next-level breakdowns (turbopump rotors, main injector, ASI and chamber liner done; nozzle tubes and preburner injectors left): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
       nozzle tubes as a pattern.
 
 ## Log
@@ -142,6 +142,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 11:13 · Crew module, part 2: four cone windows plus the hatch window, the side hatch, four crew seats
   (NASA counts and seat layout; sizes and places schematic) · 116 → 119. Not pushed: barp-preview start declined again,
   no browser check (astro check 0 errors, build OK, GLB ids match the 119 cards). Branch is now 14 commits ahead.
+- 2026-12-14 11:20 · RS-25 chamber, next level: liner with its ~390 cooling channels as ribs, main injector (faceplate
+  and 420 elements in rings, count schematic: no NASA count found, NTRS scans have no text layer), augmented spark
+  igniter at its centre · 119 → 122. About copy now about 1 million triangles, 3.7 MB. Not pushed, same reason.
 
 ## Sources
 

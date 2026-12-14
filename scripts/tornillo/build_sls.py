@@ -468,6 +468,17 @@ for i, (x, y) in engine_xy.items():
         return x + r * math.cos(out + ang), y + r * math.sin(out + ang)
 
     add('rs25-mcc', i, lathe(f'mcc{i}', [(0, 4.05), (0.36, 4.05), (0.31, 4.18), (0.2, 4.32), (0.28, 4.45), (0.29, 4.72), (0, 4.72)], cx=x, cy=y, seg=48))
+    # Inside the chamber (hidden): the liner with its ~390 cooling channels as a pattern, the main injector's coaxial
+    # elements in rings on the faceplate (count schematic) and the augmented spark igniter at its centre.
+    add('rs25-mcc-liner', i, lathe(f'mcc_liner{i}', [(0.33, 4.07), (0.29, 4.18), (0.185, 4.32), (0.26, 4.45), (0.27, 4.64)], cx=x, cy=y, ridges=390, ridge=0.006))
+    add('rs25-main-injector', i, lathe(f'inj_face{i}', cyl(0.27, 4.63, 4.65), cx=x, cy=y, seg=48))
+    for ring_k in range(1, 11):
+        rr = 0.021 * ring_k + 0.025
+        n = round(TAU * rr / 0.021)
+        for e in range(n):
+            a = TAU * (e + 0.5 * (ring_k % 2)) / n
+            add('rs25-main-injector', i, lathe(f'inj_el{i}_{ring_k}_{e}', cyl(0.006, 4.65, 4.715), cx=x + rr * math.cos(a), cy=y + rr * math.sin(a), seg=6))
+    add('rs25-asi', i, lathe(f'asi{i}', [(0, 4.6), (0.012, 4.6), (0.012, 4.65), (0.028, 4.66), (0.028, 4.715), (0, 4.715)], cx=x, cy=y, seg=16))
     add('rs25-hgm', i, lathe(f'hgm{i}', [(0, 4.72), (0.45, 4.72), (0.5, 4.8), (0.5, 5.0), (0.4, 5.12), (0, 5.12)], cx=x, cy=y, seg=48))
     add('rs25-gimbal', i, lathe(f'gimbal{i}', [(0, 5.12), (0.24, 5.12), (0.24, 5.17), (0.13, 5.2), (0.15, 5.3), (0.13, 5.38), (0.26, 5.4), (0.26, 5.47), (0, 5.47)], cx=x, cy=y, seg=32))
     # High-pressure turbopumps hang beside the chamber, each under its preburner.
