@@ -79,6 +79,7 @@ const image = new URL('/social-preview.png', Astro.site);
     </aside>
 
     <div class="dock">
+      <p id="measure-hint" class="eyebrow measure-hint" hidden></p>
       <div id="cut-panel" class="cut-panel" hidden>
         <div class="seg" role="group" data-i18n-label="cutAxis" aria-label="Cut direction">
           <button id="cut-h" type="button" aria-pressed="true" data-i18n="cutHorizontal">Horizontal</button>
@@ -92,12 +93,14 @@ const image = new URL('/social-preview.png', Astro.site);
         <button id="cut" class="ghost" type="button" aria-pressed="false" data-i18n="cut">Cut</button>
         <button id="xray" class="ghost" type="button" aria-pressed="false" data-i18n="xray">X-ray</button>
         <button id="unhide" class="ghost" type="button" hidden></button>
+        <button id="measure" class="ghost" type="button" aria-pressed="false" data-i18n="measure">Measure</button>
         <button id="link" class="ghost" type="button" data-i18n="link">Link</button>
         <button id="home" class="ghost" type="button" data-i18n="home">Reset view</button>
       </div>
     </div>
 
     <p id="tip" class="tip" hidden></p>
+    <p id="measure-label" class="tip measure-label mono" hidden></p>
     <p id="status" class="status" role="status" aria-live="polite"></p>
 
     <dialog id="about" class="about" aria-labelledby="about-title">

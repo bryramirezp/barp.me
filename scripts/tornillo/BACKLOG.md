@@ -128,7 +128,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       at the plane are hatched as the wall in section (BioDigital's naive-cap idea, banded since shells have no
       thickness), the inside drawn darker; an accent outline marks the plane. Dock regrouped: cut panel above,
       "Reset view" instead of the house icon, buttons no longer selectable as text.
-- [ ] Next viewer ideas (x-ray and view link done 14 Dec; measuring left): x-ray (outer shells see-through), a link that keeps the view and hidden parts, measuring.
+- [x] Next viewer ideas (x-ray, view link and measuring done 14 Dec): x-ray (outer shells see-through), a link that keeps the view and hidden parts, measuring.
 - [x] Parts list search and sub-groups once the list passes about 90 parts. (Checked in the browser 14 Dec: "valv" and
       "paracaídas" filter the Spanish list and hide empty headings; clearing it brings back all 136.)
 - [x] Next-level breakdowns (turbopump rotors, main injector, ASI, chamber liner, nozzle tubes, preburner injectors and baffles done): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
@@ -275,6 +275,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   axis,position,flip, x=1, hide= ids, plus the part's #hash) that reopens the same view; if the clipboard is refused the
   URL goes to the address bar. Plain #part links unchanged. Checked in the browser (link built after pull-apart, cut,
   x-ray, a hidden engine part and a picked ESM tank, reloaded to the same view; Spanish; 375 px) · 136 → 136.
+- 2026-12-14 17:15 · Viewer: "Measure" (dock button and M key): click two points on the model for the straight distance
+  plus its vertical and horizontal parts, dots and line drawn over everything, label over the line's middle; a third
+  click starts again, Esc stops, pulling apart clears it. Checked in the browser (43.0 m along the core, Spanish with
+  decimal commas, 375 px, no console errors) · 136 → 136.
 
 ## Sources
 

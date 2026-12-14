@@ -552,6 +552,88 @@ $('#unhide').addEventListener('click', () => {
   paint();
 });
 
+// ---------- measuring ----------
+
+// Click two points on the model's surfaces to read the straight distance between them, in metres. The model is at
+// real scale, so this measures NASA's geometry and the rebuilt shells as they are, not the published figures.
+let measuring = false;
+const measurePoints: THREE.Vector3[] = [];
+const measureGroup = new THREE.Group();
+const measureLabel = $('#measure-label');
+const measureMat = new THREE.MeshBasicMaterial({ color: '#ffb46b', depthTest: false, transparent: true });
+const measureDots = [0, 1].map(() => {
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), measureMat);
+  dot.renderOrder = 10;
+  dot.visible = false;
+  measureGroup.add(dot);
+  return dot;
+});
+const measureLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+  new THREE.LineBasicMaterial({ color: '#ffb46b', depthTest: false, transparent: true }));
+measureLine.renderOrder = 10;
+measureLine.visible = false;
+measureGroup.add(measureLine);
+scene.add(measureGroup);
+
+function formatDistance(d: number) {
+  const digits = d < 10 ? 2 : 1;
+  return `${d.toLocaleString(lang === 'es' ? 'es-CL' : 'en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits })} m`;
+}
+
+function renderMeasure() {
+  measureDots.forEach((dot, i) => {
+    dot.visible = i < measurePoints.length;
+    if (dot.visible) dot.position.copy(measurePoints[i]);
+  });
+  measureLine.visible = measurePoints.length === 2;
+  if (measureLine.visible) measureLine.geometry.setFromPoints(measurePoints);
+  measureLabel.hidden = measurePoints.length < 2;
+  if (measurePoints.length === 2) {
+    const [a, b] = measurePoints;
+    const rise = Math.abs(b.y - a.y);
+    const across = Math.hypot(b.x - a.x, b.z - a.z);
+    measureLabel.textContent = `${formatDistance(a.distanceTo(b))}  ·  ↕ ${formatDistance(rise)}  ↔ ${formatDistance(across)}`;
+  }
+  const hint = $('#measure-hint');
+  hint.hidden = !measuring;
+  hint.textContent = t(measurePoints.length === 2 ? 'measureAgain' : measurePoints.length === 1 ? 'measureSecond' : 'measureFirst');
+}
+
+function clearMeasure() {
+  measurePoints.length = 0;
+  renderMeasure();
+}
+
+function addMeasurePoint(point: THREE.Vector3) {
+  if (measurePoints.length === 2) measurePoints.length = 0;
+  measurePoints.push(point.clone());
+  renderMeasure();
+}
+
+function setMeasuring(on: boolean) {
+  measuring = on;
+  const b = $('#measure');
+  b.setAttribute('aria-pressed', String(on));
+  b.classList.toggle('is-on', on);
+  canvas.classList.toggle('is-measuring', on);
+  if (!on) measurePoints.length = 0;
+  renderMeasure();
+}
+$('#measure').addEventListener('click', () => setMeasuring(!measuring));
+
+// Keep the dots a few pixels wide at any zoom, and the label over the middle of the line.
+const labelAt = new THREE.Vector3();
+function updateMeasureView() {
+  if (!measurePoints.length) return;
+  for (const dot of measureDots) if (dot.visible) dot.scale.setScalar(camera.position.distanceTo(dot.position) * 0.004);
+  if (measurePoints.length === 2) {
+    labelAt.addVectors(measurePoints[0], measurePoints[1]).multiplyScalar(0.5).project(camera);
+    const behind = labelAt.z > 1;
+    measureLabel.style.visibility = behind ? 'hidden' : '';
+    measureLabel.style.transform = `translate(-50%, -150%) translate(${((labelAt.x + 1) / 2) * innerWidth}px, ${((1 - labelAt.y) / 2) * innerHeight}px)`;
+  }
+}
+
 // ---------- a link to this view ----------
 
 // "Link" copies a URL that brings back the camera, the pull-apart, the cut, x-ray and the hidden parts; the picked
@@ -708,6 +790,7 @@ slider.addEventListener('input', () => {
   explode = Number(slider.value);
   applyExplode();
   if (cutOn) updateCutPlane();
+  if (measurePoints.length) clearMeasure();
   // Keep the camera on the same spot of the rocket as it grows.
   const shift = new THREE.Vector3(0, (explode - before) * 12, 0);
   if (!selected) {
@@ -722,14 +805,18 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const tip = $('#tip');
 
-function pick(x: number, y: number): Piece | null {
+function pickHit(x: number, y: number): THREE.Intersection | null {
   if (!pieces.length) return null;
   pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
   const targets = isolated && selected
     ? byPart.get(selected.part.id)!.map((p) => p.mesh)
     : pieces.filter((p) => p.mesh.visible && !(xray && SHELLS.has(p.part.id))).map((p) => p.mesh);
-  const hit = raycaster.intersectObjects(targets, false).find((h) => !cutOn || cutPlane.distanceToPoint(h.point) >= 0);
+  return raycaster.intersectObjects(targets, false).find((h) => !cutOn || cutPlane.distanceToPoint(h.point) >= 0) ?? null;
+}
+
+function pick(x: number, y: number): Piece | null {
+  const hit = pickHit(x, y);
   return hit ? pieces.find((p) => p.mesh === hit.object) ?? null : null;
 }
 
@@ -745,11 +832,17 @@ canvas.addEventListener('pointerup', (e) => {
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   down = null;
   if (moved > 6) return;
+  if (measuring) {
+    const hit = pickHit(e.clientX, e.clientY);
+    if (hit) addMeasurePoint(hit.point);
+    return;
+  }
   const piece = pick(e.clientX, e.clientY);
   if (piece) select(piece);
   else if (selected && !isolated) select(null);
 });
 canvas.addEventListener('dblclick', (e) => {
+  if (measuring) return;
   const piece = pick(e.clientX, e.clientY);
   if (piece) select(piece, true);
 });
@@ -782,7 +875,8 @@ canvas.addEventListener('pointerleave', () => {
 addEventListener('keydown', (e) => {
   if (e.target instanceof Element && e.target.closest('input, dialog[open]')) return;
   if (e.key === 'Escape') {
-    if (!panel.hidden) {
+    if (measuring) setMeasuring(false);
+    else if (!panel.hidden) {
       panel.hidden = true;
       $('#parts-open').setAttribute('aria-expanded', 'false');
     } else select(null);
@@ -792,6 +886,8 @@ addEventListener('keydown', (e) => {
     setCut(!cutOn);
   } else if ((e.key === 'x' || e.key === 'X') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     setXray(!xray);
+  } else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    setMeasuring(!measuring);
   } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
     e.preventDefault();
     step(1);
@@ -817,6 +913,8 @@ function applyLanguage() {
   $('#cut').title = t('cutTip');
   $('#xray').title = t('xrayTip');
   $('#link').title = t('linkTip');
+  $('#measure').title = t('measureTip');
+  renderMeasure();
   renderCard();
   renderList();
 }
@@ -843,6 +941,7 @@ renderer.setAnimationLoop(() => {
     if (k === 1) tween = null;
   }
   controls.update();
+  updateMeasureView();
   if (cutOn) {
     const d = camera.position.distanceTo(controls.target);
     bandUniform.value = THREE.MathUtils.clamp(d * 0.006, 0.05, 0.8);
