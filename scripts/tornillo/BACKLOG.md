@@ -7,7 +7,7 @@ From 22:00 on 13 Dec 2026 to 22:00 on 14 Dec 2026 an agent loop works through th
 
 ## Each iteration
 
-1. **Pick.** Take the first unchecked item below. Split it if it is too big for one iteration: ideally 4–10 new
+1. **Pick.** Take the first unchecked item below that adds parts or improves their accuracy (never the Viewer section). Split it if it is too big for one iteration: ideally 4–10 new
    parts, or one accuracy pass.
 2. **Research.** Look up facts and dimensions in primary sources first: NASA fact sheets and NTRS reports, Boeing,
    Northrop Grumman, L3Harris/Aerojet Rocketdyne, ESA/Airbus and Lockheed Martin. Wikipedia only fills gaps. Every
@@ -120,6 +120,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       any.
 
 ### Viewer
+Not for the loop: the scheduled sessions only add parts and improve cards (user's decision, 14 Dec 17:30). Viewer features
+are built only when the user asks in a live session; any item added here stays out of the loop's queue.
+
 - [x] Hide a part (asked for 14 Dec): "Hide" on the card and the H key hide the whole part with its copies, so what is
       behind or inside shows; "Show hidden (n)" in the dock brings them all back; hidden parts are struck through in
       the list, and picking one there shows it again.
