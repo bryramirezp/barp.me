@@ -128,6 +128,12 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Orion pressure vessel (added 14 Dec): NASA's seven aluminium elements (3 AMRO cone panels; Ingersoll barrel,
       tunnel, forward and aft bulkheads); six modelled inside the shell, the tunnel being its own part; sizes schematic.
 
+- [ ] LAS hatch and side hatch alignment (added 14 Dec): NASA's model has the fairing's hatch (mesh "Hatch" under
+      Dummy_NewS, with the skin panel Box11394) at 251.8 degrees, z 81.66-82.78; the rebuilt crew module side hatch sits at
+      0 degrees. Split "Hatch" into 'las-hatch' (NASA: one of Orion's three hatches, closed by the ground crew after the
+      side hatch), then turn the side hatch, its window, the tile gap and the seats to 251.8 degrees. Tried 14 Dec 18:10:
+      the build then stalled in bpy.ops.object.join() (over 10 minutes, cause not found); reverted, nothing shipped.
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -319,6 +325,12 @@ are built only when the user asks in a live session; any item added here stays o
   split at their weld lines and the forward bulkhead (NASA crew module page; the tunnel is the docking tunnel part;
   shape schematic, clear of the seats, hatch and windows). Checked in the browser (card by hash, x-ray, Spanish, no
   console errors) · 141 → 142.
+- 2026-12-14 18:31 · LAS hatch: NASA's fairing hatch found (251.8 degrees, under Dummy_NewS) and the side hatch found
+  misaligned (0 degrees); the split plus the realignment made the Blender build stall in object.join() (killed after 10
+  minutes, again at 3 minutes with only the Hatch mesh split). Reverted, queued with the details above · 142 → 142.
+- 2026-12-14 18:32 · Session ends (17:07-18:32): x-ray, view link and measuring (before the 17:30 rule that keeps the loop
+  to parts), then Avcoat blocks and back shell tiles, core joining rings, forward bay cover, ESM helium tanks with the
+  propellant tanks at ESA's size, Orion pressure vessel · 136 → 142.
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
@@ -357,7 +369,7 @@ are built only when the user asks in a live session; any item added here stays o
 - NASA, Artemis I CubeSat results (4-8 h deployment, 1,000 lb limit): https://ntrs.nasa.gov/api/citations/20230008495/downloads/Artemis%20I%20CubeSat%20Results%20and%20Future%20Options%20Conference%20Paper%202023_20230606.docx
 - ESA, European Service Module (Airbus, 4 m long, 19 m span): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module
 - ESA, ESM power (4 wings x 3 panels, 2130 x 1920 mm, 7375 mm, 11.2 kW, 120 V): https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/moon/artemis/european-service-module-power
-- ESA, ESM propulsion (OMS-E, 8 x 490 N R-4D-11, 24 x 220 N in 6 pods, 4 x 2000 L tanks at 25 bar): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion
+- ESA, ESM propulsion (OMS-E, 8 x 490 N R-4D-11, 24 x 220 N in 6 pods, 4 x 2000 L tanks at 25 bar, 1,154 x 2,542 mm; two high-pressure helium tanks): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion
 - NASA, Orion fun facts (11 parachutes and their diameters): https://www.nasa.gov/reference/orion-fun-facts/
 - NASA, Orion crew module (12 RCS thrusters, windows and hatch in the cone, docking tunnel): https://www.nasa.gov/reference/crew-module/
 - NASA, Orion's parachutes covered (forward bay cover jettisoned at about 23,000 ft): https://www.nasa.gov/image-article/hardware-has-orions-parachutes-covered-artemis-i-mission/
@@ -379,7 +391,7 @@ are built only when the user asks in a live session; any item added here stays o
 - NASA SLS Reference Guide 2022, industry partners (ARDE: Orion nitrox tank, five helium COPVs for the flotation system): https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf
 - NASA, SLS intertank (eight panels joined by 7,500 bolts; walls too thick to weld): https://www.nasa.gov/image-article/sls-intertank/
 - ULA, Delta IV Launch Services User's Guide (June 2013; DCSS pressurization, settling thrusters, 4,500 psi helium COPVs, 5 m LOX tank 0.5 m longer): https://www.ulalaunch.com/docs/default-source/rockets/delta-iv-user's-guide.pdf
-- NASA, Orion crew module (1,300 AETB-8 back shell tiles, seven friction-stir welds, 186 Avcoat blocks): https://www.nasa.gov/reference/crew-module/
+- NASA, Orion crew module (1,300 AETB-8 back shell tiles 8 x 8 in, seven friction-stir welds, 186 Avcoat blocks machined at Kennedy, pressure vessel elements by AMRO and Ingersoll, forward bay cover, three hatches): https://www.nasa.gov/reference/crew-module/
 - NASA, Orion by the Numbers (2026; module heights and masses, 15,000 solar cells, fairings 454 kg): https://www.nasa.gov/wp-content/uploads/2026/01/orion-by-the-numbers-2026b.pdf
 - 3DHOP, sections example (per-axis plane, slider across the scene, flip, plane and border): https://3dhop.net/examples.php?id=3.5
 - BioDigital, cross-section rendering (clip in the shader, back-face caps, stencil caps): https://shrekshao.github.io/2016/08/27/BioDigital-Intern-Review-3-Cross-Section
