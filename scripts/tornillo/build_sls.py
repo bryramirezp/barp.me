@@ -90,7 +90,11 @@ def assign(o):
     if any(c.startswith('Cam_boat') for c in C): return ('cameras', 0)
     if 'BoatTail' in C:
         if any(c.startswith('TSM_parts') for c in C) or (n.startswith('Object') and C[0] == 'BoatTail'): return ('tsm-umbilicals', 0)
-        return ('boattail', 0)
+        for k, quarter in enumerate(('BoatTail_F', 'BoatTail_0', 'BoatTail_1', 'BoatTail_2')):
+            if quarter in C:
+                # Each quarter: the fairing (Cylinde232) and the blanket ring around its engine (Cylinde231).
+                return ('engine-heat-shield', k) if n.startswith('Cylinde231') else ('boattail', k)
+        return ('core-engine-section', 0)  # brackets and fittings on the barrel
     if 'FeedLine_0' in C: return ('lox-feedline', 0)
     if 'FeedLine_F' in C: return ('lox-feedline', 1)
     if 'Intertank0' in C: return ('intertank', 0)
@@ -222,6 +226,25 @@ add('rl10', 0, lathe('rl10', [(0, 64.7), (1.07, 64.7), (0.85, 65.6), (0.55, 66.6
 # Core stage: 8.4 m, foam-covered tanks; the intertank is the only bolted section, stiffened by stringers.
 add('core-engine-section', 0, lathe('engine_section', cyl(CORE_R, 5.5, 12.4), seg=128))
 add('core-heat-shield', 0, lathe('heat_shield', [(0, 5.35), (CORE_R - 0.05, 5.35), (CORE_R - 0.05, 5.5), (0, 5.5)], seg=128))
+
+# Inside the engine section (hidden): the bolted thrust structure the engines hang from, one TVC platform per engine
+# on top of it with its hydraulic power unit, and five helium bottles. Layout schematic, from NASA's descriptions.
+ENG_X, ENG_Y = (2.04, -2.04), (-1.87, 2.2)
+for x in ENG_X:
+    for y in ENG_Y:
+        add('thrust-structure', 0, box(f'thrust_post{x}{y}', x, y, 5.5, 0.55, 0.55, 2.0))
+for y in ENG_Y:
+    add('thrust-structure', 0, box(f'thrust_beam_x{y}', 0, y, 7.5, 7.6, 0.4, 0.5))
+for x in ENG_X:
+    add('thrust-structure', 0, box(f'thrust_beam_y{x}', x, 0.165, 7.5, 0.4, 7.4, 0.5))
+add('thrust-structure', 0, lathe('thrust_ring', [(3.8, 7.5), (CORE_R - 0.1, 7.5), (CORE_R - 0.1, 8.0), (3.8, 8.0), (3.8, 7.5)], seg=96))
+for k, (x, y) in enumerate((x, y) for x in ENG_X for y in ENG_Y):
+    add('tvc-platform', k, box(f'tvc_platform{k}', x, y, 8.0, 1.5, 1.2, 0.08))
+    add('capu', k, lathe(f'capu{k}', [(0, 8.08), (0.16, 8.08), (0.2, 8.2), (0.2, 8.5), (0.12, 8.62), (0, 8.62)], cx=x + 0.35 * math.copysign(1, x), cy=y, seg=24))
+    add('capu', k, box(f'capu_hx{k}', x - 0.3 * math.copysign(1, x), y, 8.08, 0.4, 0.5, 0.3))  # exhaust heat exchanger
+for k in range(5):
+    a = TAU * (k + 0.5) / 5 + 0.3
+    add('helium-bottles', k, lathe(f'he{k}', [(0, 9.0), (0.22, 9.06), (0.3, 9.25), (0.3, 9.95), (0.22, 10.14), (0, 10.2)], cx=3.3 * math.cos(a), cy=3.3 * math.sin(a), seg=24))
 # Weld lands as square lips, so their edges stay sharp and the bands between them shade flat.
 add('core-lh2-tank', 0, lathe('lh2_tank', [(CORE_R, 12.4)] + [p for z in (18.8, 25.2, 31.6, 38.0) for p in ((CORE_R, z - 0.06), (CORE_R + 0.025, z - 0.06), (CORE_R + 0.025, z + 0.06), (CORE_R, z + 0.06))] + [(CORE_R, 44.6)], seg=128))
 add('intertank', 0, lathe('intertank', [(CORE_R, 44.6), (CORE_R, 50.8)], ridges=96, ridge=0.035))

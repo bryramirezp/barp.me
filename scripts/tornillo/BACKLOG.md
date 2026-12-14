@@ -1,0 +1,101 @@
+# Tornillo backlog
+
+Tornillo aims at a digital twin of NASA's SLS Block 1 (Artemis I), identified down to the screw. Each part gets an
+accurate place in the model and a technical card in English and Spanish.
+
+From 22:00 on 13 Dec 2026 to 22:00 on 14 Dec 2026 an agent loop works through this file, one iteration at a time.
+
+## Each iteration
+
+1. **Pick.** Take the first unchecked item below. Split it if it is too big for one iteration: ideally 4–10 new
+   parts, or one accuracy pass.
+2. **Research.** Look up facts and dimensions in primary sources first: NASA fact sheets and NTRS reports, Boeing,
+   Northrop Grumman, L3Harris/Aerojet Rocketdyne, ESA/Airbus and Lockheed Martin. Wikipedia only fills gaps. Every
+   number on a card needs a source; add new sources to the "Sources" list at the bottom. A card never states as fact
+   what was not found. Say "schematic" or "in the model" instead.
+3. **Model.**
+   - **Where the code lives:** `scripts/tornillo/build_sls.py`. Prefer splitting NASA's own meshes, which can be
+     found by their chain in `.tornillo-cache/dump.json`. Rebuild only what NASA's model lacks, from published
+     dimensions. Hidden parts are fine: pull-apart and "show alone" reach them.
+   - **Rebuild with:** `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b .tornillo-cache/sls.blend
+     --python scripts/tornillo/build_sls.py -- public/tornillo/sls.glb`.
+   - **Check placement:** render with `.tornillo-cache/tools/engine2.py` or `check.py`. Parts must sit where they
+     belong, not float or cross other parts.
+   - **Keep within budget:** the GLB stays under about 6 MB and 1.5 million triangles. Lower `MAX_TRIS` for small
+     parts if needed.
+4. **Cards.** Write the cards in `src/tornillo/parts.ts` in English and Spanish, each with its `source` (nasa,
+   rebuilt or mixed) and facts. If the part should move when the rocket is pulled apart, add it to the offsets in
+   `src/tornillo/app.ts`.
+5. **Copy.** Update the part count wherever the copy states it: `src/tornillo/i18n.ts` lede,
+   `src/pages/tornillo.astro` (description, button, About) and the Work card in `src/pages/index.astro`. Also
+   update the triangle count in About.
+6. **Verify.**
+   - **Build:** `npx astro check` must report 0 errors, then run `npm run build`.
+   - **Browser:** open http://localhost:4330/tornillo/ (the barp-preview server). Load a new part by its hash. The
+     card must open, the console must show no errors, pull-apart must look right, and the Spanish card must read well.
+7. **Ship.** Commit on main with a message saying what was added. Push only if step 6 passed. Vercel deploys main
+   to barp.me.
+8. **Log.** Tick the item here, add a line under "Log" (time, what, parts before → after) and commit that with the
+   work.
+
+If an iteration cannot finish cleanly (a broken build, misplaced geometry, facts that cannot be checked), revert
+the uncommitted work, note why under "Log", and move to the next item. Never push a broken site.
+
+## Queue
+
+### Accuracy first
+- [x] Engine section and boattail: split NASA's boattail into the four engine covers (the domes around each
+      powerhead), the base heat shield and the fairing. Check the engine section's height and the RS-25 positions
+      against NASA's core-stage figures.
+- [ ] Core stage, hidden structure: LH2 and LOX tank domes (forward and aft of each tank), the LOX tank's
+      anti-vortex and the feedline penetrations. The intertank's booster forward-attach thrust beam.
+- [x] Core stage systems (engine section): thrust structure, 4 TVC platforms with their CAPUs, 5 helium bottles.
+- [ ] Engine section height and RS-25 positions against published figures (no figure found yet; NTRS base-heating
+      papers are over 10 MB, try another route). Where the 8 small "TSM_parts" clusters around the barrel at
+      z 6.7–7.0 really belong (now filed under the tail service mast plates).
+- [ ] Core avionics: NASA says the intertank houses avionics and the stage carries the flight computers; find
+      where they sit before modelling.
+
+### Boosters
+- [ ] Inside each five-segment booster: PBAN propellant grain (its star-shaped forward bore), case insulation, the
+      igniter at the forward end.
+- [ ] Booster nozzle in detail: flex bearing, throat, exit cone, nozzle extension. Aft skirt TVC hydraulics (power
+      units, fuel tanks).
+- [ ] Booster attachments: forward attach to the intertank, aft attach struts (upper, diagonal, lower).
+      Separation hardware.
+
+### Upper stage
+- [ ] ICPS: RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
+      control thrusters, avionics.
+- [ ] LVSA and frangible joint separation system; OSA with the CubeSat dispensers placed as flown.
+
+### Orion
+- [ ] European Service Module: the main engine (OMS-E), 8 auxiliary thrusters, 24 RCS thrusters, 4 propellant
+      tanks, the 4 solar array wings (3 panels each) as stowed, the spacecraft adapter.
+- [ ] Crew module: forward bay (parachutes: 2 drogue, 3 pilot, 3 main; the docking hatch), 12 RCS thrusters,
+      windows, side hatch, 4 seats inside.
+- [ ] Launch abort system detail: the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
+      valves, the jettison motor's 4 nozzles. Check heights against NASA/Northrop figures.
+
+### Viewer
+- [ ] Parts list search and sub-groups once the list passes about 90 parts.
+- [ ] Next-level breakdowns: RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
+      nozzle tubes as a pattern.
+
+## Log
+
+- 2026-12-13 21:40 · RS-25 split into 17 parts each · 50 → 63
+- 2026-12-13 22:08 · Boat-tail in four quarters, engine-mounted heat shields, thrust structure, TVC platforms, CAPUs, helium bottles · 63 → 68
+
+## Sources
+
+- NASA 3D Resources, SLS Block 1 model: https://github.com/nasa/NASA-3D-Resources
+- NASA SLS core stage fact sheet: https://www.nasa.gov/wp-content/uploads/2020/02/sls_core_stage_fact_sheet_04262021_508.pdf
+- NASA LVSA: https://nasa.gov/reference/space-launch-system-launch-vehicle-stage-adapter-lvsa
+- NASA ICPS: https://www.nasa.gov/reference/space-launch-system-interim-cryogenic-propulsion-stage-icps/
+- NASA Launch Abort System: https://www.nasa.gov/reference/launch-abort-system/
+- RS-25: https://en.wikipedia.org/wiki/RS-25
+- SLS core stage (Wikipedia): https://en.wikipedia.org/wiki/Space_Launch_System_core_stage
+- NASA SLS core stage reference: https://www.nasa.gov/reference/space-launch-system-core-stage
+- NASA, SLS base aerothermal environments (P50 cork, engine-mounted heat shield): https://ntrs.nasa.gov/api/citations/20230017528/downloads/Mehta_AR01_SLS_Base_Aerothermal_SCITECH_2024_Final.pdf
+- NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023
