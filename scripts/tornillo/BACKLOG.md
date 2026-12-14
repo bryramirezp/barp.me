@@ -60,6 +60,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       1 Ring"). If every barrel is 22 ft (6.7 m) like the first LH2 one, the model's LH2 barrels (5 x 6.44 m) are
       1.3 m short and its LOX barrels (2 x 5.1 m) 3.2 m short, which would explain most of the 5.8 m. Unconfirmed
       for the LOX barrels: find a NASA/Boeing figure before moving anything.
+      Second lead (14 Dec 11:35): NASA's "piece by piece" feature gives the LH2 tank as "more than 130 feet" (39.6 m)
+      tall; in the model it spans 10.2-46.8 m with its domes, 36.6 m (120 ft), so it is at least 3 m short. Still no
+      LOX tank, intertank or engine section length.
 - [x] Core stage systems (engine section): thrust structure, 4 TVC platforms with their CAPUs, 5 helium bottles.
 - [ ] Engine section height and RS-25 positions against published figures (no figure found yet; NTRS base-heating
       papers are over 10 MB, try another route). Where the 8 small "TSM_parts" clusters around the barrel at
@@ -154,6 +157,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 11:30 · LAS heights: the abort motor in the model (5.2 m long, 0.92 m wide) matches NASA's 17 x 3 ft; no
   size published for the ACM or jettison motor, left as they are. Cards gain NASA's burn times, masses and propellants
   for the three motors · 123 → 123. Not pushed, same reason.
+- 2026-12-14 11:35 · ICPS re-searched (fact sheet, AIAA guide 403, DCSS pages): still no count or place for its helium
+  bottles, hydrazine bottles or thrusters, nothing modelled. Scale: LH2 tank at least 3 m short against NASA's
+  "more than 130 feet", noted under the item, nothing rescaled · 123 → 123. Session ends 19 commits ahead of origin.
 
 ## Sources
 
@@ -198,3 +204,4 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA, Orion windows (four cone windows, three panes, acrylic inner pane): https://www.nasa.gov/missions/artemis/orion/orion-windows-provide-new-outlook-for-spacecrafts-future/
 - NASA, A window to space (docking hatch window: glass, acrylic and a redundant pane): https://www.nasa.gov/missions/artemis/orion/a-window-to-space/
 - Superalloys 1991, SSME alloy 718 parts (nozzle: 1,080 A-286 tapered tubes brazed to an alloy 718 jacket): https://www.tms.org/Superalloys/10.7449/1991/Superalloys_1991_749_760.pdf
+- NASA, piece by piece: building the SLS core stage (LH2 tank more than 130 ft tall): https://www.nasa.gov/exploration/systems/sls/piece-by-piece-building-sls-core-stage
