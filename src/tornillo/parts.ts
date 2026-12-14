@@ -231,7 +231,14 @@ export const PARTS: Part[] = [
     name: f('European Service Module', 'Módulo de Servicio Europeo'),
     text: f('Orion’s power plant: it carries the propellant, water, oxygen and nitrogen, keeps the capsule at the right temperature and pushes it to the Moon and back.',
       'La planta de energía de Orion: lleva el propelente, el agua, el oxígeno y el nitrógeno, mantiene la cápsula a la temperatura correcta y la empuja a la Luna y de vuelta.'),
-    facts: [fact('Engines', 'Motores', '33 (1 main, 8 auxiliary, 24 attitude)', '33 (1 principal, 8 auxiliares, 24 de actitud)'), fact('Built by', 'Fabricante', 'Airbus, for ESA', 'Airbus, para la ESA')],
+    facts: [fact('Engines', 'Motores', '33 (1 main, 8 auxiliary, 24 attitude)', '33 (1 principal, 8 auxiliares, 24 de actitud)'), fact('Built by', 'Fabricante', 'Airbus, for ESA', 'Airbus, para la ESA'), fact('Cabling', 'Cableado', 'over 11 km', 'más de 11 km')],
+  },
+  {
+    id: 'esm-structure', group: 'orion', finish: 'metal', source: 'rebuilt',
+    name: f('Service module structure', 'Estructura del módulo de servicio'),
+    text: f('The service module’s skeleton, like a car’s chassis. Six longerons run its length and carry the thruster pods and solar wings; the tank bulkhead holds the four propellant tanks and the consumables tanks; the lower platform carries the main engine and the auxiliary thrusters. Shear webs between them, not modelled, house most of the equipment. Thicknesses and heights here are schematic.',
+      'El esqueleto del módulo de servicio, como el chasis de un coche. Seis largueros lo recorren de punta a punta y sostienen los módulos de propulsores y las alas solares; el mamparo de tanques sostiene los cuatro tanques de propelente y los de consumibles; la plataforma inferior lleva el motor principal y los propulsores auxiliares. Entre ellos, unas almas de cortante que no están modeladas alojan la mayor parte de los equipos. Los espesores y las alturas aquí son esquemáticos.'),
+    facts: [fact('Longerons', 'Largueros', '6'), fact('Platforms', 'Plataformas', 'tank bulkhead, lower platform', 'mamparo de tanques, plataforma inferior')],
   },
   {
     id: 'esm-solar-arrays', group: 'orion', finish: 'panel', source: 'rebuilt',

@@ -109,6 +109,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Crew module uprighting system (added 14 Dec): five airbags in containers on top of the capsule, five helium
       bottles (places schematic). Left: the ARDE nitrox tank for life support (NASA names one; place not found).
 
+- [x] ESM primary structure (added 14 Dec): six longerons, tank bulkhead, lower platform (NASA/Airbus 2014; shear webs
+      not modelled, sizes schematic).
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -217,6 +220,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   15 cm, LOX 3.8 cm), the raceway's bellows and slip joints, 562 cables / 72 km / 775 sensors / 100,000 clamps, 231
   cables in the engine section. Left the intertank's "more than 7,500" fasteners: the guide says roughly 14,500
   "drilled and filled"; find which counts what before changing it · 135 → 135. Not pushed, same reason.
+- 2026-12-14 15:29 · ESM primary structure as one part: six longerons, the tank bulkhead under the propellant and
+  consumables tanks, the lower platform above the main engine (NTRS 20140008543; sizes schematic); ESM card gains ESA's
+  11 km of cabling · 135 → 136. Not pushed, same reason (astro check 0 errors, build OK, GLB ids match the 136 cards).
 
 ## Sources
 

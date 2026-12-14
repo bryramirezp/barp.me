@@ -225,6 +225,14 @@ for k in range(4):
     a = TAU * k / 4
     add('esm-tanks', k, lathe(f'esm_tank{k}', [(0.6 * math.sin(t), 77.35 + 0.6 - 0.6 * math.cos(t)) for t in (math.pi / 2 * i / 6 for i in range(7))]
                               + [(0.6 * math.cos(t), 77.95 + 0.97 + 0.6 * math.sin(t)) for t in (math.pi / 2 * i / 6 for i in range(7))], cx=1.05 * math.cos(a), cy=1.05 * math.sin(a), seg=32))
+# Primary structure (hidden; NASA/Airbus 2014): six longerons that carry the propulsion pods and solar wings, the tank
+# bulkhead the propellant and consumables tanks stand on, and the lower platform that carries the main engine and
+# auxiliary thrusters. Thicknesses and heights schematic.
+for k in range(6):
+    a = TAU * k / 6
+    add('esm-structure', 0, box(f'esm_longeron{k}', 1.9 * math.cos(a), 1.9 * math.sin(a), 76.95, 0.1, 0.1, 4.0, rot=a))
+add('esm-structure', 0, lathe('esm_tank_bulkhead', cyl(1.84, 77.25, 77.33), seg=48))
+add('esm-structure', 0, lathe('esm_lower_platform', cyl(1.84, 76.87, 76.95), seg=48))
 # Consumables (hidden; ESA): four cylindrical water tanks with metal bellows, 240 L in all (60 L each: r 0.18 m,
 # 0.6 m long), standing between the propellant tanks; three oxygen tanks (90 kg) and one nitrogen tank (30 kg),
 # cylinders with domed ends, on top of the tank bulkhead. Sizes from the volumes, places schematic.
