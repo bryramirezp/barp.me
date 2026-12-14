@@ -236,9 +236,12 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:32 · Crew module cards from NASA's crew module page: ~1,300 AETB-8 back shell tiles (8 x 8 in), seven
   friction-stir welds in the pressure vessel (33 originally), 186 Avcoat blocks on the heat shield · 136 → 136.
   Not pushed, same reason. Next idea: the back shell tiles and the heat shield's 186 blocks as patterns.
-- 2026-12-14 15:38 · Orion cards from NASA's "Orion by the Numbers" (2026): crew module 3.35 m tall (about 3.5 m in the
+- 2026-12-14 15:32 · Orion cards from NASA's "Orion by the Numbers" (2026): crew module 3.35 m tall (about 3.5 m in the
   model), 10,387 kg; service module 4.79 m (4.1 m body in the model), 15,604 kg; fairings 454 kg; about 15,000 solar
   cells · 136 → 136. Not pushed, same reason.
+- 2026-12-14 15:33 · Session ends 35 commits ahead of origin, nothing pushed: barp-preview start declined again. Every
+  remaining queue item still lacks a source (baffles, booster attach heights, RS-25 spacing, ICPS bottle places,
+  markings layout) or needs a browser (parts list search and sub-groups).
 
 ## Sources
 
