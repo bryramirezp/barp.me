@@ -71,7 +71,7 @@ export const PARTS: Part[] = [
     name: f('Attitude control motor', 'Motor de control de actitud'),
     text: f('A solid motor with eight valves around its waist. During an abort it steers the capsule and turns it heat shield first, ready for the parachutes.',
       'Un motor sólido con ocho válvulas alrededor de su cintura. En un escape dirige la cápsula y la gira con el escudo térmico hacia adelante, lista para los paracaídas.'),
-    facts: [fact('Thrust', 'Empuje', 'up to 7,000 lbf (31 kN), in any direction', 'hasta 31 kN (7000 lbf), en cualquier dirección'), fact('Valves', 'Válvulas', '8'), fact('Built by', 'Fabricante', 'Northrop Grumman')],
+    facts: [fact('Thrust', 'Empuje', 'up to 7,000 lbf (31 kN), in any direction', 'hasta 31 kN (7000 lbf), en cualquier dirección'), fact('Valves', 'Válvulas', '8'), fact('Burn', 'Encendido', 'about 30 s', 'unos 30 s'), fact('Mass', 'Masa', '1,700 lb (770 kg), 650 lb of CTPB propellant', '770 kg (1700 lb), 295 kg de propelente CTPB'), fact('Built by', 'Fabricante', 'Northrop Grumman')],
   },
   {
     id: 'las-acm-valves', group: 'las', finish: 'gray', source: 'rebuilt',
@@ -85,7 +85,7 @@ export const PARTS: Part[] = [
     name: f('Jettison motor', 'Motor de eyección'),
     text: f('Pulls the whole abort system away from Orion once it is no longer needed. It is the only abort-system motor that fires on every flight, Artemis I included.',
       'Separa todo el sistema de escape de Orion cuando ya no se necesita. Es el único motor del sistema que se enciende en todos los vuelos, también en Artemis I.'),
-    facts: [fact('Built by', 'Fabricante', 'Aerojet Rocketdyne')],
+    facts: [fact('Thrust', 'Empuje', 'about 40,000 lbf (178 kN)', 'unos 178 kN (40 000 lbf)'), fact('Burn', 'Encendido', 'about 1.5 s', 'unos 1,5 s'), fact('Mass', 'Masa', '900 lb (410 kg), 360 lb of HTPB propellant', '410 kg (900 lb), 163 kg de propelente HTPB'), fact('Built by', 'Fabricante', 'Aerojet Rocketdyne')],
   },
   {
     id: 'las-jettison-nozzles', group: 'las', finish: 'dark', source: 'rebuilt',
@@ -104,9 +104,9 @@ export const PARTS: Part[] = [
   {
     id: 'las-abort-motor', group: 'las', finish: 'white', source: 'rebuilt',
     name: f('Abort motor', 'Motor de escape'),
-    text: f('If the rocket fails on the pad or during the climb, this motor pulls the crew module clear of it in a few seconds.',
-      'Si el cohete falla en la plataforma o durante el ascenso, este motor aleja el módulo de tripulación en pocos segundos.'),
-    facts: [fact('Thrust', 'Empuje', 'about 400,000 lbf (1.8 MN)', 'unos 1,8 MN (400 000 lbf)'), fact('Built by', 'Fabricante', 'Northrop Grumman')],
+    text: f('If the rocket fails on the pad or during the climb, this motor pulls the crew module clear of it in a few seconds: from zero to 400–500 mph in two. Its length and width in the model match NASA\'s figures.',
+      'Si el cohete falla en la plataforma o durante el ascenso, este motor aleja el módulo de tripulación en pocos segundos: de cero a unos 650–800 km/h en dos. Su largo y su ancho en el modelo coinciden con las cifras de la NASA.'),
+    facts: [fact('Thrust', 'Empuje', 'about 400,000 lbf (1.8 MN)', 'unos 1,8 MN (400 000 lbf)'), fact('Length · diameter', 'Largo · diámetro', '17 ft (5.2 m) · 3 ft (0.9 m)', '5,2 m (17 ft) · 0,9 m (3 ft)'), fact('Burn', 'Encendido', 'about 3 s', 'unos 3 s'), fact('Mass', 'Masa', '7,600 lb (3,450 kg), 4,500 lb of HTPB propellant', '3450 kg (7600 lb), 2040 kg de propelente HTPB'), fact('Built by', 'Fabricante', 'Northrop Grumman')],
   },
   {
     id: 'las-raceway', group: 'las', finish: 'gray', source: 'nasa',

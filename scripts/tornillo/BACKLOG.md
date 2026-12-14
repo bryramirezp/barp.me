@@ -86,7 +86,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       tanks, the 4 solar array wings (3 panels each) as stowed, the spacecraft adapter.
 - [x] Crew module (forward bay, chutes, RCS, windows, side hatch and seats done; sizes and places schematic): forward bay (parachutes: 2 drogue, 3 pilot, 3 main; the docking hatch), 12 RCS thrusters,
       windows, side hatch, 4 seats inside.
-- [ ] Launch abort system detail (ACM valves and jettison nozzles split; heights still unchecked): the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
+- [x] Launch abort system detail (ACM valves and jettison nozzles split; abort motor checked: 5.2 m x 0.92 m in the
+      model against NASA's 17 x 3 ft; NASA gives no ACM or jettison motor size): the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
       valves, the jettison motor's 4 nozzles. Check heights against NASA/Northrop figures.
 
 ### Viewer
@@ -150,6 +151,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   headings, search ("valv") and the Spanish list next session. Not pushed, same reason.
 - 2026-12-14 11:27 · RS-25 nozzle's 1,080 A-286 coolant tubes as a ribbed skin inside NASA's nozzle (profile sampled
   from its mesh) · 122 → 123. About copy now about 1.1 million triangles, 4.1 MB. Not pushed, same reason.
+- 2026-12-14 11:30 · LAS heights: the abort motor in the model (5.2 m long, 0.92 m wide) matches NASA's 17 x 3 ft; no
+  size published for the ACM or jettison motor, left as they are. Cards gain NASA's burn times, masses and propellants
+  for the three motors · 123 → 123. Not pushed, same reason.
 
 ## Sources
 
