@@ -226,9 +226,13 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:29 · Intertank fasteners settled: NASA's Michoud pages give 7,500 bolts joining the eight panels; the
   reference guide's roughly 14,500 counts every fastener drilled and filled. Card shows both · 136 → 136. Not pushed,
   same reason.
-- 2026-12-14 15:33 · TVC cards from NTRS 20230001023: each hydraulic system's components (pumps, reservoir,
+- 2026-12-14 15:30 · TVC cards from NTRS 20230001023: each hydraulic system's components (pumps, reservoir,
   accumulators, heat exchanger), single fault tolerance, the four Ares I-derived actuator controllers. The paper has
   no engine positions or spacing · 136 → 136. Not pushed, same reason.
+- 2026-12-14 15:35 · ICPS: ULA's Delta IV user's guide (June 2013) downloaded with curl at last (16.5 MB): it gives the
+  stage's pressurization (hydrogen bleed for LH2, helium for LOX, 4,500 psi COPVs), boil-off settling thrusters and
+  the 5 m stage's longer LOX tank, all now on the cards. Still no place or count for the ICPS's own bottles or
+  thrusters (the parts list's columns come out scrambled), nothing modelled · 136 → 136. Not pushed, same reason.
 
 ## Sources
 
@@ -285,3 +289,4 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA, tests ensure Orion is upright after splashdown (five airbags on top of the capsule, works with one failed): https://www.nasa.gov/missions/artemis/orion/tests-ensure-orion-spacecraft-is-upright-after-splashdown/
 - NASA SLS Reference Guide 2022, industry partners (ARDE: Orion nitrox tank, five helium COPVs for the flotation system): https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf
 - NASA, SLS intertank (eight panels joined by 7,500 bolts; walls too thick to weld): https://www.nasa.gov/image-article/sls-intertank/
+- ULA, Delta IV Launch Services User's Guide (June 2013; DCSS pressurization, settling thrusters, 4,500 psi helium COPVs, 5 m LOX tank 0.5 m longer): https://www.ulalaunch.com/docs/default-source/rockets/delta-iv-user's-guide.pdf

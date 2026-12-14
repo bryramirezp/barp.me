@@ -348,16 +348,16 @@ export const PARTS: Part[] = [
   {
     id: 'icps-lh2', group: 'upper', finish: 'white', source: 'mixed',
     name: f('Upper stage hydrogen tank', 'Tanque de hidrógeno de la etapa superior'),
-    text: f('The Interim Cryogenic Propulsion Stage, adapted from the second stage of the Delta IV. After the core stage drops away, it gives Orion the push out of Earth orbit towards the Moon. For SLS its hydrogen tank was lengthened.',
-      'La etapa de propulsión criogénica interina, adaptada de la segunda etapa del Delta IV. Cuando cae la etapa central, le da a Orion el empujón para salir de la órbita terrestre hacia la Luna. Para el SLS se alargó su tanque de hidrógeno.'),
+    text: f('The Interim Cryogenic Propulsion Stage, adapted from the second stage of the Delta IV. After the core stage drops away, it gives Orion the push out of Earth orbit towards the Moon. For SLS its hydrogen tank was lengthened. On the Delta IV stage this tank is pressurized during a burn by hydrogen bled from the engine, and while coasting its boil-off is vented through aft-facing thrusters, whose small push keeps the propellants settled at the bottom of the tanks.',
+      'La etapa de propulsión criogénica interina, adaptada de la segunda etapa del Delta IV. Cuando cae la etapa central, le da a Orion el empujón para salir de la órbita terrestre hacia la Luna. Para el SLS se alargó su tanque de hidrógeno. En la etapa del Delta IV este tanque se presuriza durante el encendido con hidrógeno sangrado del motor, y en las fases sin empuje su evaporación se ventila por propulsores que miran hacia atrás, cuyo pequeño empuje mantiene los propelentes asentados en el fondo de los tanques.'),
     facts: [fact('Diameter', 'Diámetro', '5.09 m (16.7 ft)', '5,09 m'), fact('Stage height', 'Altura de la etapa', '13.7 m (45 ft)'), fact('Tank lengthened by', 'Tanque alargado en', '46.7 cm (18.4 in)', '46,7 cm'), fact('Built by', 'Fabricante', 'United Launch Alliance and Boeing', 'United Launch Alliance y Boeing')],
   },
   {
     id: 'icps-lox', group: 'upper', finish: 'gray', source: 'mixed',
     name: f('Upper stage oxygen tank', 'Tanque de oxígeno de la etapa superior'),
-    text: f('A smaller tank of liquid oxygen hanging under the hydrogen tank, 3.2 m across against the hydrogen tank’s 5 m. On the Delta IV’s second stage the oxygen tank is aluminium monocoque and the hydrogen tank isogrid.',
-      'Un tanque más pequeño de oxígeno líquido que cuelga bajo el de hidrógeno, de 3,2 m de diámetro frente a los 5 m del de hidrógeno. En la segunda etapa del Delta IV el tanque de oxígeno es de aluminio monocasco y el de hidrógeno de isorrejilla.'),
-    facts: [fact('Diameter', 'Diámetro', '3.2 m')],
+    text: f('A smaller tank of liquid oxygen hanging under the hydrogen tank, 3.2 m across against the hydrogen tank’s 5 m. On the Delta IV’s second stage the oxygen tank is aluminium monocoque and the hydrogen tank isogrid; on the 5 m version the oxygen tank is about 0.5 m longer than on the 4 m one. It is pressurized with helium, stored on the Delta IV stage in composite bottles at 4,500 psi; where they sit on the ICPS was not found, so they are not modelled.',
+      'Un tanque más pequeño de oxígeno líquido que cuelga bajo el de hidrógeno, de 3,2 m de diámetro frente a los 5 m del de hidrógeno. En la segunda etapa del Delta IV el tanque de oxígeno es de aluminio monocasco y el de hidrógeno de isorrejilla; en la versión de 5 m el tanque de oxígeno es unos 0,5 m más largo que en la de 4 m. Se presuriza con helio, que en la etapa del Delta IV va en botellas de material compuesto a 4500 psi; dónde van en la ICPS no se encontró, así que no están modeladas.'),
+    facts: [fact('Diameter', 'Diámetro', '3.2 m'), fact('Pressurant', 'Presurizante', 'helium, 4,500 psi bottles', 'helio, botellas a 4500 psi')],
   },
   {
     id: 'rl10', group: 'upper', finish: 'nozzle', source: 'rebuilt',
