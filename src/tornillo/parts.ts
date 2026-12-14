@@ -257,15 +257,15 @@ export const PARTS: Part[] = [
   {
     id: 'esm-fairing', group: 'orion', finish: 'white', source: 'nasa',
     name: f('Service module fairing', 'Carenado del módulo de servicio'),
-    text: f('Three panels that protect the service module and its folded solar wings during the climb, then fall away once the air is thin.',
-      'Tres paneles que protegen el módulo de servicio y sus alas solares plegadas durante el ascenso, y se sueltan cuando el aire ya es tenue.'),
-    facts: [fact('Panels', 'Paneles', '3'), fact('Mass', 'Masa', '454 kg (1,000 lb)', '454 kg')],
+    text: f('Three panels, NASA\'s spacecraft adapter jettison (SAJ) panels, that protect the service module and its folded solar wings during the climb, then fall away once Orion is above the atmosphere. They surround a housing 17 ft (5.2 m) across; below them the spacecraft adapter joins the service module to the Orion stage adapter.',
+      'Tres paneles, los paneles de eyección del adaptador de la nave (SAJ) de la NASA, que protegen el módulo de servicio y sus alas solares plegadas durante el ascenso, y se sueltan cuando Orion ya está por encima de la atmósfera. Rodean un alojamiento de 17 pies (5,2 m) de diámetro; debajo, el adaptador de la nave une el módulo de servicio al adaptador de etapa de Orion.'),
+    facts: [fact('Panels', 'Paneles', '3'), fact('Housing', 'Alojamiento', '17 ft (5.2 m) across', '5,2 m (17 ft) de diámetro'), fact('Mass', 'Masa', '454 kg (1,000 lb)', '454 kg')],
   },
   {
     id: 'esm-body', group: 'orion', finish: 'gold', source: 'rebuilt',
     name: f('European Service Module', 'Módulo de Servicio Europeo'),
-    text: f('Orion’s power plant: it carries the propellant, water, oxygen and nitrogen, keeps the capsule at the right temperature and pushes it to the Moon and back.',
-      'La planta de energía de Orion: lleva el propelente, el agua, el oxígeno y el nitrógeno, mantiene la cápsula a la temperatura correcta y la empuja a la Luna y de vuelta.'),
+    text: f('Orion’s power plant: it carries the propellant, water, oxygen and nitrogen, keeps the capsule at the right temperature and pushes it to the Moon and back. At launch it is held between two adapters: the crew module adapter above, which holds electronics for communications, power and control and an umbilical connector carrying the electrical, data and fluid links to the capsule, and the spacecraft adapter below. The crew module adapter is not a part of its own in the model yet: there is no room for it between the module and the heat shield.',
+      'La planta de energía de Orion: lleva el propelente, el agua, el oxígeno y el nitrógeno, mantiene la cápsula a la temperatura correcta y la empuja a la Luna y de vuelta. En el lanzamiento va sujeto entre dos adaptadores: arriba el adaptador del módulo de tripulación, que aloja electrónica de comunicaciones, energía y control y un conector umbilical con las conexiones eléctricas, de datos y de fluidos hacia la cápsula; abajo, el adaptador de la nave. El adaptador del módulo de tripulación aún no es una pieza propia en el modelo: no hay sitio para él entre el módulo y el escudo térmico.'),
     facts: [fact('Engines', 'Motores', '33 (1 main, 8 auxiliary, 24 attitude)', '33 (1 principal, 8 auxiliares, 24 de actitud)'), fact('Built by', 'Fabricante', 'Airbus, for ESA', 'Airbus, para la ESA'), fact('Cabling', 'Cableado', 'over 11 km', 'más de 11 km'), fact('Height', 'Altura', '4.79 m (15.7 ft); 4.1 m body in the model', '4,79 m; 4,1 m de cuerpo en el modelo'), fact('Mass at liftoff', 'Masa al despegue', '15,604 kg', '15 604 kg')],
   },
   {

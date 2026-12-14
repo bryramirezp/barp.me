@@ -139,6 +139,12 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       side hatch), then turn the side hatch, its window, the tile gap and the seats to 251.8 degrees. Tried 14 Dec 18:10:
       the build then stalled in bpy.ops.object.join() (over 10 minutes, cause not found); reverted, nothing shipped.
 
+- [ ] Crew module adapter (added 14 Dec 19:30): NASA's ESM page: it joins the service module to the capsule, houses
+      electronics for communications, power and control and the umbilical connector (electrical, data, fluid). No size
+      or builder given. The model has no room for it: ESM longerons and RCS pods reach 80.95 m, the heat shield starts at
+      81.05 m. NASA's 4.79 m service module against ESA's 4 m ESM hints at about 0.8 m for the adapters; find the CMA's
+      height before shrinking the ESM body (4.1 m in the model) or raising the crew module.
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -344,11 +350,16 @@ are built only when the user asks in a live session; any item added here stays o
 - 2026-12-14 19:27 · Booster avionics in each forward skirt (NASA booster and avionics pages; four boxes on a shelf
   ring above the igniter, schematic) · 143 → 144. Not pushed, same reason (astro check 0 errors, build OK, GLB ids
   match the 144 cards, placement checked in a Blender render).
+- 2026-12-14 19:32 · Crew module adapter researched (NASA ESM page) but not modelled: no room between the ESM's top
+  and the heat shield, no height published; queued. ESM card gains the two adapters and the CMA's role, fairing card
+  NASA's SAJ name and 17 ft housing · 144 → 144. Not pushed, same reason.
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
 
 ## Sources
+
+- NASA, European Service Module (crew module adapter: electronics and umbilical connector; spacecraft adapter; three SAJ panels round a 17 ft housing): https://www.nasa.gov/reference/european-service-module/
 
 - NASA 3D Resources, SLS Block 1 model: https://github.com/nasa/NASA-3D-Resources
 - NASA SLS core stage fact sheet: https://www.nasa.gov/wp-content/uploads/2020/02/sls_core_stage_fact_sheet_04262021_508.pdf
