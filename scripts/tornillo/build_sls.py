@@ -216,9 +216,17 @@ for k in range(4):
 add('esm-engine', 0, lathe('esm_engine', [(0, 75.5), (0.48, 75.5), (0.42, 75.9), (0.2, 76.45), (0.24, 76.85), (0, 76.85)], seg=48))
 
 # Orion stage adapter: Artemis I carried ten CubeSats bolted inside it.
-for k in range(10):
-    a = TAU * k / 10
-    add('osa-cubesats', 0, box(f'cubesat{k}', 2.15 * math.cos(a), 2.15 * math.sin(a), 75.55, 0.25, 0.37, 0.24, rot=a))
+# NASA: the dispensers sit on mounting brackets in the adapter, and one more slot holds the deployment system's avionics
+# unit. Slots spread evenly here; the real layout was not found.
+for k in range(11):
+    a = TAU * (k + 0.5) / 11
+    if k < 10:
+        add('osa-cubesats', 0, box(f'cubesat{k}', 2.15 * math.cos(a), 2.15 * math.sin(a), 75.55, 0.25, 0.37, 0.24, rot=a))
+    else:
+        add('osa-avionics', 0, box('osa_avionics', 2.2 * math.cos(a), 2.2 * math.sin(a), 75.55, 0.3, 0.3, 0.2, rot=a))
+    add('osa-brackets', 0, box(f'osa_bracket{k}', 2.3 * math.cos(a), 2.3 * math.sin(a), 75.49, 0.6, 0.42, 0.06, rot=a))
+# Frangible joint at the top of the LVSA, where the core stage and adapter let go of the upper stack (size schematic).
+add('lvsa-frangible-joint', 0, lathe('lvsa_fj', [(2.52, 72.12), (2.64, 72.12), (2.64, 72.3), (2.52, 72.3), (2.52, 72.12)], seg=128))
 
 # Interim Cryogenic Propulsion Stage inside the stage adapter: LH2 tank dome, LOX tank, RL10 engine.
 add('icps-lh2', 0, lathe('icps_lh2', [(0, 71.3), (1.3, 71.45), (2.1, 71.8), (2.5, 72.3), (2.5, 75.35), (0, 75.35)], seg=64))

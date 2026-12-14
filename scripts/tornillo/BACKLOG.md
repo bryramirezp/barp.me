@@ -78,7 +78,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 ### Upper stage
 - [ ] ICPS (nozzle done; rest needs the Delta IV payload planners guide): RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
       control thrusters, avionics.
-- [ ] LVSA and frangible joint separation system; OSA with the CubeSat dispensers placed as flown.
+- [x] LVSA and frangible joint separation system; OSA with the CubeSat dispensers placed as flown. (Flown layout
+      not found: slots spread evenly. The SLS Mission Planner's Guide, ESD 30000, may have it.)
 
 ### Orion
 - [ ] European Service Module: the main engine (OMS-E), 8 auxiliary thrusters, 24 RCS thrusters, 4 propellant
@@ -120,6 +121,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   tank split out (contents unknown), cards updated with NASA and IAC figures · 96 → 98. Not ticked: helium bottles,
   hydrazine thrusters and avionics not found (Delta IV payload planners guide is over the 10 MB fetch limit). Not
   pushed, same reason.
+- 2026-12-14 09:44 · LVSA frangible joint, OSA dispenser brackets and CubeSat deployment avionics; LVSA, OSA and
+  CubeSat cards updated from NASA pages · 98 → 101. Not pushed, same reason.
 
 ## Sources
 
@@ -149,4 +152,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - IAC-18, carbon-carbon nozzle extension for RL10 (three cones, ~100 in long, 84 in exit, Sepcarb): https://iafastro.directory/iac/archive/browse/IAC-18/C4/3/43630/
 - AIAA vehicle guide, Delta (isogrid LH2 tank, monocoque LOX tank): https://aiaa.org/vehicle-guide/vehicles/delta/vehicle-design
 - Delta Cryogenic Second Stage (Wikipedia; 3.2 m LOX tank, RL10B-2 465.5 s): https://en.wikipedia.org/wiki/Delta_Cryogenic_Second_Stage
+- NASA LVSA fact sheet (Dec 2025; frangible joint at the top, ~500 s, Teledyne Brown): https://www.nasa.gov/wp-content/uploads/2026/02/sls-5641-sls-lvsa-fact-sheet-dec2025-508.pdf
+- NASA SLS secondary payloads (17 slots, avionics unit slot, brackets, vibration mitigation): https://www.nasa.gov/reference/sls-space-launch-system-secondary-payloads
+- NASA blog, all Artemis I secondary payloads installed (five-foot OSA, BioSentinel last): https://www.nasa.gov/blogs/missions/2021/10/04/all-artemis-i-secondary-payloads-installed-in-rockets-orion-stage-adapter
+- NASA, Artemis I CubeSat results (4-8 h deployment, 1,000 lb limit): https://ntrs.nasa.gov/api/citations/20230008495/downloads/Artemis%20I%20CubeSat%20Results%20and%20Future%20Options%20Conference%20Paper%202023_20230606.docx
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023
