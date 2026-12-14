@@ -27,6 +27,34 @@ export const GROUPS: Record<Group, Text> = {
   boosters: { en: 'Solid rocket boosters', es: 'Propulsores sólidos' },
 };
 
+
+// Sub-groups for the longer groups in the parts list: each starts at the part named and runs to the next one, in
+// PARTS order.
+export const SUBGROUPS: Partial<Record<Group, { start: string; name: Text }[]>> = {
+  orion: [
+    { start: 'ogive', name: { en: 'Crew module', es: 'Módulo de tripulación' } },
+    { start: 'esm-fairing', name: { en: 'Service module', es: 'Módulo de servicio' } },
+  ],
+  core: [
+    { start: 'core-fwd-skirt', name: { en: 'Tanks, skirt and intertank', es: 'Tanques, faldón e intertanque' } },
+    { start: 'core-engine-section', name: { en: 'Engine section', es: 'Sección de motores' } },
+    { start: 'lox-feedline', name: { en: 'Propellant feed', es: 'Alimentación de propelente' } },
+    { start: 'press-line', name: { en: 'Outside lines and fittings', es: 'Líneas y herrajes exteriores' } },
+  ],
+  engines: [
+    { start: 'rs25-nozzle', name: { en: 'Nozzle and plumbing', es: 'Tobera y conductos' } },
+    { start: 'rs25-mcc', name: { en: 'Combustion chamber', es: 'Cámara de combustión' } },
+    { start: 'rs25-fuel-preburner', name: { en: 'Preburners and turbopumps', es: 'Prequemadores y turbobombas' } },
+    { start: 'rs25-valves', name: { en: 'Valves and control', es: 'Válvulas y control' } },
+  ],
+  boosters: [
+    { start: 'srb-nose', name: { en: 'Case and skirts', es: 'Carcasa y faldones' } },
+    { start: 'srb-igniter', name: { en: 'Inside the motor', es: 'Dentro del motor' } },
+    { start: 'srb-aft-skirt', name: { en: 'Nozzle and steering', es: 'Tobera y dirección' } },
+    { start: 'srb-aft-bsm', name: { en: 'Separation and attachments', es: 'Separación y anclajes' } },
+  ],
+};
+
 const f = (en: string, es: string): Text => ({ en, es });
 const fact = (ken: string, kes: string, ven: string, ves: string = ven): [Text, Text] => [f(ken, kes), f(ven, ves)];
 

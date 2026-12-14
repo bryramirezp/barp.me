@@ -90,8 +90,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       valves, the jettison motor's 4 nozzles. Check heights against NASA/Northrop figures.
 
 ### Viewer
-- [ ] Parts list search and sub-groups once the list passes about 90 parts. (Search added 14 Dec, unverified in a
-      browser; sub-groups left.)
+- [ ] Parts list search and sub-groups once the list passes about 90 parts. (Search and sub-groups added 14 Dec, both
+      unverified in a browser: tick once checked.)
 - [ ] Next-level breakdowns (turbopump rotors, main injector, ASI and chamber liner done; nozzle tubes and preburner injectors left): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
       nozzle tubes as a pattern.
 
@@ -145,6 +145,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 11:20 · RS-25 chamber, next level: liner with its ~390 cooling channels as ribs, main injector (faceplate
   and 420 elements in rings, count schematic: no NASA count found, NTRS scans have no text layer), augmented spark
   igniter at its centre · 119 → 122. About copy now about 1 million triangles, 3.7 MB. Not pushed, same reason.
+- 2026-12-14 11:22 · Parts list sub-groups: Orion, core, engines and boosters split under small headings (SUBGROUPS in
+  parts.ts, each starting at a part id); search hides empty headings · 122 → 122. Not tried in a browser: check
+  headings, search ("valv") and the Spanish list next session. Not pushed, same reason.
 
 ## Sources
 

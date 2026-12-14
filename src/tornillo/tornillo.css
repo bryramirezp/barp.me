@@ -85,6 +85,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .parts ol button[aria-current='true'] { background: rgba(237, 78, 34, 0.16); color: var(--ink); }
 .parts ol .mono { font-size: 11px; color: var(--faint); }
 .parts ol .count { margin-left: auto; color: var(--muted); }
+.parts ol .sub { margin: 10px 0 2px 6px; font-size: 10px; color: var(--faint); }
 
 /* Bottom controls */
 .dock { position: fixed; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px;

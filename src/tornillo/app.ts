@@ -9,7 +9,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { PARTS, PART_BY_ID, GROUPS, type Part, type Finish, type Group } from './parts.ts';
+import { PARTS, PART_BY_ID, GROUPS, SUBGROUPS, type Part, type Finish, type Group } from './parts.ts';
 import { STRINGS, fill, metres, type Lang, type StringKey } from './i18n.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -379,7 +379,16 @@ function renderList() {
       head.className = 'eyebrow';
       head.textContent = GROUPS[g][lang];
       const ol = document.createElement('ol');
+      const subs = new Map((SUBGROUPS[g] ?? []).map((s) => [s.start, s.name]));
       for (const part of PARTS.filter((p) => p.group === g)) {
+        const sub = subs.get(part.id);
+        if (sub) {
+          const h = document.createElement('li');
+          h.className = 'eyebrow sub';
+          h.setAttribute('role', 'presentation');
+          h.textContent = sub[lang];
+          ol.append(h);
+        }
         const li = document.createElement('li');
         const b = document.createElement('button');
         b.type = 'button';
@@ -406,13 +415,19 @@ function filterList() {
   const words = fold(search.value).split(/\s+/).filter(Boolean);
   for (const section of list.children) {
     let shown = 0;
-    for (const b of section.querySelectorAll<HTMLButtonElement>('button[data-part]')) {
+    let sub: HTMLElement | null = null;
+    let subShown = 0;
+    const closeSub = () => { if (sub) sub.hidden = subShown === 0; };
+    for (const li of section.querySelectorAll<HTMLElement>('ol > li')) {
+      const b = li.querySelector<HTMLButtonElement>('button[data-part]');
+      if (!b) { closeSub(); sub = li; subShown = 0; continue; }
       const part = PART_BY_ID.get(b.dataset.part!)!;
       const text = fold(`${part.name.en} ${part.name.es} ${part.id}`);
       const hit = words.every((w) => text.includes(w));
-      b.parentElement!.hidden = !hit;
-      if (hit) shown++;
+      li.hidden = !hit;
+      if (hit) { shown++; subShown++; }
     }
+    closeSub();
     (section as HTMLElement).hidden = shown === 0;
   }
 }
