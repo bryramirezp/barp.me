@@ -232,7 +232,7 @@ loader.load(
     controls.target.copy(home.target);
     camera.position.copy(home.position);
     document.body.dataset.ready = '';
-    openFromHash();
+    if (!applyLinkState()) openFromHash();
   },
   (event) => {
     if (event.total) status.textContent = fill(t('loading'), { p: `${Math.round((event.loaded / event.total) * 100)} %` });
@@ -552,6 +552,67 @@ $('#unhide').addEventListener('click', () => {
   paint();
 });
 
+// ---------- a link to this view ----------
+
+// "Link" copies a URL that brings back the camera, the pull-apart, the cut, x-ray and the hidden parts; the picked
+// part stays in the hash as before (#id or #id.n).
+const round = (n: number) => String(Math.round(n * 100) / 100);
+function linkUrl() {
+  const q = new URLSearchParams();
+  q.set('v', [...controls.target.toArray(), ...camera.position.toArray()].map(round).join(','));
+  if (explode > 0) q.set('a', round(explode));
+  if (cutOn) q.set('cut', [cutAxis, cutPos.toFixed(3), cutFlip ? 1 : 0].join(','));
+  if (xray) q.set('x', '1');
+  if (hiddenParts.size) q.set('hide', [...hiddenParts].join(','));
+  const hash = selected ? `#${selected.part.id}${selected.inst ? `.${selected.inst + 1}` : ''}` : '';
+  return `${location.origin}${location.pathname}?${q.toString().replace(/%2C/g, ',')}${hash}`;
+}
+
+/** Restore a view from the link's query. Returns false when the URL carries no view. */
+function applyLinkState() {
+  const q = new URLSearchParams(location.search);
+  const v = (q.get('v') ?? '').split(',').map(Number);
+  if (v.length !== 6 || v.some((n) => !Number.isFinite(n))) return false;
+  const a = THREE.MathUtils.clamp(Number(q.get('a') ?? 0) || 0, 0, 1);
+  if (a > 0) {
+    explode = a;
+    slider.value = String(a);
+    applyExplode();
+  }
+  for (const id of (q.get('hide') ?? '').split(',')) if (byPart.has(id)) setHidden(id, true);
+  if (q.get('x') === '1') setXray(true);
+  const [axis, pos, flip] = (q.get('cut') ?? '').split(',');
+  if (axis === 'h' || axis === 'v') {
+    cutAxis = axis;
+    cutPos = THREE.MathUtils.clamp(Number(pos) || 0.5, 0, 1);
+    cutFlip = flip === '1';
+    setCut(true);
+  }
+  const m = /^#([\w-]+)(?:\.(\d+))?$/.exec(location.hash);
+  const parts = m ? byPart.get(m[1]) : undefined;
+  if (parts) select(parts[Math.min(parts.length - 1, Math.max(0, Number(m![2] ?? 1) - 1))]);
+  tween = null;
+  controls.target.set(v[0], v[1], v[2]);
+  camera.position.set(v[3], v[4], v[5]);
+  paint();
+  return true;
+}
+
+let linkTimer = 0;
+$('#link').addEventListener('click', async () => {
+  const url = linkUrl();
+  const b = $('#link');
+  try {
+    await navigator.clipboard.writeText(url);
+    b.textContent = t('linkCopied');
+  } catch {
+    history.replaceState(null, '', url);
+    b.textContent = t('linkInBar');
+  }
+  clearTimeout(linkTimer);
+  linkTimer = window.setTimeout(() => (b.textContent = t('link')), 1800);
+});
+
 // ---------- the list of parts ----------
 
 const list = $('#parts-list');
@@ -755,6 +816,7 @@ function applyLanguage() {
   $('#language').textContent = t('language');
   $('#cut').title = t('cutTip');
   $('#xray').title = t('xrayTip');
+  $('#link').title = t('linkTip');
   renderCard();
   renderList();
 }
