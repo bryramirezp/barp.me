@@ -134,7 +134,7 @@ export const PARTS: Part[] = [
     name: f('Crew module', 'Módulo de tripulación'),
     text: f('The capsule where the astronauts ride, and the only part of the whole stack that comes back to Earth. Its pressure vessel is seven large aluminium alloy pieces joined by friction-stir welding: seven welds, down from the 33 of the first designs, which saved about 320 kg. The back shell is covered by about 1,300 tiles of AETB-8 silica fibre, on average 20 × 20 cm, much like the Space Shuttle’s, with a toughened coating. In the model the shell is one smooth shape.',
       'La cápsula donde viajan los astronautas, y la única parte de todo el cohete que vuelve a la Tierra. Su recipiente a presión son siete grandes piezas de aleación de aluminio unidas por soldadura por fricción-agitación: siete soldaduras, frente a las 33 de los primeros diseños, lo que ahorró unos 320 kg. El casco trasero lo cubren unas 1300 losetas de fibra de sílice AETB-8, de 20 × 20 cm de media, parecidas a las del transbordador, con un recubrimiento endurecido. En el modelo el casco es una sola forma lisa.'),
-    facts: [fact('Diameter', 'Diámetro', '5 m (16.5 ft)', '5 m'), fact('Back shell tiles', 'Losetas del casco trasero', 'about 1,300, AETB-8', 'unas 1300, AETB-8'), fact('Pressure vessel welds', 'Soldaduras del recipiente a presión', '7 (friction-stir)', '7 (fricción-agitación)'), fact('Crew', 'Tripulación', 'up to 4', 'hasta 4'), fact('Habitable volume', 'Volumen habitable', 'about 9 m³', 'unos 9 m³'), fact('Built by', 'Fabricante', 'Lockheed Martin')],
+    facts: [fact('Diameter', 'Diámetro', '5 m (16.5 ft)', '5 m'), fact('Back shell tiles', 'Losetas del casco trasero', 'about 1,300, AETB-8', 'unas 1300, AETB-8'), fact('Pressure vessel welds', 'Soldaduras del recipiente a presión', '7 (friction-stir)', '7 (fricción-agitación)'), fact('Height', 'Altura', '3.35 m (11 ft); about 3.5 m in the model', '3,35 m; unos 3,5 m en el modelo'), fact('Mass at liftoff', 'Masa al despegue', '10,387 kg', '10 387 kg'), fact('Crew', 'Tripulación', 'up to 4', 'hasta 4'), fact('Habitable volume', 'Volumen habitable', 'about 9 m³ (19.6 m³ pressurized)', 'unos 9 m³ (19,6 m³ presurizados)'), fact('Built by', 'Fabricante', 'Lockheed Martin')],
   },
   {
     id: 'cm-docking-tunnel', group: 'orion', finish: 'metal', source: 'rebuilt',
@@ -224,14 +224,14 @@ export const PARTS: Part[] = [
     name: f('Service module fairing', 'Carenado del módulo de servicio'),
     text: f('Three panels that protect the service module and its folded solar wings during the climb, then fall away once the air is thin.',
       'Tres paneles que protegen el módulo de servicio y sus alas solares plegadas durante el ascenso, y se sueltan cuando el aire ya es tenue.'),
-    facts: [fact('Panels', 'Paneles', '3')],
+    facts: [fact('Panels', 'Paneles', '3'), fact('Mass', 'Masa', '454 kg (1,000 lb)', '454 kg')],
   },
   {
     id: 'esm-body', group: 'orion', finish: 'gold', source: 'rebuilt',
     name: f('European Service Module', 'Módulo de Servicio Europeo'),
     text: f('Orion’s power plant: it carries the propellant, water, oxygen and nitrogen, keeps the capsule at the right temperature and pushes it to the Moon and back.',
       'La planta de energía de Orion: lleva el propelente, el agua, el oxígeno y el nitrógeno, mantiene la cápsula a la temperatura correcta y la empuja a la Luna y de vuelta.'),
-    facts: [fact('Engines', 'Motores', '33 (1 main, 8 auxiliary, 24 attitude)', '33 (1 principal, 8 auxiliares, 24 de actitud)'), fact('Built by', 'Fabricante', 'Airbus, for ESA', 'Airbus, para la ESA'), fact('Cabling', 'Cableado', 'over 11 km', 'más de 11 km')],
+    facts: [fact('Engines', 'Motores', '33 (1 main, 8 auxiliary, 24 attitude)', '33 (1 principal, 8 auxiliares, 24 de actitud)'), fact('Built by', 'Fabricante', 'Airbus, for ESA', 'Airbus, para la ESA'), fact('Cabling', 'Cableado', 'over 11 km', 'más de 11 km'), fact('Height', 'Altura', '4.79 m (15.7 ft); 4.1 m body in the model', '4,79 m; 4,1 m de cuerpo en el modelo'), fact('Mass at liftoff', 'Masa al despegue', '15,604 kg', '15 604 kg')],
   },
   {
     id: 'esm-structure', group: 'orion', finish: 'metal', source: 'rebuilt',
@@ -245,7 +245,7 @@ export const PARTS: Part[] = [
     name: f('Solar array wings', 'Alas solares'),
     text: f('Four wings of three panels each, folded against the service module for launch. In space they open into an X about 19 m across, a layout inherited from ESA’s ATV cargo ship, and each one turns on two axes to follow the Sun. Gallium arsenide triple-junction cells give about 11.2 kW at 120 V. The panels’ folding here is schematic.',
       'Cuatro alas de tres paneles cada una, plegadas contra el módulo de servicio para el lanzamiento. En el espacio se abren en una X de unos 19 m, una disposición heredada del carguero ATV de la ESA, y cada una gira en dos ejes para seguir al Sol. Celdas de arseniuro de galio de triple unión dan unos 11,2 kW a 120 V. El plegado de los paneles aquí es esquemático.'),
-    facts: [fact('Wings', 'Alas', '4 × 3 panels', '4 × 3 paneles'), fact('Panel', 'Panel', '2.13 × 1.92 m', '2,13 × 1,92 m'), fact('Wing length', 'Largo del ala', '7.375 m', '7,375 m'), fact('Span, open', 'Envergadura abierta', 'about 19 m', 'unos 19 m'), fact('Power', 'Potencia', '11.2 kW')],
+    facts: [fact('Wings', 'Alas', '4 × 3 panels', '4 × 3 paneles'), fact('Solar cells', 'Celdas solares', 'about 15,000', 'unas 15 000'), fact('Panel', 'Panel', '2.13 × 1.92 m', '2,13 × 1,92 m'), fact('Wing length', 'Largo del ala', '7.375 m', '7,375 m'), fact('Span, open', 'Envergadura abierta', 'about 19 m', 'unos 19 m'), fact('Power', 'Potencia', '11.2 kW')],
   },
   {
     id: 'esm-engine', group: 'orion', finish: 'nozzle', source: 'rebuilt',

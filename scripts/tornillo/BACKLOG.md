@@ -233,9 +233,12 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   stage's pressurization (hydrogen bleed for LH2, helium for LOX, 4,500 psi COPVs), boil-off settling thrusters and
   the 5 m stage's longer LOX tank, all now on the cards. Still no place or count for the ICPS's own bottles or
   thrusters (the parts list's columns come out scrambled), nothing modelled · 136 → 136. Not pushed, same reason.
-- 2026-12-14 15:35 · Crew module cards from NASA's crew module page: ~1,300 AETB-8 back shell tiles (8 x 8 in), seven
+- 2026-12-14 15:32 · Crew module cards from NASA's crew module page: ~1,300 AETB-8 back shell tiles (8 x 8 in), seven
   friction-stir welds in the pressure vessel (33 originally), 186 Avcoat blocks on the heat shield · 136 → 136.
   Not pushed, same reason. Next idea: the back shell tiles and the heat shield's 186 blocks as patterns.
+- 2026-12-14 15:38 · Orion cards from NASA's "Orion by the Numbers" (2026): crew module 3.35 m tall (about 3.5 m in the
+  model), 10,387 kg; service module 4.79 m (4.1 m body in the model), 15,604 kg; fairings 454 kg; about 15,000 solar
+  cells · 136 → 136. Not pushed, same reason.
 
 ## Sources
 
@@ -293,3 +296,5 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA SLS Reference Guide 2022, industry partners (ARDE: Orion nitrox tank, five helium COPVs for the flotation system): https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf
 - NASA, SLS intertank (eight panels joined by 7,500 bolts; walls too thick to weld): https://www.nasa.gov/image-article/sls-intertank/
 - ULA, Delta IV Launch Services User's Guide (June 2013; DCSS pressurization, settling thrusters, 4,500 psi helium COPVs, 5 m LOX tank 0.5 m longer): https://www.ulalaunch.com/docs/default-source/rockets/delta-iv-user's-guide.pdf
+- NASA, Orion crew module (1,300 AETB-8 back shell tiles, seven friction-stir welds, 186 Avcoat blocks): https://www.nasa.gov/reference/crew-module/
+- NASA, Orion by the Numbers (2026; module heights and masses, 15,000 solar cells, fairings 454 kg): https://www.nasa.gov/wp-content/uploads/2026/01/orion-by-the-numbers-2026b.pdf
