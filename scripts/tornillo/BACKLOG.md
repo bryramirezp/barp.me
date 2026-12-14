@@ -16,7 +16,7 @@ From 22:00 on 13 Dec 2026 to 22:00 on 14 Dec 2026 an agent loop works through th
 3. **Model.**
    - **Where the code lives:** `scripts/tornillo/build_sls.py`. Prefer splitting NASA's own meshes, which can be
      found by their chain in `.tornillo-cache/dump.json`. Rebuild only what NASA's model lacks, from published
-     dimensions. Hidden parts are fine: pull-apart and "show alone" reach them.
+     dimensions. Hidden parts are fine: Hide, Cut, X-ray and "show alone" reach them.
    - **Rebuild with:** `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b .tornillo-cache/sls.blend
      --python scripts/tornillo/build_sls.py -- public/tornillo/sls.glb`.
    - **Check placement:** render with `.tornillo-cache/tools/engine2.py` or `check.py`. Parts must sit where they
@@ -24,15 +24,16 @@ From 22:00 on 13 Dec 2026 to 22:00 on 14 Dec 2026 an agent loop works through th
    - **Keep within budget:** the GLB stays under about 6 MB and 1.5 million triangles. Lower `MAX_TRIS` for small
      parts if needed.
 4. **Cards.** Write the cards in `src/tornillo/parts.ts` in English and Spanish, each with its `source` (nasa,
-   rebuilt or mixed) and facts. If the part should move when the rocket is pulled apart, add it to the offsets in
-   `src/tornillo/app.ts`.
+   rebuilt or mixed) and facts. If the new part is an outer shell, add its id to `SHELLS` in `src/tornillo/app.ts` so
+   x-ray sees through it. (Pull-apart was removed on 14 Dec at the user's request: no offsets any more.)
 5. **Copy.** Update the part count wherever the copy states it: `src/tornillo/i18n.ts` lede,
    `src/pages/tornillo.astro` (description, button, About) and the Work card in `src/pages/index.astro`. Also
    update the triangle count in About.
 6. **Verify.**
    - **Build:** `npx astro check` must report 0 errors, then run `npm run build`.
    - **Browser:** open http://localhost:4330/tornillo/ (the barp-preview server). Load a new part by its hash. The
-     card must open, the console must show no errors, pull-apart must look right, and the Spanish card must read well.
+     card must open, the console must show no errors, the part must sit right (check with Hide, Cut and X-ray), and the
+     Spanish card must read well.
 7. **Ship.** Commit on main with a message saying what was added. Push only if step 6 passed. Vercel deploys main
    to barp.me.
 8. **Log.** Tick the item here, add a line under "Log" (time, what, parts before → after) and commit that with the
@@ -290,6 +291,9 @@ are built only when the user asks in a live session; any item added here stays o
   20 cm in rows up the cone, clear of windows, hatch and thrusters (NASA: about 1,300, 8 x 8 in on average; layouts not
   published). Crew module shell now gray under its silver tiles; tiles join x-ray. About copy: 1.2 million triangles,
   4.5 MB. Checked in the browser (both cards by hash, pulled apart, Spanish, no console errors) · 136 → 138.
+- 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
+  gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
+  Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
 
 ## Sources
 
