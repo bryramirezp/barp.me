@@ -98,6 +98,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       through the GOX control valve. Coil modelled (size schematic). POGO accumulator added 19:42 from Wikipedia's RS-25
       article (just upstream of the HPOTP, no membrane, helium and GOX charge, baffles; size not found, schematic).
 
+- [x] ESM solar array drives (added 14 Dec): ESA's power page gives the two-axis SADM (inner -35/+25 degrees, outer
+      360), power through the rotating joints, SADE electronics. One per wing at its root, place and size schematic.
+      Not found: builder, mounting, hinges, launch hold-downs.
+
 ### Upper stage
 - [ ] ICPS (nozzle done; rest needs the Delta IV payload planners guide): RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
       control thrusters, avionics.
@@ -365,6 +369,9 @@ are built only when the user asks in a live session; any item added here stays o
   citing Rocketdyne's SSME orientation; size schematic); heat exchanger card now says where its gas goes (LOX tank
   pressurisation and the accumulator) · 145 → 146. Not pushed, same reason (astro check 0 errors, build OK, GLB ids
   match the 146 cards, placement checked in a Blender render).
+- 2026-12-14 19:49 · ESM solar array drive mechanisms, one at each folded wing's root (ESA power page; place and size
+  schematic) · 146 → 147. Not pushed, same reason (astro check 0 errors, build OK, GLB ids match the 147 cards,
+  placement checked in a Blender render).
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
@@ -407,7 +414,7 @@ are built only when the user asks in a live session; any item added here stays o
 - NASA blog, all Artemis I secondary payloads installed (five-foot OSA, BioSentinel last): https://www.nasa.gov/blogs/missions/2021/10/04/all-artemis-i-secondary-payloads-installed-in-rockets-orion-stage-adapter
 - NASA, Artemis I CubeSat results (4-8 h deployment, 1,000 lb limit): https://ntrs.nasa.gov/api/citations/20230008495/downloads/Artemis%20I%20CubeSat%20Results%20and%20Future%20Options%20Conference%20Paper%202023_20230606.docx
 - ESA, European Service Module (Airbus, 4 m long, 19 m span): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module
-- ESA, ESM power (4 wings x 3 panels, 2130 x 1920 mm, 7375 mm, 11.2 kW, 120 V): https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/moon/artemis/european-service-module-power
+- ESA, ESM power (4 wings x 3 panels, 2130 x 1920 mm, 7375 mm, 11.2 kW, 120 V; two-axis SADM, SADE, PCDU): https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/moon/artemis/european-service-module-power
 - ESA, ESM propulsion (OMS-E, 8 x 490 N R-4D-11, 24 x 220 N in 6 pods, 4 x 2000 L tanks at 25 bar, 1,154 x 2,542 mm; two high-pressure helium tanks): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion
 - NASA, Orion fun facts (11 parachutes and their diameters): https://www.nasa.gov/reference/orion-fun-facts/
 - NASA, Orion crew module (12 RCS thrusters, windows and hatch in the cone, docking tunnel): https://www.nasa.gov/reference/crew-module/

@@ -639,6 +639,16 @@ def pipe(name, pts, r, seg=20):
     return parts
 
 
+# Solar array drive mechanisms (ESA): each wing turns on two axes, the inner one through -35 to +25 degrees, the outer
+# one all the way round, with power passing through the rotating joints. One per wing at its root; place and size
+# schematic.
+for k in range(4):
+    a = TAU * (k + 0.5) / 4
+    add('esm-sadm', k, box(f'esm_sadm_plate{k}', 2.02 * math.cos(a), 2.02 * math.sin(a), 77.3, 0.04, 0.26, 0.26, rot=a))
+    for o in pipe(f'esm_sadm{k}', [(2.04 * math.cos(a), 2.04 * math.sin(a), 77.43), (2.2 * math.cos(a), 2.2 * math.sin(a), 77.43)], 0.08, seg=20):
+        add('esm-sadm', k, o)
+
+
 # Propellant feed in the engine section (hidden). The hydrogen leaves the aft dome through a manifold at its low
 # point and runs to each engine in its own line; the two oxygen downcomers each split in two. Every engine line
 # carries a prevalve. Lines end on the low-pressure pump inlets; routing and pipe sizes are schematic.

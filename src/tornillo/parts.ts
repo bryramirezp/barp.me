@@ -283,6 +283,13 @@ export const PARTS: Part[] = [
     facts: [fact('Wings', 'Alas', '4 × 3 panels', '4 × 3 paneles'), fact('Solar cells', 'Celdas solares', 'about 15,000', 'unas 15 000'), fact('Panel', 'Panel', '2.13 × 1.92 m', '2,13 × 1,92 m'), fact('Wing length', 'Largo del ala', '7.375 m', '7,375 m'), fact('Span, open', 'Envergadura abierta', 'about 19 m', 'unos 19 m'), fact('Power', 'Potencia', '11.2 kW')],
   },
   {
+    id: 'esm-sadm', group: 'orion', finish: 'metal', source: 'rebuilt',
+    name: f('Solar array drives', 'Mecanismos de orientación de las alas'),
+    text: f('Each solar wing points at the Sun through ESA\'s two-axis Solar Array Drive Mechanism: the inner axis swivels between -35 and +25 degrees, the outer one turns all the way round. The power from the panels passes through the rotating joints, and the drives answer to the Solar Array Drive Electronics. One at each wing\'s root here; their place and size are schematic.',
+      'Cada ala solar se orienta al Sol con el mecanismo de orientación de dos ejes de la ESA (SADM): el eje interior gira entre -35 y +25 grados y el exterior da la vuelta completa. La energía de los paneles pasa por las juntas giratorias, y los mecanismos obedecen a la electrónica de orientación de los paneles (SADE). Aquí hay uno en la raíz de cada ala; su ubicación y tamaño son esquemáticos.'),
+    facts: [fact('Axes', 'Ejes', '2'), fact('Inner axis', 'Eje interior', '-35° to +25°', '-35° a +25°'), fact('Outer axis', 'Eje exterior', '0° to 360°', '0° a 360°')],
+  },
+  {
     id: 'esm-engine', group: 'orion', finish: 'nozzle', source: 'rebuilt',
     name: f('Orion main engine', 'Motor principal de Orion'),
     text: f('A Space Shuttle orbital manoeuvring engine, refurbished. It made the burns that put Orion into lunar orbit and brought it home.',
