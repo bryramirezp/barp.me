@@ -86,7 +86,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       tanks, the 4 solar array wings (3 panels each) as stowed, the spacecraft adapter.
 - [ ] Crew module (forward bay, chutes and RCS done; windows, side hatch, seats left): forward bay (parachutes: 2 drogue, 3 pilot, 3 main; the docking hatch), 12 RCS thrusters,
       windows, side hatch, 4 seats inside.
-- [ ] Launch abort system detail: the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
+- [ ] Launch abort system detail (ACM valves and jettison nozzles split; heights still unchecked): the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
       valves, the jettison motor's 4 nozzles. Check heights against NASA/Northrop figures.
 
 ### Viewer
@@ -130,6 +130,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 09:56 · Crew module, part 1: docking tunnel, the eleven parachutes in four parts (3 forward bay cover,
   2 drogue, 3 pilot, 3 main) and 12 RCS thrusters (packs and places schematic) · 104 → 110. Windows, side hatch and
   seats left: no counts or sizes found yet. Not pushed, same reason.
+- 2026-12-14 09:59 · LAS: attitude control valves and jettison motor nozzles as their own parts (NASA: 8 valves,
+  ~30 s burn) · 110 → 112. LAS and motor heights: no NASA/Northrop figure found. Not pushed, same reason.
 
 ## Sources
 

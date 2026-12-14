@@ -196,12 +196,12 @@ for k in range(4):
     a = TAU * (k + 0.5) / 4
     noz = lathe(f'las_jet_noz{k}', [(0, 0), (0.07, 0), (0.12, -0.28), (0.0, -0.28)], seg=24)
     noz.matrix_world = Matrix.Translation((0.46 * math.cos(a), 0.46 * math.sin(a), 92.55)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(-0.6, 4, 'Y')
-    add('las-jettison-motor', 0, noz)
+    add('las-jettison-nozzles', 0, noz)
 add('las-acm', 0, lathe('las_acm', [(0, 92.7), (0.46, 92.7), (0.46, 93.3), (0.5, 93.35), (0.5, 93.75), (0.46, 93.8), (0.46, 94.1), (0, 94.1)], seg=64))
 for k in range(8):
     a = TAU * k / 8
-    add('las-acm', 0, lathe(f'las_acm_port{k}', [(0, 0), (0.07, 0), (0.07, 0.06), (0, 0.06)], seg=16))
-    groups[('las-acm', 0)][-1].matrix_world = Matrix.Translation((0.5 * math.cos(a), 0.5 * math.sin(a), 93.55)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+    add('las-acm-valves', 0, lathe(f'las_acm_port{k}', [(0, 0), (0.07, 0), (0.07, 0.06), (0, 0.06)], seg=16))
+    groups[('las-acm-valves', 0)][-1].matrix_world = Matrix.Translation((0.5 * math.cos(a), 0.5 * math.sin(a), 93.55)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
 add('las-nose', 0, lathe('las_nose', [(0, 94.1), (0.46, 94.1), (0.43, 94.5), (0.33, 94.95), (0.18, 95.3), (0.05, 95.5), (0, 95.52)], seg=64))
 
 # Orion crew module and heat shield, under the ogive fairing.

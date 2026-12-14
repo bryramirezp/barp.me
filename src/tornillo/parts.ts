@@ -46,11 +46,25 @@ export const PARTS: Part[] = [
     facts: [fact('Thrust', 'Empuje', 'up to 7,000 lbf (31 kN), in any direction', 'hasta 31 kN (7000 lbf), en cualquier dirección'), fact('Valves', 'Válvulas', '8'), fact('Built by', 'Fabricante', 'Northrop Grumman')],
   },
   {
+    id: 'las-acm-valves', group: 'las', finish: 'gray', source: 'rebuilt',
+    name: f('Attitude control valves', 'Válvulas de control de actitud'),
+    text: f('Eight equally spaced valves around the attitude control motor. The motor is a solid-propellant gas generator; opening and closing these valves sends its gas out in any combination of directions, for up to 7,000 lbf of steering thrust over about 30 seconds. Valve size here is schematic.',
+      'Ocho válvulas repartidas por igual alrededor del motor de control de actitud. El motor es un generador de gas de propelente sólido; abriendo y cerrando estas válvulas su gas sale en cualquier combinación de direcciones, con hasta 31 kN de empuje de dirección durante unos 30 segundos. El tamaño de las válvulas aquí es esquemático.'),
+    facts: [fact('Valves', 'Válvulas', '8'), fact('Burn', 'Encendido', 'about 30 s', 'unos 30 s')],
+  },
+  {
     id: 'las-jettison-motor', group: 'las', finish: 'gray', source: 'rebuilt',
     name: f('Jettison motor', 'Motor de eyección'),
     text: f('Pulls the whole abort system away from Orion once it is no longer needed. It is the only abort-system motor that fires on every flight, Artemis I included.',
       'Separa todo el sistema de escape de Orion cuando ya no se necesita. Es el único motor del sistema que se enciende en todos los vuelos, también en Artemis I.'),
     facts: [fact('Built by', 'Fabricante', 'Aerojet Rocketdyne')],
+  },
+  {
+    id: 'las-jettison-nozzles', group: 'las', finish: 'dark', source: 'rebuilt',
+    name: f('Jettison motor nozzles', 'Toberas del motor de eyección'),
+    text: f('Four nozzles angled outward from the jettison motor, which pull the abort system up and away from Orion before the parachutes open after an abort, and on every normal flight once the tower is no longer needed. Their angle here is schematic.',
+      'Cuatro toberas inclinadas hacia afuera desde el motor de eyección, que alejan el sistema de escape de Orion antes de que se abran los paracaídas tras un escape, y en cada vuelo normal cuando la torre ya no se necesita. Su ángulo aquí es esquemático.'),
+    facts: [fact('Nozzles', 'Toberas', '4')],
   },
   {
     id: 'las-abort-nozzles', group: 'las', finish: 'dark', source: 'nasa',
