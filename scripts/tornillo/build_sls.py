@@ -290,6 +290,50 @@ for k, sgn in enumerate((-1, 1)):
     run.matrix_world = Matrix.Translation((0, y_in, 47.4)) @ Matrix.Rotation(-sgn * math.pi / 2, 4, 'X')
     add('lox-outlets', k, run)
     add('lox-outlets', k, lathe(f'lox_out_elbow{k}', [(0, 47.2), (0.26, 47.2), (0.26, 47.62), (0, 47.62)], cx=0, cy=y_in, seg=24))
+
+
+def pipe(name, pts, r, seg=20):
+    """Straight runs between points, with a ball at each bend so the elbows close."""
+    parts = []
+    for k, (a, b) in enumerate(zip(pts, pts[1:])):
+        a, b = Vector(a), Vector(b)
+        run = lathe(f'{name}_{k}', cyl(r, 0, (b - a).length), seg=seg)
+        run.matrix_world = Matrix.Translation(a) @ Vector((0, 0, 1)).rotation_difference(b - a).to_matrix().to_4x4()
+        parts.append(run)
+    for k, p in enumerate(pts[1:-1]):
+        ring = [(r * math.sin(t), p[2] - r * math.cos(t)) for t in (math.pi * i / 8 for i in range(9))]
+        parts.append(lathe(f'{name}_bend{k}', ring, cx=p[0], cy=p[1], seg=seg))
+    return parts
+
+
+# Propellant feed in the engine section (hidden). The hydrogen leaves the aft dome through a manifold at its low
+# point and runs to each engine in its own line; the two oxygen downcomers each split in two. Every engine line
+# carries a prevalve. Lines end on the low-pressure pump inlets; routing and pipe sizes are schematic.
+def lp_inlet(i, ang):
+    x, y = engine_xy[i]
+    out = math.atan2(y, x)
+    return x + 0.92 * math.cos(out + ang), y + 0.92 * math.sin(out + ang)
+
+
+add('lh2-aft-manifold', 0, lathe('lh2_manifold', [(0, 8.62), (0.2, 8.62), (0.3, 8.7), (0.3, 9.6), (0.42, 9.8), (0.42, 10.25), (0, 10.25)], seg=40))
+for i in engine_xy:
+    fx, fy = lp_inlet(i, 0.8)
+    a = math.atan2(fy, fx)
+    for o in pipe(f'lh2_feed{i}', [(0.3 * math.cos(a), 0.3 * math.sin(a), 8.8), (fx, fy, 8.8), (fx, fy, 5.15)], 0.1):
+        add('lh2-engine-feedlines', i, o)
+    add('lh2-prevalves', i, lathe(f'lh2_prevalve{i}', [(0, 6.2), (0.13, 6.2), (0.17, 6.28), (0.17, 6.52), (0.13, 6.6), (0, 6.6)], cx=fx, cy=fy, seg=24))
+    add('lh2-prevalves', i, box(f'lh2_prevalve_act{i}', fx + 0.22 * math.cos(a), fy + 0.22 * math.sin(a), 6.3, 0.18, 0.14, 0.2, rot=a))
+    ox, oy = lp_inlet(i, -0.8)
+    yd = 4.67 if oy > 0 else -4.50  # the downcomer on this engine's side
+    tee = (0, math.copysign(3.5, yd), 10.6)
+    route = [tee, (ox, oy, 10.6), (ox, oy, 5.1)]
+    if ox > 0:  # the downcomer's turn into the engine section goes with the line on the +x side
+        route = [(0, yd, 11.8), (0, yd, 10.6)] + route
+    for o in pipe(f'lox_feed{i}', route, 0.11):
+        add('lox-engine-feedlines', i, o)
+    add('lox-prevalves', i, lathe(f'lox_prevalve{i}', [(0, 6.2), (0.14, 6.2), (0.18, 6.28), (0.18, 6.52), (0.14, 6.6), (0, 6.6)], cx=ox, cy=oy, seg=24))
+    b = math.atan2(oy, ox)
+    add('lox-prevalves', i, box(f'lox_prevalve_act{i}', ox + 0.23 * math.cos(b), oy + 0.23 * math.sin(b), 6.3, 0.18, 0.14, 0.2, rot=b))
 add('core-fwd-skirt', 0, lathe('fwd_skirt', [(CORE_R, 61.0), (CORE_R, 64.1)], ridges=96, ridge=0.025))
 
 # RS-25 above the nozzle (top at z 4.09, r 0.34), hidden inside the boattail: sizes from published figures

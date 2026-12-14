@@ -49,7 +49,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       against NASA's core-stage figures.
 - [x] Core stage, hidden structure: tanks as barrels (5 LH2, 2 LOX), the four domes, LOX outlets, intertank thrust
       beam; the LOX feedline pipes (NASA's model had only their clamps and fairings).
-- [ ] LOX anti-vortex baffles and the LH2 feed to the engines (sources not found yet).
+- [x] Propellant feed in the engine section: LH2 aft manifold, four LH2 engine lines, the downcomers split into
+      four LOX engine lines, eight prevalves (routing schematic).
+- [ ] LOX anti-vortex baffles (no SLS source yet: NTRS only has Ares I baffle CFD and an SLS LOX slosh-damping
+      mention, 20160009698).
 - [ ] Scale: NASA's model is about 95.5 m tall against 98 m published, and the core spans 5.35–64.1 m (58.8 m)
       against 64.6 m. Find which sections are short before rescaling anything.
 - [x] Core stage systems (engine section): thrust structure, 4 TVC platforms with their CAPUs, 5 helium bottles.
@@ -90,6 +93,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-13 21:40 · RS-25 split into 17 parts each · 50 → 63
 - 2026-12-13 22:08 · Boat-tail in four quarters, engine-mounted heat shields, thrust structure, TVC platforms, CAPUs, helium bottles · 63 → 68
 - 2026-12-13 22:20 · Tank barrels, four domes, LOX outlets, intertank thrust beam, rebuilt feedline pipes · 68 → 74
+- 2026-12-14 08:35 · LH2 aft manifold, LH2 and LOX engine lines, LH2 and LOX prevalves · 74 → 79. Committed but not
+  pushed: the barp-preview server start was declined in this unattended run, so the browser check could not run
+  (astro check 0 errors, build OK, GLB ids match the cards). Next session: verify in the browser, then push.
 
 ## Sources
 
