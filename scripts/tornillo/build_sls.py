@@ -414,6 +414,56 @@ for side, x in enumerate(SRB_X):
     add('srb-nose', side, lathe(f'srb_nose{side}', [(SRB_R, 48.7), (1.83, 48.75), (0.56, 52.85), (0.5, 53.1), (0.36, 53.4), (0.16, 53.6), (0, 53.65)], cx=x, seg=96))
 
 
+# Inside each booster (hidden). NASA's QM-1 paper (NTRS 20150016520): PBI-NBR case insulation, a 12-fin star grain
+# in the forward segment, inhibitors on the centre segments' faces, the igniter in the forward segment. Thicknesses,
+# bore and fin sizes are not published there: schematic.
+GRAIN_R, BORE_R, FIN_R = SRB_R - 0.05, 0.6, 1.35
+
+
+def star_grain(name, cx, z0, z1, fins=12, per=16):
+    """Hollow propellant prism: round outside, star-shaped bore with `fins` slots cut outward."""
+    n = fins * per
+    ring_in, ring_out = [], []
+    for j in range(n):
+        a = TAU * j / n
+        phase = (j % per) - per / 2
+        r = FIN_R if abs(phase) <= 1 else (BORE_R + (FIN_R - BORE_R) * 0.35 if abs(phase) == 2 else BORE_R)
+        ring_in.append((r * math.cos(a), r * math.sin(a)))
+        ring_out.append((GRAIN_R * math.cos(a), GRAIN_R * math.sin(a)))
+    verts = []
+    for z in (z0, z1):
+        verts += [(cx + px, py, z) for px, py in ring_out] + [(cx + px, py, z) for px, py in ring_in]
+    faces = []
+    for j in range(n):
+        k = (j + 1) % n
+        ob, ib, ot, it = 0, n, 2 * n, 3 * n
+        faces += [(ob + j, ob + k, ot + k, ot + j), (ib + k, ib + j, it + j, it + k),  # outer, bore
+                  (ot + j, ot + k, it + k, it + j), (ob + k, ob + j, ib + j, ib + k)]  # top, bottom
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    o = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(o)
+    return o
+
+
+def ring(name, cx, r0, r1, z0, z1, seg=64):
+    return lathe(name, [(r0, z0), (r1, z0), (r1, z1), (r0, z1), (r0, z0)], cx=cx, seg=seg)
+
+
+for side, x in enumerate(SRB_X):
+    add('srb-insulation', side, ring(f'srb_ins{side}', x, GRAIN_R, SRB_R - 0.01, SEG[0] + 0.05, SEG[5] - 0.05, seg=96))
+    add('srb-grain-star', side, star_grain(f'srb_star{side}', x, 41.6, SEG[5] - 0.25))
+    add('srb-grain-star', side, ring(f'srb_fwd_grain{side}', x, BORE_R, GRAIN_R, SEG[4] + 0.08, 41.6))
+    for k in range(4):  # aft segment and the three centre segments: round bore
+        add('srb-grain', side, ring(f'srb_grain{side}{k}', x, BORE_R, GRAIN_R, SEG[k] + 0.08, SEG[k + 1] - 0.08))
+    for k in range(1, 4):  # inhibitors on both faces of each centre segment's grain
+        for j, z in enumerate((SEG[k] + 0.08, SEG[k + 1] - 0.08)):
+            add('srb-inhibitors', side, ring(f'srb_inhib{side}{k}{j}', x, BORE_R + 0.05, GRAIN_R, z - 0.03, z + 0.03))
+    # Igniter: a small rocket motor in the forward dome firing down the bore, with the safe-and-arm device on top.
+    add('srb-igniter', side, lathe(f'srb_igniter{side}', [(0, SEG[5] - 1.25), (0.2, SEG[5] - 1.25), (0.28, SEG[5] - 1.1), (0.28, SEG[5] - 0.3), (0.45, SEG[5] - 0.25), (0.45, SEG[5] + 0.05), (0, SEG[5] + 0.05)], cx=x, seg=32))
+    add('srb-igniter', side, box(f'srb_sa{side}', x + 0.25, 0, SEG[5] + 0.05, 0.3, 0.22, 0.2))
+
+
 # ---------- 3. one mesh per clickable instance ----------
 
 for o in list(bpy.data.objects):

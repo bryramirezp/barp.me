@@ -68,7 +68,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       where they sit before modelling.
 
 ### Boosters
-- [ ] Inside each five-segment booster: PBAN propellant grain (its star-shaped forward bore), case insulation, the
+- [x] Inside each five-segment booster: PBAN propellant grain (its star-shaped forward bore), case insulation, the
       igniter at the forward end.
 - [ ] Booster nozzle in detail: flex bearing, throat, exit cone, nozzle extension. Aft skirt TVC hydraulics (power
       units, fuel tanks).
@@ -107,6 +107,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   flight computers and the redundant INU in the forward skirt, four intertank racks, two engine-section racks (boxes
   and places schematic: NASA names only the section) · 79 → 83. Committed but not pushed: barp-preview start was
   declined again, so no browser check (astro check 0 errors, build OK, GLB ids match the 83 cards).
+- 2026-12-14 09:20 · Booster insides: PBI-NBR case insulation, 12-fin forward star grain, round-bore grain in the aft
+  and centre segments, centre-segment inhibitors, igniter with its safe-and-arm (sizes schematic) · 83 → 88. Not
+  pushed, same reason (astro check 0 errors, build OK, GLB ids match the 88 cards).
 
 ## Sources
 
@@ -125,4 +128,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA SLS avionics fact sheet (Dec 2025): https://www.nasa.gov/wp-content/uploads/2026/03/sls-5634-sls-avionics-fact-sheet-dec2025-508.pdf
 - NASA, core stage avionics Green Run (flight computers in the forward skirt, more in intertank and engine section): https://www.nasa.gov/humans-in-space/nasa-checks-out-sls-core-stage-avionics-for-artemis-i-mission/
 - NASA SLS core stage, flight computers and much of the avionics: https://www.nasa.gov/reference/space-launch-system-core-stage
+- NASA, RSRMV QM-1 static test (12-fin star, PBI-NBR insulation and inhibitors, propellant, igniter, ISC units, nozzle): https://ntrs.nasa.gov/citations/20150016520
+- NASA SLS solid rocket booster fact sheet (Jul 2024; six tons a second, forward segment with igniter): https://www.nasa.gov/wp-content/uploads/2024/07/sls-4904-sls-solid-rocket-booster-fact-sheet-jul2024-508.pdf
+- NASA SLS booster fact sheet (2022; flight computers command the igniter at the top of each booster): https://www.nasa.gov/sites/default/files/atoms/files/0080_sls_solid_rocket_booster_fact_sheet_final_02092022.pdf
+- Planetary Society, interview with an SLS booster engineer (ignition chain, fins and thrust tail-off): https://www.planetary.org/articles/20150310-sls-booster-engineer-interview
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023
