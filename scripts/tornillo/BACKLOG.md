@@ -55,6 +55,11 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       mention, 20160009698).
 - [ ] Scale: NASA's model is about 95.5 m tall against 98 m published, and the core spans 5.35–64.1 m (58.8 m)
       against 64.6 m. Find which sections are short before rescaling anything.
+      Lead (14 Dec): NASA publishes only the total (212 ft / 64.6 m) and the make-up (10 barrels, 4 domes, 7 rings;
+      fact sheet labels "5 Barrels 2 Rings 2 Domes", "2 Barrels 2 Rings 2 Domes", "1 Barrel 2 Rings", "1 Barrel
+      1 Ring"). If every barrel is 22 ft (6.7 m) like the first LH2 one, the model's LH2 barrels (5 x 6.44 m) are
+      1.3 m short and its LOX barrels (2 x 5.1 m) 3.2 m short, which would explain most of the 5.8 m. Unconfirmed
+      for the LOX barrels: find a NASA/Boeing figure before moving anything.
 - [x] Core stage systems (engine section): thrust structure, 4 TVC platforms with their CAPUs, 5 helium bottles.
 - [ ] Engine section height and RS-25 positions against published figures (no figure found yet; NTRS base-heating
       papers are over 10 MB, try another route). Where the 8 small "TSM_parts" clusters around the barrel at
@@ -96,6 +101,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 08:35 · LH2 aft manifold, LH2 and LOX engine lines, LH2 and LOX prevalves · 74 → 79. Committed but not
   pushed: the barp-preview server start was declined in this unattended run, so the browser check could not run
   (astro check 0 errors, build OK, GLB ids match the cards). Next session: verify in the browser, then push.
+- 2026-12-14 08:40 · Scale: per-section lengths not found on NASA's core stage page or fact sheet; lead noted under the
+  item, nothing rescaled · 79 → 79
 
 ## Sources
 
