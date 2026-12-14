@@ -84,7 +84,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 ### Orion
 - [x] European Service Module: the main engine (OMS-E), 8 auxiliary thrusters, 24 RCS thrusters, 4 propellant
       tanks, the 4 solar array wings (3 panels each) as stowed, the spacecraft adapter.
-- [ ] Crew module: forward bay (parachutes: 2 drogue, 3 pilot, 3 main; the docking hatch), 12 RCS thrusters,
+- [ ] Crew module (forward bay, chutes and RCS done; windows, side hatch, seats left): forward bay (parachutes: 2 drogue, 3 pilot, 3 main; the docking hatch), 12 RCS thrusters,
       windows, side hatch, 4 seats inside.
 - [ ] Launch abort system detail: the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
       valves, the jettison motor's 4 nozzles. Check heights against NASA/Northrop figures.
@@ -127,6 +127,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   thrusters in 6 pods (places schematic); spacecraft adapter not split (no separate NASA mesh found) · 101 → 104.
   Found: the ESM main engine (75.5-76.85) crosses NASA's OSA diaphragm; check the OSA's height before moving either.
   Not pushed, same reason.
+- 2026-12-14 09:56 · Crew module, part 1: docking tunnel, the eleven parachutes in four parts (3 forward bay cover,
+  2 drogue, 3 pilot, 3 main) and 12 RCS thrusters (packs and places schematic) · 104 → 110. Windows, side hatch and
+  seats left: no counts or sizes found yet. Not pushed, same reason.
 
 ## Sources
 
@@ -163,4 +166,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - ESA, European Service Module (Airbus, 4 m long, 19 m span): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module
 - ESA, ESM power (4 wings x 3 panels, 2130 x 1920 mm, 7375 mm, 11.2 kW, 120 V): https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/moon/artemis/european-service-module-power
 - ESA, ESM propulsion (OMS-E, 8 x 490 N R-4D-11, 24 x 220 N in 6 pods, 4 x 2000 L tanks at 25 bar): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion
+- NASA, Orion fun facts (11 parachutes and their diameters): https://www.nasa.gov/reference/orion-fun-facts/
+- NASA, Orion crew module (12 RCS thrusters, windows and hatch in the cone, docking tunnel): https://www.nasa.gov/reference/crew-module/
+- NASA, Orion's parachutes covered (forward bay cover jettisoned at about 23,000 ft): https://www.nasa.gov/image-article/hardware-has-orions-parachutes-covered-artemis-i-mission/
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023

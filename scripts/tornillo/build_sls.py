@@ -243,6 +243,29 @@ for k in range(6):
     t = Vector((-math.sin(a), math.cos(a), 0))
     for j, d in enumerate((t, -t, Vector((0, 0, 1)), Vector((0, 0, -1)))):
         add('esm-rcs', k, thruster(f'esm_rcs{k}_{j}', c + d * 0.15 + Vector((math.cos(a), math.sin(a), 0)) * 0.03, d))
+
+# Crew module, inside the forward bay (hidden): the docking tunnel and the eleven parachutes, packed around it
+# (NASA: 3 forward bay cover, 2 drogue, 3 pilot, 3 main). Pack sizes and places are schematic.
+def cm_r(z):  # the capsule's cone radius at height z
+    return 2.46 - (2.46 - 1.05) * (z - 81.6) / (84.15 - 81.6)
+
+
+add('cm-docking-tunnel', 0, lathe('cm_tunnel', [(0, 83.3), (0.42, 83.3), (0.42, 84.45), (0.5, 84.45), (0.5, 84.53), (0, 84.53)], seg=48))
+for kind, n, rad, r, h, a0 in (('cm-main-chutes', 3, 0.78, 0.28, 0.55, 90), ('cm-drogue-chutes', 2, 0.8, 0.17, 0.4, 30),
+                                ('cm-pilot-chutes', 3, 0.95, 0.09, 0.22, 0), ('cm-fbc-chutes', 3, 0.6, 0.07, 0.16, 60)):
+    for k in range(n):
+        a = math.radians(a0 + (120 if n == 3 else 120) * k)
+        z0 = 83.45
+        add(kind, k, lathe(f'{kind}{k}', [(0, z0), (r * 0.85, z0), (r, z0 + 0.05), (r, z0 + h - 0.05), (r * 0.85, z0 + h), (0, z0 + h)],
+                           cx=rad * math.cos(a), cy=rad * math.sin(a), seg=24))
+# Twelve reaction control thrusters on the capsule's cone, in six pairs (placement and directions schematic).
+for k in range(6):
+    a = math.radians(60 * k + 15)
+    for j, sgn in enumerate((-1, 1)):
+        b = a + sgn * 0.08
+        r = cm_r(83.2) + 0.01
+        t = Vector((-math.sin(b), math.cos(b), 0)) * sgn
+        add('cm-rcs', 0, thruster(f'cm_rcs{k}_{j}', (r * math.cos(b), r * math.sin(b), 83.2), t + Vector((math.cos(b), math.sin(b), 0)) * 0.6, r=0.04, length=0.1))
 add('esm-engine', 0, lathe('esm_engine', [(0, 75.5), (0.48, 75.5), (0.42, 75.9), (0.2, 76.45), (0.24, 76.85), (0, 76.85)], seg=48))
 
 # Orion stage adapter: Artemis I carried ten CubeSats bolted inside it.
