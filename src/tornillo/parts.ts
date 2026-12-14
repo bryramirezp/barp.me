@@ -1,4 +1,4 @@
-// The fifty parts of NASA's Space Launch System Block 1, as split by scripts/tornillo/build_sls.py. Each mesh in
+// The parts of NASA's Space Launch System Block 1, as split by scripts/tornillo/build_sls.py. Each mesh in
 // public/tornillo/sls.glb is named `${id}#${instance}`. `source` says where the geometry comes from: NASA's model,
 // rebuilt here from published dimensions, or both.
 import type { Lang } from './i18n.ts';
@@ -249,31 +249,139 @@ export const PARTS: Part[] = [
   },
 
   // ---------- RS-25 engines ----------
+  // NASA's model has the nozzle and everything on its outside; the parts above it are rebuilt from published sizes,
+  // with the layout around the engine's axis simplified.
   {
     id: 'rs25-nozzle', group: 'engines', finish: 'nozzle', source: 'nasa',
     name: f('RS-25 nozzle', 'Tobera del RS-25'),
-    text: f('Built from 1,080 thin tubes brazed side by side. Liquid hydrogen flows through them before it is burned, cooling the nozzle from the inside.',
-      'Hecha de 1080 tubos delgados soldados lado a lado. El hidrógeno líquido pasa por ellos antes de quemarse y enfría la tobera desde adentro.'),
-    facts: [fact('Coolant tubes', 'Tubos de refrigeración', '1,080', '1080'), fact('Expansion ratio', 'Razón de expansión', '69:1')],
+    text: f('Built from 1,080 thin tubes brazed side by side. Liquid hydrogen flows through them before it is burned, cooling the nozzle from the inside. The RS-25 flew the Space Shuttle; all four on Artemis I had flown Shuttle missions.',
+      'Hecha de 1080 tubos delgados soldados lado a lado. El hidrógeno líquido pasa por ellos antes de quemarse y enfría la tobera desde adentro. El RS-25 impulsó el transbordador espacial; los cuatro de Artemis I ya habían volado en misiones del transbordador.'),
+    facts: [
+      fact('Coolant tubes', 'Tubos de refrigeración', '1,080', '1080'),
+      fact('Expansion ratio', 'Razón de expansión', '69:1'),
+      fact('Length · exit', 'Largo · salida', '3.1 m · 2.3 m wide', '3,1 m · 2,3 m de ancho'),
+      fact('Engine thrust, sea level', 'Empuje del motor, nivel del mar', '1.86 MN (418,000 lbf)', '1,86 MN (418 000 lbf)'),
+      fact('Built by', 'Fabricante', 'Aerojet Rocketdyne'),
+    ],
+  },
+  {
+    id: 'rs25-aft-manifold', group: 'engines', finish: 'metal', source: 'nasa',
+    name: f('Aft manifold', 'Colector de popa'),
+    text: f('The thick ring at the nozzle’s rim. Hydrogen brought down by the feed lines enters the coolant tubes here and flows up the nozzle toward the engine.',
+      'El anillo grueso en el borde de la tobera. El hidrógeno que bajan las líneas de alimentación entra aquí a los tubos de refrigeración y sube por la tobera hacia el motor.'),
   },
   {
     id: 'rs25-hatbands', group: 'engines', finish: 'metal', source: 'nasa',
     name: f('Hatbands', 'Anillos de refuerzo'),
     text: f('Rings around the nozzle that keep it round under the loads of firing.',
       'Anillos alrededor de la tobera que la mantienen redonda bajo las cargas del encendido.'),
+    facts: [fact('Per nozzle, in the model', 'Por tobera, en el modelo', '8')],
+  },
+  {
+    id: 'rs25-feed-ducts', group: 'engines', finish: 'copper', source: 'nasa',
+    name: f('Coolant feed lines', 'Líneas de alimentación del refrigerante'),
+    text: f('The lines that carry liquid hydrogen down the outside of the nozzle to the aft manifold at its rim. NASA’s model gives each nozzle four, each held by five clamps.',
+      'Las líneas que bajan hidrógeno líquido por el exterior de la tobera hasta el colector de popa, en su borde. El modelo de la NASA le da cuatro a cada tobera, cada una sujeta por cinco abrazaderas.'),
   },
   {
     id: 'rs25-lines', group: 'engines', finish: 'copper', source: 'nasa',
-    name: f('Nozzle plumbing', 'Tuberías de la tobera'),
-    text: f('The ducts and brackets that feed hydrogen to the nozzle’s coolant tubes and carry it back up to the engine.',
-      'Los ductos y soportes que llevan hidrógeno a los tubos de refrigeración de la tobera y lo devuelven al motor.'),
+    name: f('Drain lines and fittings', 'Líneas de drenaje y accesorios'),
+    text: f('Smaller lines, brackets and fittings on the nozzle wall, among them its drain lines. On Shuttle flights the drain lines and the hatbands wore insulation against the heat of the climb and of re-entry.',
+      'Líneas menores, soportes y accesorios en la pared de la tobera, entre ellos sus líneas de drenaje. En los vuelos del transbordador, las líneas de drenaje y los anillos de refuerzo llevaban aislante contra el calor del ascenso y de la reentrada.'),
   },
   {
-    id: 'rs25-powerhead', group: 'engines', finish: 'metal', source: 'rebuilt',
-    name: f('RS-25 powerhead', 'Cabezal del RS-25'),
-    text: f('The heart of the engine: turbopumps, injector and combustion chamber. The RS-25 flew the Space Shuttle; all four on Artemis I had flown on Shuttle missions.',
-      'El corazón del motor: turbobombas, inyector y cámara de combustión. El RS-25 impulsó el transbordador espacial; los cuatro de Artemis I ya habían volado en misiones del transbordador.'),
-    facts: [fact('Thrust at sea level', 'Empuje a nivel del mar', 'about 418,000 lbf (1.86 MN)', 'unos 1,86 MN (418 000 lbf)'), fact('Propellants', 'Propelentes', 'liquid hydrogen and oxygen', 'hidrógeno y oxígeno líquidos'), fact('Built by', 'Fabricante', 'Aerojet Rocketdyne')],
+    id: 'rs25-mcc', group: 'engines', finish: 'copper', source: 'rebuilt',
+    name: f('Main combustion chamber', 'Cámara de combustión principal'),
+    text: f('Where hydrogen and oxygen burn, at about 3,300 °C. Its copper-alloy liner has around 390 channels machined into it, and hydrogen flowing through them keeps the wall from melting. The narrow throat, 26 cm across, is where the gas reaches the speed of sound.',
+      'Donde arden el hidrógeno y el oxígeno, a unos 3300 °C. Su revestimiento de aleación de cobre tiene unos 390 canales mecanizados, y el hidrógeno que corre por ellos evita que la pared se funda. En la garganta, de 26 cm de ancho, el gas alcanza la velocidad del sonido.'),
+    facts: [
+      fact('Pressure', 'Presión', '20.6 MPa (2,994 psi)', '20,6 MPa (2994 psi)'),
+      fact('Cooling channels', 'Canales de refrigeración', 'about 390', 'unos 390'),
+      fact('Liner', 'Revestimiento', 'NARloy-Z (copper, silver, zirconium)', 'NARloy-Z (cobre, plata, circonio)'),
+    ],
+  },
+  {
+    id: 'rs25-hgm', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Hot-gas manifold and main injector', 'Colector de gases calientes e inyector principal'),
+    text: f('The backbone of the engine, to which the preburners, the fuel turbopump and the injector are welded or bolted. The hot gas from both turbines flows through it into the main injector, which sprays it into the chamber together with the oxygen. Hydrogen running between its double walls keeps it cool.',
+      'La columna del motor, a la que van soldados o apernados los prequemadores, la turbobomba de combustible y el inyector. El gas caliente de ambas turbinas pasa por él hacia el inyector principal, que lo rocía en la cámara junto con el oxígeno. El hidrógeno que corre entre sus dobles paredes lo mantiene frío.'),
+    facts: [fact('Mixture, oxygen to hydrogen', 'Mezcla, oxígeno a hidrógeno', '6.03 : 1 by mass', '6,03 : 1 en masa')],
+  },
+  {
+    id: 'rs25-gimbal', group: 'engines', finish: 'silver', source: 'rebuilt',
+    name: f('Gimbal bearing', 'Cardán'),
+    text: f('The joint at the top of the engine. All of the engine’s thrust passes through it into the core stage, and it lets the engine swivel so the rocket can steer.',
+      'La articulación en lo alto del motor. Todo el empuje del motor pasa por ella hacia la etapa central, y deja que el motor gire para que el cohete pueda maniobrar.'),
+    facts: [fact('Thrust through it, in vacuum', 'Empuje que transmite, en vacío', '2.28 MN (512,300 lbf)', '2,28 MN (512 300 lbf)')],
+  },
+  {
+    id: 'rs25-fuel-preburner', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Fuel preburner', 'Prequemador de combustible'),
+    text: f('A small combustion chamber that burns a little oxygen with plenty of hydrogen. Its hot, fuel-rich gas spins the turbine of the high-pressure fuel turbopump beneath it, then goes on to the main chamber to finish burning.',
+      'Una pequeña cámara de combustión que quema un poco de oxígeno con mucho hidrógeno. Su gas caliente y rico en combustible hace girar la turbina de la turbobomba de combustible de alta presión que tiene debajo, y luego sigue a la cámara principal para terminar de arder.'),
+  },
+  {
+    id: 'rs25-hpftp', group: 'engines', finish: 'silver', source: 'rebuilt',
+    name: f('High-pressure fuel turbopump', 'Turbobomba de combustible de alta presión'),
+    text: f('Takes liquid hydrogen at 1.9 MPa and delivers it at 45 MPa, through three pump stages on one shaft driven by a two-stage turbine.',
+      'Recibe hidrógeno líquido a 1,9 MPa y lo entrega a 45 MPa, con tres etapas de bombeo en un mismo eje movido por una turbina de dos etapas.'),
+    facts: [
+      fact('Speed', 'Velocidad', 'about 35,360 rpm', 'unas 35 360 rpm'),
+      fact('Power', 'Potencia', '71,140 hp (53 MW)', '71 140 hp (53 MW)'),
+      fact('Size', 'Tamaño', 'about 55 × 110 cm', 'unos 55 × 110 cm'),
+    ],
+  },
+  {
+    id: 'rs25-ox-preburner', group: 'engines', finish: 'metal', source: 'rebuilt',
+    name: f('Oxidizer preburner', 'Prequemador de oxidante'),
+    text: f('The smaller of the two preburners. Its fuel-rich gas drives the turbine of the high-pressure oxygen turbopump; how much oxygen it gets sets how hard the engine pushes.',
+      'El menor de los dos prequemadores. Su gas rico en combustible mueve la turbina de la turbobomba de oxígeno de alta presión; cuánto oxígeno recibe fija con cuánta fuerza empuja el motor.'),
+  },
+  {
+    id: 'rs25-hpotp', group: 'engines', finish: 'silver', source: 'rebuilt',
+    name: f('High-pressure oxidizer turbopump', 'Turbobomba de oxidante de alta presión'),
+    text: f('Raises liquid oxygen from 2.9 to 30 MPa. A second, smaller pump on the same shaft pushes part of it to 51 MPa to feed the preburners.',
+      'Eleva el oxígeno líquido de 2,9 a 30 MPa. Una segunda bomba, más pequeña, en el mismo eje lleva parte de él a 51 MPa para alimentar los prequemadores.'),
+    facts: [
+      fact('Speed', 'Velocidad', 'about 28,120 rpm', 'unas 28 120 rpm'),
+      fact('Power', 'Potencia', '23,260 hp (17 MW)', '23 260 hp (17 MW)'),
+      fact('Size', 'Tamaño', 'about 60 × 90 cm', 'unos 60 × 90 cm'),
+    ],
+  },
+  {
+    id: 'rs25-lpftp', group: 'engines', finish: 'gray', source: 'rebuilt',
+    name: f('Low-pressure fuel turbopump', 'Turbobomba de combustible de baja presión'),
+    text: f('Raises the hydrogen coming from the tank from 0.2 to 1.9 MPa, so the high-pressure pump can take it without the liquid boiling into bubbles at its blades. Its turbine is driven by hydrogen gas.',
+      'Eleva el hidrógeno que llega del tanque de 0,2 a 1,9 MPa, para que la bomba de alta presión pueda tomarlo sin que el líquido hierva en burbujas en sus álabes. Su turbina la mueve hidrógeno gaseoso.'),
+    facts: [fact('Speed', 'Velocidad', 'about 16,185 rpm', 'unas 16 185 rpm'), fact('Size', 'Tamaño', 'about 45 × 60 cm', 'unos 45 × 60 cm')],
+  },
+  {
+    id: 'rs25-lpotp', group: 'engines', finish: 'gray', source: 'rebuilt',
+    name: f('Low-pressure oxidizer turbopump', 'Turbobomba de oxidante de baja presión'),
+    text: f('Raises the oxygen coming from the tank from 0.7 to 2.9 MPa. Its six-stage turbine is driven by liquid oxygen tapped from the high-pressure pump.',
+      'Eleva el oxígeno que llega del tanque de 0,7 a 2,9 MPa. Su turbina de seis etapas la mueve oxígeno líquido tomado de la bomba de alta presión.'),
+    facts: [fact('Speed', 'Velocidad', 'about 5,150 rpm', 'unas 5150 rpm'), fact('Size', 'Tamaño', 'about 45 × 45 cm', 'unos 45 × 45 cm')],
+  },
+  {
+    id: 'rs25-valves', group: 'engines', finish: 'gold', source: 'rebuilt',
+    name: f('Propellant valves', 'Válvulas de propelente'),
+    text: f('Five hydraulically driven valves run the engine: main oxidizer, main fuel, chamber coolant, and one oxygen valve on each preburner. The two preburner valves set the thrust and keep the mixture at 6.03 to 1. Where they sit here is schematic.',
+      'Cinco válvulas hidráulicas manejan el motor: oxidante principal, combustible principal, refrigerante de la cámara y una válvula de oxígeno en cada prequemador. Las dos de los prequemadores fijan el empuje y mantienen la mezcla en 6,03 a 1. Su ubicación aquí es esquemática.'),
+    facts: [fact('Per engine', 'Por motor', '5')],
+  },
+  {
+    id: 'rs25-controller', group: 'engines', finish: 'dark', source: 'rebuilt',
+    name: f('Engine controller', 'Controlador del motor'),
+    text: f('The computer mounted on each engine. It moves every valve and watches the engine’s sensors through two independent channels: if one fails the other takes over, and if that one fails too it shuts the engine down safely.',
+      'La computadora montada en cada motor. Mueve todas las válvulas y vigila los sensores del motor con dos canales independientes: si uno falla toma el control el otro, y si ese también falla apaga el motor de forma segura.'),
+    facts: [fact('Channels', 'Canales', '2, each with two processors', '2, cada uno con dos procesadores')],
+  },
+  {
+    id: 'rs25-tvc', group: 'engines', finish: 'silver', source: 'rebuilt',
+    name: f('Steering actuators', 'Actuadores de dirección'),
+    text: f('Two hydraulic rams per engine push and pull it on its gimbal. Swivelling all four engines together is how the core stage steers.',
+      'Dos pistones hidráulicos por motor lo empujan y lo tiran sobre su cardán. Girando los cuatro motores a la vez es como maniobra la etapa central.'),
+    facts: [fact('Per engine', 'Por motor', '2')],
   },
 
   // ---------- boosters ----------

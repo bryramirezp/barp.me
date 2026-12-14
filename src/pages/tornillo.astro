@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 
 const title = 'Tornillo — Every part of a rocket | barp.me';
-const description = 'NASA’s Space Launch System split into fifty clickable parts, from the abort tower to the booster rivets. Click any part to see what it is and what it does.';
+const description = 'NASA’s Space Launch System split into 63 clickable parts, from the abort tower to the turbopumps of its engines. Click any part to see what it is and what it does.';
 const canonical = new URL('/tornillo/', Astro.site);
 const image = new URL('/social-preview.png', Astro.site);
 ---
@@ -35,7 +35,7 @@ const image = new URL('/social-preview.png', Astro.site);
       <span class="crumb-sep" aria-hidden="true">/</span>
       <span class="crumb-current">Tornillo</span>
       <div class="topbar-actions">
-        <button id="parts-open" class="ghost" type="button" aria-controls="parts" aria-expanded="false">50 parts</button>
+        <button id="parts-open" class="ghost" type="button" aria-controls="parts" aria-expanded="false">63 parts</button>
         <button id="about-open" class="ghost" type="button" data-i18n="about">How it’s made</button>
         <button id="language" class="ghost" type="button">Español</button>
       </div>
@@ -44,7 +44,7 @@ const image = new URL('/social-preview.png', Astro.site);
     <section id="intro" class="intro" aria-labelledby="title">
       <p class="eyebrow accent-text" data-i18n="kicker">Space Launch System · Block 1</p>
       <h1 id="title" data-i18n="title">Every part of a rocket</h1>
-      <p class="lede" data-i18n="lede">NASA’s Moon rocket, split into the fifty parts you can see from outside and a few hidden inside.</p>
+      <p class="lede" data-i18n="lede">NASA’s Moon rocket, split into 63 parts: everything you can see from outside, the pieces hidden inside, and the workings of its four engines.</p>
       <p class="instruction" data-i18n="instruction">Click any part.</p>
       <p class="hint" data-i18n="hint">Drag to turn, scroll to zoom.</p>
     </section>
@@ -91,26 +91,26 @@ const image = new URL('/social-preview.png', Astro.site);
       </div>
 
       <div data-lang="en">
-        <p>Tornillo (Spanish for “screw”) is an attempt to know a rocket down to the last bolt. This first version stops at fifty parts: everything you can see from the outside of NASA’s Space Launch System in the configuration that flew Artemis I on 16 November 2022, plus the pieces hidden under the fairings. Pull the rocket apart to reach them.</p>
+        <p>Tornillo (Spanish for “screw”) is an attempt to know a rocket down to the last bolt. The first version stopped at fifty parts: everything you can see from the outside of NASA’s Space Launch System in the configuration that flew Artemis I on 16 November 2022, plus the pieces hidden under the fairings. The second splits each RS-25 engine into seventeen, from the coolant lines on its nozzle to the turbopumps, preburners and computer inside the boattail. Pull the rocket apart to reach them.</p>
         <h3>1 · The model</h3>
         <p>The detail comes from NASA’s own 3D model of SLS Block 1, published in NASA 3D Resources: 4,604 meshes at real scale, down to the 1,851 rivets on each booster’s nose. That file leaves out the large shells (the core stage tanks, the booster cases, the abort tower, the crew module and the upper stage), so those were rebuilt as surfaces of revolution, placed against NASA’s detail parts and NASA’s published diameters: 8.4 m for the core stage, 3.71 m for the boosters, 5 m for Orion. The booster nose profile was fitted to the positions of its rivets.</p>
-        <p>A script in Blender assigns each of NASA’s meshes to one of the fifty parts, joins and simplifies them (from 3.3 million triangles to about 740,000) and exports one compressed glTF file of 2.7 MB. Every card says where its part’s shape comes from: NASA’s model, rebuilt here, or both.</p>
+        <p>A script in Blender assigns each of NASA’s meshes to one of the parts, joins and simplifies them (from 3.3 million triangles to about 840,000) and exports one compressed glTF file of 2.7 MB. Every card says where its part’s shape comes from: NASA’s model, rebuilt here, or both.</p>
         <h3>2 · The cards</h3>
         <p>Facts come from NASA’s fact sheets for SLS, Orion and their parts. The size under “In the model” is measured on the 3D model itself, so it can differ a little from the official figure.</p>
         <h3>3 · What it leaves out</h3>
-        <p>Inside the tanks, engines and capsule there is far more than fifty parts: the turbopumps of each RS-25 alone have thousands. The rebuilt shells are smooth where the real ones carry foam texture, welds and cable runs, and the hidden parts (the upper stage, the service module’s body, the CubeSats) are simplified. The next versions will split the rocket further, one subsystem at a time.</p>
+        <p>NASA’s model stops at the outside of each engine’s nozzle, so everything above it is rebuilt from published sizes: the chamber’s throat and diameter, each turbopump’s envelope. Where each pump, valve and actuator sits around the engine is simplified. Inside the tanks, engines and capsule there are still far more parts than these: each turbopump alone has hundreds. The rebuilt shells are smooth where the real ones carry foam texture, welds and cable runs, and the hidden parts (the upper stage, the service module’s body, the CubeSats) are simplified. The next versions will split the rocket further, one subsystem at a time.</p>
         <p class="sources">Sources: NASA 3D Resources (github.com/nasa/NASA-3D-Resources), “Space Launch System Block 1”; NASA fact sheets for the SLS core stage, boosters, RS-25, ICPS, launch vehicle stage adapter, Orion and its launch abort system; ESA for the European Service Module. Not affiliated with or endorsed by NASA.</p>
       </div>
 
       <div data-lang="es" hidden>
-        <p>Tornillo es un intento de conocer un cohete hasta el último perno. Esta primera versión llega a cincuenta piezas: todo lo que se ve desde afuera del Space Launch System de la NASA en la configuración que voló Artemis I el 16 de noviembre de 2022, más las piezas escondidas bajo los carenados. Separa el cohete para llegar a ellas.</p>
+        <p>Tornillo es un intento de conocer un cohete hasta el último perno. La primera versión llegaba a cincuenta piezas: todo lo que se ve desde afuera del Space Launch System de la NASA en la configuración que voló Artemis I el 16 de noviembre de 2022, más las piezas escondidas bajo los carenados. La segunda separa cada motor RS-25 en diecisiete, desde las líneas de refrigeración de su tobera hasta las turbobombas, los prequemadores y la computadora que van dentro del carenado de cola. Separa el cohete para llegar a ellas.</p>
         <h3>1 · El modelo</h3>
         <p>El detalle viene del propio modelo 3D del SLS Bloque 1 que la NASA publica en NASA 3D Resources: 4604 mallas a escala real, hasta los 1851 remaches del cono de cada propulsor. Ese archivo no trae los cascos grandes (los tanques de la etapa central, las carcasas de los propulsores, la torre de escape, el módulo de tripulación y la etapa superior), así que se reconstruyeron como superficies de revolución, ubicadas contra las piezas de detalle de la NASA y los diámetros que publica: 8,4 m la etapa central, 3,71 m los propulsores, 5 m Orion. El perfil del cono de los propulsores se ajustó a las posiciones de sus remaches.</p>
-        <p>Un script en Blender asigna cada malla de la NASA a una de las cincuenta piezas, las une y las simplifica (de 3,3 millones de triángulos a unos 740 000) y exporta un solo archivo glTF comprimido de 2,7 MB. Cada ficha dice de dónde viene la forma de su pieza: del modelo de la NASA, reconstruida aquí, o ambas.</p>
+        <p>Un script en Blender asigna cada malla de la NASA a una de las piezas, las une y las simplifica (de 3,3 millones de triángulos a unos 840 000) y exporta un solo archivo glTF comprimido de 2,7 MB. Cada ficha dice de dónde viene la forma de su pieza: del modelo de la NASA, reconstruida aquí, o ambas.</p>
         <h3>2 · Las fichas</h3>
         <p>Los datos vienen de las fichas técnicas de la NASA del SLS, de Orion y de sus partes. La medida de “En el modelo” está tomada del propio modelo 3D, así que puede diferir un poco de la cifra oficial.</p>
         <h3>3 · Lo que deja fuera</h3>
-        <p>Dentro de los tanques, los motores y la cápsula hay muchísimo más que cincuenta piezas: solo las turbobombas de cada RS-25 tienen miles. Los cascos reconstruidos son lisos donde los reales tienen textura de espuma, soldaduras y canaletas, y las piezas escondidas (la etapa superior, el cuerpo del módulo de servicio, los CubeSats) están simplificadas. Las próximas versiones irán separando el cohete en más piezas, un subsistema a la vez.</p>
+        <p>El modelo de la NASA llega solo al exterior de la tobera de cada motor, así que todo lo que está encima se reconstruyó con medidas publicadas: la garganta y el diámetro de la cámara, el tamaño de cada turbobomba. La ubicación de cada bomba, válvula y actuador alrededor del motor está simplificada. Dentro de los tanques, los motores y la cápsula sigue habiendo muchísimas más piezas que estas: cada turbobomba sola tiene cientos. Los cascos reconstruidos son lisos donde los reales tienen textura de espuma, soldaduras y canaletas, y las piezas escondidas (la etapa superior, el cuerpo del módulo de servicio, los CubeSats) están simplificadas. Las próximas versiones irán separando el cohete en más piezas, un subsistema a la vez.</p>
         <p class="sources">Fuentes: NASA 3D Resources (github.com/nasa/NASA-3D-Resources), “Space Launch System Block 1”; fichas técnicas de la NASA de la etapa central del SLS, los propulsores, el RS-25, la ICPS, el adaptador de etapa, Orion y su sistema de escape; la ESA para el Módulo de Servicio Europeo. Sin afiliación ni respaldo de la NASA.</p>
       </div>
     </dialog>

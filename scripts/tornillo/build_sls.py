@@ -74,7 +74,8 @@ def assign(o):
     for eng, i in ENGINE_OF.items():
         if eng in C:
             if n.startswith('RS_25_Noz'): return ('rs25-nozzle', i)
-            if any(c.startswith('EngRings') for c in C): return ('rs25-hatbands', i)
+            if any(c.startswith('EngRings') for c in C): return ('rs25-hatbands', i)  # lowest ring -> aft manifold, below
+            if any(c.startswith('Tube_Eng') for c in C): return ('rs25-feed-ducts', i)
             return ('rs25-lines', i)
     for side, root in enumerate(('SRB_Left02', 'SRB_Right0')):
         if root in C:
@@ -117,10 +118,15 @@ for o in objs:
 print('assigned', sum(len(v) for v in groups.values()), 'meshes to', len(groups), 'instances; dropped', dropped)
 
 engine_xy = {}
-for (pid, i), members in groups.items():
+for (pid, i), members in list(groups.items()):
     if pid == 'rs25-nozzle':
         c = centre(members[0])
         engine_xy[i] = (c.x, c.y)
+    if pid == 'rs25-hatbands':
+        # The thick ring at the nozzle's rim is the aft manifold, where the coolant enters the tubes.
+        rim = min(members, key=lambda o: centre(o).z)
+        members.remove(rim)
+        groups[('rs25-aft-manifold', i)] = [rim]
 print('engines', engine_xy)
 
 
@@ -222,13 +228,44 @@ add('intertank', 0, lathe('intertank', [(CORE_R, 44.6), (CORE_R, 50.8)], ridges=
 add('core-lox-tank', 0, lathe('lox_tank', [(CORE_R, 50.8), (CORE_R, 55.94), (CORE_R + 0.025, 55.94), (CORE_R + 0.025, 56.06), (CORE_R, 56.06), (CORE_R, 61.0)], seg=128))
 add('core-fwd-skirt', 0, lathe('fwd_skirt', [(CORE_R, 61.0), (CORE_R, 64.1)], ridges=96, ridge=0.025))
 
-# RS-25 powerheads above the nozzles: main injector, two high-pressure turbopumps, gimbal bearing.
+# RS-25 above the nozzle (top at z 4.09, r 0.34), hidden inside the boattail: sizes from published figures
+# (throat 0.26 m, chamber 0.45 m, pump envelopes), layout around the engine axis simplified.
 for i, (x, y) in engine_xy.items():
-    add('rs25-powerhead', i, lathe(f'powerhead{i}', [(0, 4.0), (0.42, 4.0), (0.42, 5.0), (0.3, 5.25), (0.18, 5.5), (0, 5.5)], cx=x, cy=y, seg=48))
-    out = math.atan2(y, x)
+    out = math.atan2(y, x)  # away from the core's axis
+
+    def at(r, ang):
+        return x + r * math.cos(out + ang), y + r * math.sin(out + ang)
+
+    add('rs25-mcc', i, lathe(f'mcc{i}', [(0, 4.05), (0.36, 4.05), (0.31, 4.18), (0.2, 4.32), (0.28, 4.45), (0.29, 4.72), (0, 4.72)], cx=x, cy=y, seg=48))
+    add('rs25-hgm', i, lathe(f'hgm{i}', [(0, 4.72), (0.45, 4.72), (0.5, 4.8), (0.5, 5.0), (0.4, 5.12), (0, 5.12)], cx=x, cy=y, seg=48))
+    add('rs25-gimbal', i, lathe(f'gimbal{i}', [(0, 5.12), (0.24, 5.12), (0.24, 5.17), (0.13, 5.2), (0.15, 5.3), (0.13, 5.38), (0.26, 5.4), (0.26, 5.47), (0, 5.47)], cx=x, cy=y, seg=32))
+    # High-pressure turbopumps hang beside the chamber, each under its preburner.
+    cx, cy = at(0.66, 1.9)
+    add('rs25-hpftp', i, lathe(f'hpftp{i}', [(0, 3.95), (0.15, 3.95), (0.25, 4.05), (0.275, 4.2), (0.275, 4.55), (0.22, 4.65), (0.25, 4.72), (0.25, 4.95), (0, 4.95)], cx=cx, cy=cy, seg=40))
+    add('rs25-fuel-preburner', i, lathe(f'fpb{i}', [(0, 4.95), (0.19, 4.95), (0.19, 5.12), (0.13, 5.25), (0, 5.3)], cx=cx, cy=cy, seg=32))
+    cx, cy = at(0.68, -1.9)
+    add('rs25-hpotp', i, lathe(f'hpotp{i}', [(0, 4.05), (0.2, 4.05), (0.3, 4.15), (0.3, 4.55), (0.24, 4.65), (0.26, 4.72), (0.26, 4.92), (0, 4.92)], cx=cx, cy=cy, seg=40))
+    add('rs25-ox-preburner', i, lathe(f'opb{i}', [(0, 4.92), (0.16, 4.92), (0.16, 5.08), (0.11, 5.2), (0, 5.24)], cx=cx, cy=cy, seg=32))
+    # Low-pressure pumps further out (45 x 60 cm and 45 x 45 cm).
+    cx, cy = at(0.92, 0.8)
+    add('rs25-lpftp', i, lathe(f'lpftp{i}', [(0, 4.55), (0.16, 4.55), (0.225, 4.65), (0.225, 5.0), (0.17, 5.15), (0, 5.15)], cx=cx, cy=cy, seg=32))
+    cx, cy = at(0.92, -0.8)
+    add('rs25-lpotp', i, lathe(f'lpotp{i}', [(0, 4.65), (0.16, 4.65), (0.225, 4.75), (0.225, 5.0), (0.15, 5.1), (0, 5.1)], cx=cx, cy=cy, seg=32))
+    # Engine controller on the outboard side, below the manifold.
+    cx, cy = at(0.62, 0)
+    add('rs25-controller', i, box(f'controller{i}', cx, cy, 4.25, 0.22, 0.42, 0.45, rot=out))
+    # Five propellant valves: main fuel, main oxidizer, chamber coolant, and one oxidizer valve per preburner.
+    for k, (r, ang, z) in enumerate(((0.45, 1.3, 4.47), (0.45, -1.3, 4.47), (0.42, 2.5, 4.42), (0.55, 1.55, 5.13), (0.55, -1.55, 5.13))):
+        cx, cy = at(r, ang)
+        add('rs25-valves', i, lathe(f'valve{i}{k}', [(0, z), (0.07, z), (0.07, z + 0.14), (0.04, z + 0.14), (0.04, z + 0.22), (0, z + 0.22)], cx=cx, cy=cy, seg=20))
+    # Two hydraulic actuators from the thrust structure down to the powerhead.
     for s in (-1, 1):
-        a = out + s * 1.9
-        add('rs25-powerhead', i, lathe(f'turbopump{i}{s}', cyl(0.2, 4.05, 4.95), cx=x + 0.52 * math.cos(a), cy=y + 0.52 * math.sin(a), seg=32))
+        bx, by = at(0.5, s * 2.55)
+        tx, ty = at(0.95, s * 2.55)
+        lo, hi = Vector((bx, by, 4.85)), Vector((tx, ty, 5.45))
+        act = lathe(f'rs25_tvc{i}{s}', [(0, 0), (0.07, 0), (0.07, 0.45), (0.05, 0.47), (0.05, (hi - lo).length), (0, (hi - lo).length)], seg=20)
+        act.matrix_world = Matrix.Translation(lo) @ Vector((0, 0, 1)).rotation_difference(hi - lo).to_matrix().to_4x4()
+        add('rs25-tvc', i, act)
 
 # Five-segment boosters, one profile per piece.
 SEG = [6.6, 14.3, 22.0, 29.6, 37.3, 44.9]

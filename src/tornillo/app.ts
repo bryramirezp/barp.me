@@ -1,4 +1,4 @@
-// Tornillo: NASA's Space Launch System split into fifty clickable parts. Click a part and its card opens at the
+// Tornillo: NASA's Space Launch System split into clickable parts. Click a part and its card opens at the
 // top left; click another and the card swaps to it. The model is built by scripts/tornillo/build_sls.py.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -42,6 +42,13 @@ const STACK: Record<string, number> = {
   'esm-solar-arrays': 17, 'esm-fairing': 17, 'orion-heatshield': 20, 'orion-cm': 22, ogive: 26,
 };
 const RADIAL: Record<string, number> = { 'esm-fairing': 4, 'esm-solar-arrays': 1.2, 'osa-cubesats': 1.5 };
+/** Each engine also opens up: [metres away from its own axis, metres up], on top of the drop below the core stage. */
+const ENGINE_SPREAD: Record<string, [number, number]> = {
+  'rs25-aft-manifold': [0, -0.7], 'rs25-feed-ducts': [0, 0], 'rs25-lines': [0.3, -0.2], 'rs25-mcc': [0, 0.9],
+  'rs25-hgm': [0, 1.7], 'rs25-gimbal': [0, 2.6], 'rs25-controller': [1.1, 0.6], 'rs25-valves': [0.8, 1.2],
+  'rs25-hpftp': [1.0, 0.9], 'rs25-hpotp': [1.0, 0.9], 'rs25-fuel-preburner': [1.0, 1.9], 'rs25-ox-preburner': [1.0, 1.9],
+  'rs25-lpftp': [1.4, 1.3], 'rs25-lpotp': [1.4, 1.3], 'rs25-tvc': [1.2, 2.2],
+};
 
 interface Piece {
   mesh: THREE.Mesh;
@@ -185,7 +192,7 @@ loader.load(
       mesh.material = new THREE.MeshStandardMaterial({ ...FINISHES[part.finish], side: THREE.DoubleSide, emissive: '#000000' });
       mesh.geometry.computeBoundingBox();
       const box = mesh.geometry.boundingBox!.clone();
-      const piece: Piece = { mesh, part, inst: Number(inst), copies: 0, box, apart: apartOffset(part, box) };
+      const piece: Piece = { mesh, part, inst: Number(inst), copies: 0, box, apart: new THREE.Vector3() };
       pieces.push(piece);
       if (!byPart.has(id)) byPart.set(id, []);
       byPart.get(id)!.push(piece);
@@ -194,6 +201,7 @@ loader.load(
       list.sort((a, b) => a.inst - b.inst);
       list.forEach((p) => (p.copies = list.length));
     }
+    for (const p of pieces) p.apart = apartOffset(p);
     scene.add(gltf.scene);
     const home = homeView();
     controls.target.copy(home.target);
@@ -209,7 +217,7 @@ loader.load(
   },
 );
 
-function apartOffset(part: Part, box: THREE.Box3): THREE.Vector3 {
+function apartOffset({ part, box, inst }: Piece): THREE.Vector3 {
   const c = box.getCenter(new THREE.Vector3());
   const out = new THREE.Vector3(c.x, 0, c.z);
   const radial = out.lengthSq() > 0.01 ? out.normalize() : out.set(0, 0, 0);
@@ -219,8 +227,15 @@ function apartOffset(part: Part, box: THREE.Box3): THREE.Vector3 {
     case 'orion':
     case 'upper':
       return radial.multiplyScalar(RADIAL[part.id] ?? 0).setY(STACK[part.id] ?? 0);
-    case 'engines':
-      return radial.multiplyScalar(1.5).setY(-4);
+    case 'engines': {
+      // Drop below the core stage, then open the engine up around its own axis (the nozzle's).
+      const axis = byPart.get('rs25-nozzle')?.[inst]?.box.getCenter(new THREE.Vector3()) ?? c;
+      const [spread, up] = ENGINE_SPREAD[part.id] ?? [0, 0];
+      const side = new THREE.Vector3(c.x - axis.x, 0, c.z - axis.z);
+      if (side.lengthSq() < 0.0004) side.set(0, 0, 0);
+      else side.normalize();
+      return radial.multiplyScalar(1.5).setY(-7 + up).add(side.multiplyScalar(spread));
+    }
     case 'boosters':
       return new THREE.Vector3(Math.sign(c.x) * 7, (c.y - 27) * 0.12, 0);
     default:
