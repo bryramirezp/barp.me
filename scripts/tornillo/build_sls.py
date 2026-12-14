@@ -397,7 +397,22 @@ for i, (x, y) in engine_xy.items():
 # Five-segment boosters, one profile per piece.
 SEG = [6.6, 14.3, 22.0, 29.6, 37.3, 44.9]
 for side, x in enumerate(SRB_X):
-    add('srb-nozzle', side, lathe(f'srb_nozzle{side}', [(0, 0.35), (1.9, 0.35), (1.55, 1.3), (1.0, 2.6), (0.75, 3.5), (0.9, 3.9), (0, 3.9)], cx=x, seg=64))
+    # Nozzle, after NASA's QM-1 paper: exit cone, throat and nose (expansion ratio 7.2), flex bearing, cowl; the case's
+    # aft dome above. Contours and the flex bearing's size are schematic; the exit-to-throat ratio follows the 7.2.
+    add('srb-nozzle', side, lathe(f'srb_nozzle{side}', [(1.78, 0.35), (1.9, 0.35), (1.55, 1.3), (1.15, 2.6), (0.98, 3.6), (0.86, 3.6), (1.03, 2.6), (1.78, 0.35)], cx=x, seg=64))
+    add('srb-nozzle-throat', side, lathe(f'srb_throat{side}', [(0.86, 3.6), (0.98, 3.6), (0.86, 4.35), (1.12, 5.3), (1.0, 6.3), (0.86, 6.3), (0.71, 4.35), (0.86, 3.6)], cx=x, seg=64))
+    flex = [(1.12, 4.6)]
+    for k in range(9):  # laminated: rubber and steel shims, shown as ridges
+        flex += [(1.42 if k % 2 == 0 else 1.36, 4.6 + 0.08 * k)]
+    flex += [(1.42, 5.32), (1.12, 5.32), (1.12, 4.6)]
+    add('srb-flex-bearing', side, lathe(f'srb_flex{side}', flex, cx=x, seg=64))
+    add('srb-nozzle-cowl', side, lathe(f'srb_cowl{side}', [(1.0, 3.75), (1.5, 3.95), (1.55, 4.55), (1.45, 4.55), (1.4, 4.05), (1.0, 3.85), (1.0, 3.75)], cx=x, seg=64))
+    add('srb-aft-dome', side, lathe(f'srb_aft_dome{side}', [(1.42, 5.32)] + [(1.42 + (SRB_R - 0.01 - 1.42) * math.sin(t), 6.6 - 1.28 * math.cos(t)) for t in (math.pi / 2 * i / 10 for i in range(1, 11))], cx=x, seg=96))
+    for k, a in enumerate((math.radians(75), math.radians(105))):  # two hydraulic power units between the actuators
+        hx, hy = x + 1.85 * math.cos(a), 1.85 * math.sin(a)
+        add('srb-hpu', side, box(f'srb_apu{side}{k}', hx, hy, 4.0, 0.42, 0.34, 0.5, rot=a))
+        tx, ty = x + 1.72 * math.cos(a), 1.72 * math.sin(a)  # its hydrazine tank above
+        add('srb-hpu', side, lathe(f'srb_n2h4_{side}{k}', [(0, 4.62), (0.15, 4.65), (0.22, 4.75), (0.22, 5.05), (0.15, 5.15), (0, 5.18)], cx=tx, cy=ty, seg=24))
     add('srb-aft-skirt', side, lathe(f'srb_aft_skirt{side}', [(2.6, 2.0), (2.62, 2.15), (2.45, 3.0), (2.0, 5.5), (SRB_R + 0.02, 6.6)], cx=x, seg=96))
     for k in range(2):  # thrust vector control: rock and tilt actuators
         a = math.pi / 2 * k + math.pi / 4

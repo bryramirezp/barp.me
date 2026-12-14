@@ -70,7 +70,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 ### Boosters
 - [x] Inside each five-segment booster: PBAN propellant grain (its star-shaped forward bore), case insulation, the
       igniter at the forward end.
-- [ ] Booster nozzle in detail: flex bearing, throat, exit cone, nozzle extension. Aft skirt TVC hydraulics (power
+- [x] Booster nozzle in detail: flex bearing, throat, exit cone, nozzle extension. Aft skirt TVC hydraulics (power
       units, fuel tanks).
 - [ ] Booster attachments: forward attach to the intertank, aft attach struts (upper, diagonal, lower).
       Separation hardware.
@@ -110,6 +110,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 09:20 · Booster insides: PBI-NBR case insulation, 12-fin forward star grain, round-bore grain in the aft
   and centre segments, centre-segment inhibitors, igniter with its safe-and-arm (sizes schematic) · 83 → 88. Not
   pushed, same reason (astro check 0 errors, build OK, GLB ids match the 88 cards).
+- 2026-12-14 09:27 · Booster nozzle split: exit cone, throat and nose (throat set by the 7.2 expansion ratio), flex
+  bearing, cowl, motor aft dome; two hydrazine hydraulic power units per aft skirt (Shuttle layout; SLS count not
+  found) · 88 → 93. About copy now 930,000 triangles, 3.3 MB. Not pushed, same reason.
 
 ## Sources
 
@@ -132,4 +135,5 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA SLS solid rocket booster fact sheet (Jul 2024; six tons a second, forward segment with igniter): https://www.nasa.gov/wp-content/uploads/2024/07/sls-4904-sls-solid-rocket-booster-fact-sheet-jul2024-508.pdf
 - NASA SLS booster fact sheet (2022; flight computers command the igniter at the top of each booster): https://www.nasa.gov/sites/default/files/atoms/files/0080_sls_solid_rocket_booster_fact_sheet_final_02092022.pdf
 - Planetary Society, interview with an SLS booster engineer (ignition chain, fins and thrust tail-off): https://www.planetary.org/articles/20150310-sls-booster-engineer-interview
+- NASA, Shuttle SRB TVC (two hydraulic power units on each aft skirt): https://ntrs.nasa.gov/api/citations/19810002597/downloads/19810002597.pdf
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023

@@ -621,10 +621,44 @@ export const PARTS: Part[] = [
   },
   {
     id: 'srb-nozzle', group: 'boosters', finish: 'dark', source: 'rebuilt',
-    name: f('Booster nozzle', 'Tobera del propulsor'),
-    text: f('Each booster gives about 3.6 million lbf of thrust for roughly two minutes; together the two give more than three quarters of the thrust at liftoff. The nozzle swivels to steer.',
-      'Cada propulsor da unos 16 MN de empuje durante unos dos minutos; juntos aportan más de tres cuartos del empuje al despegar. La tobera pivota para dirigir.'),
-    facts: [fact('Thrust per booster', 'Empuje por propulsor', 'about 3.6 million lbf (16 MN)', 'unos 16 MN (3,6 millones de lbf)'), fact('Burn', 'Encendido', 'about 2 minutes', 'unos 2 minutos'), fact('Built by', 'Fabricante', 'Northrop Grumman')],
+    name: f('Booster nozzle exit cone', 'Cono de salida de la tobera'),
+    text: f('The flared end of each booster’s nozzle, where the gas expands and speeds up. Each booster gives about 3.6 million lbf of thrust for roughly two minutes; together the two give more than three quarters of the thrust at liftoff. The whole nozzle swivels on its flex bearing to steer. The SLS nozzle is larger than the Shuttle’s, with an expansion ratio of 7.2 against 7.72; its plies were re-angled so they would not lift.',
+      'El extremo acampanado de la tobera de cada propulsor, donde el gas se expande y se acelera. Cada propulsor da unos 16 MN de empuje durante unos dos minutos; juntos aportan más de tres cuartos del empuje al despegar. Toda la tobera pivota sobre su cojinete flexible para dirigir. La tobera del SLS es más grande que la del transbordador, con una relación de expansión de 7,2 frente a 7,72; sus capas se reorientaron para que no se despeguen.'),
+    facts: [fact('Thrust per booster', 'Empuje por propulsor', 'about 3.6 million lbf (16 MN)', 'unos 16 MN (3,6 millones de lbf)'), fact('Expansion ratio', 'Relación de expansión', '7.2 (Shuttle: 7.72)', '7,2 (transbordador: 7,72)'), fact('Burn', 'Encendido', 'about 2 minutes', 'unos 2 minutos'), fact('Built by', 'Fabricante', 'Northrop Grumman')],
+  },
+  {
+    id: 'srb-nozzle-throat', group: 'boosters', finish: 'dark', source: 'rebuilt',
+    name: f('Nozzle throat and nose', 'Garganta y nariz de la tobera'),
+    text: f('The narrowest point of the nozzle and the nose above it, which reaches up into the motor case so the nozzle is partly buried in the propellant’s gas. For SLS the throat was made wider, with the exit and the length, to pass the larger motor’s gas. The nose ring’s plies were re-angled after a test showed unusual erosion. Contour here schematic; the throat follows the 7.2 expansion ratio.',
+      'El punto más estrecho de la tobera y la nariz que tiene encima, que entra en la carcasa del motor de modo que la tobera queda en parte metida en el gas del propelente. Para el SLS se agrandó la garganta, junto con la salida y el largo, para dejar pasar el gas del motor más grande. Las capas del anillo de la nariz se reorientaron después de que una prueba mostró una erosión anormal. El contorno aquí es esquemático; la garganta sigue la relación de expansión de 7,2.'),
+  },
+  {
+    id: 'srb-flex-bearing', group: 'boosters', finish: 'gray', source: 'rebuilt',
+    name: f('Flex bearing', 'Cojinete flexible'),
+    text: f('The joint the nozzle swivels on: rings of rubber and steel bonded in layers, which shear to let the nozzle tilt without any sliding part. A rubber boot, now PBI-NBR instead of the Shuttle’s asbestos rubber, shields it from the hot gas. For SLS the bearing is attached to the nose inlet housing. Size here schematic.',
+      'La unión sobre la que pivota la tobera: anillos de caucho y acero pegados en capas, que se deforman para dejar inclinar la tobera sin ninguna pieza que deslice. Una funda de caucho, ahora PBI-NBR en vez del caucho con asbesto del transbordador, lo protege del gas caliente. En el SLS el cojinete se ancla a la carcasa de entrada de la nariz. Tamaño aquí esquemático.'),
+    facts: [fact('Boot', 'Funda', 'PBI-NBR rubber', 'caucho PBI-NBR')],
+  },
+  {
+    id: 'srb-nozzle-cowl', group: 'boosters', finish: 'gray', source: 'rebuilt',
+    name: f('Nozzle cowl', 'Capota de la tobera'),
+    text: f('A ring around the nozzle below the flex bearing that guards it from the heat at the base. SLS changed it to a triple wrap of glass-cloth and carbon-cloth phenolic, because the Shuttle’s silica-cloth material varied too much. Shape here schematic.',
+      'Un anillo alrededor de la tobera debajo del cojinete flexible que lo protege del calor de la base. El SLS lo cambió por una triple envoltura de fenólico de tela de vidrio y de tela de carbono, porque el material de tela de sílice del transbordador variaba demasiado. Forma aquí esquemática.'),
+    facts: [fact('Layers', 'Capas', 'glass-cloth, carbon-cloth, carbon-cloth phenolic', 'fenólico de tela de vidrio, de carbono y de carbono')],
+  },
+  {
+    id: 'srb-aft-dome', group: 'boosters', finish: 'gray', source: 'rebuilt',
+    name: f('Motor aft dome', 'Domo trasero del motor'),
+    text: f('The steel dome that closes the bottom of the motor case, inside the aft skirt; the nozzle is fitted through its opening. Like the rest of the case it is reused Space Shuttle hardware. Its shape here is schematic.',
+      'El domo de acero que cierra el fondo de la carcasa del motor, dentro del faldón trasero; la tobera se monta por su abertura. Como el resto de la carcasa, es hardware reutilizado del transbordador. Su forma aquí es esquemática.'),
+  },
+  {
+    id: 'srb-hpu', group: 'boosters', finish: 'silver', source: 'rebuilt',
+    name: f('Hydraulic power units', 'Unidades de potencia hidráulica'),
+    text: f('They drive the nozzle actuators. An auxiliary power unit burns hydrazine to spin a hydraulic pump, and the pressure moves the actuators. The booster’s steering system is Space Shuttle hardware, now commanded by new SLS avionics; on the Shuttle each aft skirt carried two independent units between the actuators. Place and size here schematic.',
+      'Mueven los actuadores de la tobera. Una unidad de potencia auxiliar quema hidracina para hacer girar una bomba hidráulica, y la presión mueve los actuadores. El sistema de dirección del propulsor es hardware del transbordador, ahora controlado por aviónica nueva del SLS; en el transbordador cada faldón trasero llevaba dos unidades independientes entre los actuadores. Ubicación y tamaño aquí esquemáticos.'),
+    facts: [fact('Fuel', 'Combustible', 'hydrazine', 'hidracina'), fact('Per booster here', 'Por propulsor aquí', '2, as on the Shuttle', '2, como en el transbordador')],
+
   },
   {
     id: 'srb-tvc', group: 'boosters', finish: 'metal', source: 'rebuilt',
