@@ -263,6 +263,12 @@ for k in range(4):
     a = TAU * k / 4 + math.pi / 4
     add('esm-gas-tanks', k, capsule(f'esm_gas{k}', 0.22, 0.3, 1.05 * math.cos(a), 1.05 * math.sin(a), 79.65))
 
+# Power electronics (hidden; ESA power page, NASA ESM page): the Power Conditioning and Distribution Unit, which
+# regulates the wings' power and routes it to the equipment and to the crew module adapter, and the Solar Array Drive
+# Electronics that steer the wings. Boxes, sizes and places schematic, above the tanks.
+add('esm-power-units', 0, box('esm_pcdu', 1.3, 0.0, 80.5, 0.35, 0.55, 0.3))
+add('esm-power-units', 0, box('esm_sade', -1.3, 0.0, 80.5, 0.3, 0.4, 0.22))
+
 
 def arc_panel(name, r0, r1, a0, a1, z0, z1, seg=12):
     """A curved slab on the module's side, between radii r0-r1, angles a0-a1, heights z0-z1."""

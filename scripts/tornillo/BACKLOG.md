@@ -101,6 +101,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] ESM solar array drives (added 14 Dec): ESA's power page gives the two-axis SADM (inner -35/+25 degrees, outer
       360), power through the rotating joints, SADE electronics. One per wing at its root, place and size schematic.
       Not found: builder, mounting, hinges, launch hold-downs.
+      Power electronics added 19:55: PCDU and SADE as two boxes above the tanks (ESA, NASA; sizes and places schematic).
 
 ### Upper stage
 - [ ] ICPS (nozzle done; rest needs the Delta IV payload planners guide): RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
@@ -372,6 +373,9 @@ are built only when the user asks in a live session; any item added here stays o
 - 2026-12-14 19:49 · ESM solar array drive mechanisms, one at each folded wing's root (ESA power page; place and size
   schematic) · 146 → 147. Not pushed, same reason (astro check 0 errors, build OK, GLB ids match the 147 cards,
   placement checked in a Blender render).
+- 2026-12-14 19:55 · ESM power electronics: the PCDU (power interface to the crew module adapter) and the solar array
+  drive electronics, as two boxes above the tanks (ESA power page, NASA ESM page; schematic) · 147 → 148. Not pushed,
+  same reason (astro check 0 errors, build OK, GLB ids match the 148 cards, placement checked in a Blender render).
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.

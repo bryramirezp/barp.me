@@ -290,6 +290,13 @@ export const PARTS: Part[] = [
     facts: [fact('Axes', 'Ejes', '2'), fact('Inner axis', 'Eje interior', '-35° to +25°', '-35° a +25°'), fact('Outer axis', 'Eje exterior', '0° to 360°', '0° a 360°')],
   },
   {
+    id: 'esm-power-units', group: 'orion', finish: 'gray', source: 'rebuilt',
+    name: f('Service module power electronics', 'Electrónica de potencia del módulo de servicio'),
+    text: f('Two boxes inside the service module: the Power Conditioning and Distribution Unit, which regulates the power from the solar wings and routes it to the equipment, and is the power interface with the crew module adapter above; and the Solar Array Drive Electronics, which control the wings\' drives. All units talk to the crew module and its adapter over an onboard data network. Their sizes and places here are schematic.',
+      'Dos cajas dentro del módulo de servicio: la unidad de acondicionamiento y distribución de potencia (PCDU), que regula la energía de las alas solares y la reparte a los equipos, y es la interfaz de potencia con el adaptador del módulo de tripulación de arriba; y la electrónica de orientación de los paneles (SADE), que controla los mecanismos de las alas. Todas las unidades hablan con el módulo de tripulación y su adaptador por una red de datos a bordo. Sus tamaños y ubicación aquí son esquemáticos.'),
+    facts: [fact('Units', 'Unidades', 'PCDU, SADE'), fact('Bus to Orion', 'Tensión hacia Orion', '120 V')],
+  },
+  {
     id: 'esm-engine', group: 'orion', finish: 'nozzle', source: 'rebuilt',
     name: f('Orion main engine', 'Motor principal de Orion'),
     text: f('A Space Shuttle orbital manoeuvring engine, refurbished. It made the burns that put Orion into lunar orbit and brought it home.',
