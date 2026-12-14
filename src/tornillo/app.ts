@@ -1,0 +1,530 @@
+// Tornillo: NASA's Space Launch System split into fifty clickable parts. Click a part and its card opens at the
+// top left; click another and the card swaps to it. The model is built by scripts/tornillo/build_sls.py.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { PARTS, PART_BY_ID, GROUPS, type Part, type Finish, type Group } from './parts.ts';
+import { STRINGS, fill, metres, type Lang, type StringKey } from './i18n.ts';
+
+const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+
+let lang: Lang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
+const t = (key: StringKey) => STRINGS[lang][key];
+
+const ACCENT = new THREE.Color('#ed4e22');
+const HOVER = new THREE.Color('#ffb46b');
+
+const FINISHES: Record<Finish, THREE.MeshStandardMaterialParameters> = {
+  white: { color: '#e6e4de', roughness: 0.55, metalness: 0.0 },
+  foam: { color: '#c4612b', roughness: 0.85, metalness: 0.0 },
+  metal: { color: '#9aa0a8', roughness: 0.35, metalness: 0.8 },
+  dark: { color: '#2b2e34', roughness: 0.6, metalness: 0.3 },
+  nozzle: { color: '#4d5158', roughness: 0.4, metalness: 0.7 },
+  copper: { color: '#a8774c', roughness: 0.45, metalness: 0.7 },
+  gold: { color: '#c39b45', roughness: 0.45, metalness: 0.6 },
+  panel: { color: '#1c2b55', roughness: 0.35, metalness: 0.4 },
+  ablator: { color: '#3a2a22', roughness: 0.9, metalness: 0.0 },
+  silver: { color: '#c7cad0', roughness: 0.4, metalness: 0.6 },
+  gray: { color: '#878c94', roughness: 0.6, metalness: 0.2 },
+};
+
+/** How far each part travels (metres, Y up) when the rocket is fully pulled apart. */
+const STACK: Record<string, number> = {
+  lvsa: 3, rl10: 7, 'icps-lox': 9, 'icps-lh2': 11, osa: 14, 'osa-cubesats': 14, 'esm-engine': 16, 'esm-body': 17,
+  'esm-solar-arrays': 17, 'esm-fairing': 17, 'orion-heatshield': 20, 'orion-cm': 22, ogive: 26,
+};
+const RADIAL: Record<string, number> = { 'esm-fairing': 4, 'esm-solar-arrays': 1.2, 'osa-cubesats': 1.5 };
+
+interface Piece {
+  mesh: THREE.Mesh;
+  part: Part;
+  inst: number;
+  copies: number;
+  box: THREE.Box3; // at rest
+  apart: THREE.Vector3; // offset when fully pulled apart
+}
+
+const pieces: Piece[] = [];
+const byPart = new Map<string, Piece[]>();
+let selected: Piece | null = null;
+let hovered: Piece | null = null;
+let isolated = false;
+let explode = 0;
+
+// ---------- scene ----------
+
+const canvas = $<HTMLCanvasElement>('#scene');
+let renderer: THREE.WebGLRenderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch {
+  $('#status').textContent = t('noGl');
+  throw new Error('webgl');
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = backdrop();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+const sun = new THREE.DirectionalLight('#fff4e6', 2.2);
+sun.position.set(60, 120, 80);
+scene.add(sun, new THREE.HemisphereLight('#bcd0ff', '#1a1410', 0.6));
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 2000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 3;
+controls.maxDistance = 420;
+controls.target.set(0, 47, 0);
+
+// The picked part (and its copies) gets an outline, which reads on any colour and shows through the fairings
+// when the part is hidden inside; the hovered one gets a fainter one.
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const outline = new OutlinePass(new THREE.Vector2(innerWidth, innerHeight), scene, camera);
+Object.assign(outline, { edgeStrength: 9, edgeGlow: 0.6, edgeThickness: 2.2 });
+outline.visibleEdgeColor.set('#ff7a3d');
+outline.hiddenEdgeColor.set('#b8481f');
+const hoverOutline = new OutlinePass(new THREE.Vector2(innerWidth, innerHeight), scene, camera);
+Object.assign(hoverOutline, { edgeStrength: 3, edgeGlow: 0, edgeThickness: 1 });
+hoverOutline.visibleEdgeColor.set('#ffd9b8');
+hoverOutline.hiddenEdgeColor.set('#7a6656');
+composer.addPass(hoverOutline);
+composer.addPass(outline);
+composer.addPass(new OutputPass());
+
+function backdrop() {
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 256;
+  const g = c.getContext('2d')!;
+  const fill = g.createLinearGradient(0, 0, 0, 256);
+  fill.addColorStop(0, '#05070d');
+  fill.addColorStop(0.45, '#101624');
+  fill.addColorStop(1, '#05070d');
+  g.fillStyle = fill;
+  g.fillRect(0, 0, 4, 256);
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  composer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+function homeView() {
+  // Fit the rocket's ~100 m (and more when pulled apart) in the viewport height.
+  const height = 100 + explode * 34;
+  const fit = (height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * (camera.aspect < 0.8 ? 1.45 : 1.08);
+  // On tall screens the title sits over the top of the rocket: aim higher so the rocket sits lower.
+  const target = new THREE.Vector3(0, 47 + explode * 12 + (camera.aspect < 0.8 ? 5 : 0), 0);
+  const position = target.clone().add(new THREE.Vector3(0.62, 0.12, 1).normalize().multiplyScalar(fit));
+  return { target, position };
+}
+
+// ---------- camera moves ----------
+
+let tween: { t0: number; ms: number; fromT: THREE.Vector3; toT: THREE.Vector3; fromP: THREE.Vector3; toP: THREE.Vector3 } | null = null;
+
+function flyTo(target: THREE.Vector3, position: THREE.Vector3) {
+  if (reducedMotion()) {
+    controls.target.copy(target);
+    camera.position.copy(position);
+    return;
+  }
+  tween = { t0: performance.now(), ms: 750, fromT: controls.target.clone(), toT: target, fromP: camera.position.clone(), toP: position };
+}
+
+function focusOn(piece: Piece) {
+  const box = new THREE.Box3().setFromObject(piece.mesh);
+  const size = box.getSize(new THREE.Vector3());
+  const centre = box.getCenter(new THREE.Vector3());
+  const distance = THREE.MathUtils.clamp(Math.max(size.x, size.y, size.z) * 2.6 + 8, 12, 170);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  flyTo(centre, centre.clone().add(dir.multiplyScalar(distance)));
+}
+
+// ---------- loading ----------
+
+const draco = new DRACOLoader().setDecoderPath('/tornillo/draco/');
+const loader = new GLTFLoader().setDRACOLoader(draco);
+const status = $('#status');
+status.textContent = fill(t('loading'), { p: '' });
+
+loader.load(
+  '/tornillo/sls.glb',
+  (gltf) => {
+    status.textContent = '';
+    gltf.scene.traverse((o) => {
+      if (!(o as THREE.Mesh).isMesh) return;
+      const mesh = o as THREE.Mesh;
+      const [id, inst] = mesh.name.split('#');
+      const part = PART_BY_ID.get(id);
+      if (!part) return;
+      mesh.material = new THREE.MeshStandardMaterial({ ...FINISHES[part.finish], side: THREE.DoubleSide, emissive: '#000000' });
+      mesh.geometry.computeBoundingBox();
+      const box = mesh.geometry.boundingBox!.clone();
+      const piece: Piece = { mesh, part, inst: Number(inst), copies: 0, box, apart: apartOffset(part, box) };
+      pieces.push(piece);
+      if (!byPart.has(id)) byPart.set(id, []);
+      byPart.get(id)!.push(piece);
+    });
+    for (const list of byPart.values()) {
+      list.sort((a, b) => a.inst - b.inst);
+      list.forEach((p) => (p.copies = list.length));
+    }
+    scene.add(gltf.scene);
+    const home = homeView();
+    controls.target.copy(home.target);
+    camera.position.copy(home.position);
+    document.body.dataset.ready = '';
+    openFromHash();
+  },
+  (event) => {
+    if (event.total) status.textContent = fill(t('loading'), { p: `${Math.round((event.loaded / event.total) * 100)} %` });
+  },
+  () => {
+    status.textContent = t('loadFailed');
+  },
+);
+
+function apartOffset(part: Part, box: THREE.Box3): THREE.Vector3 {
+  const c = box.getCenter(new THREE.Vector3());
+  const out = new THREE.Vector3(c.x, 0, c.z);
+  const radial = out.lengthSq() > 0.01 ? out.normalize() : out.set(0, 0, 0);
+  switch (part.group) {
+    case 'las':
+      return new THREE.Vector3(0, 30, 0);
+    case 'orion':
+    case 'upper':
+      return radial.multiplyScalar(RADIAL[part.id] ?? 0).setY(STACK[part.id] ?? 0);
+    case 'engines':
+      return radial.multiplyScalar(1.5).setY(-4);
+    case 'boosters':
+      return new THREE.Vector3(Math.sign(c.x) * 7, (c.y - 27) * 0.12, 0);
+    default:
+      return new THREE.Vector3(0, (c.y - 35) * 0.06, 0);
+  }
+}
+
+function applyExplode() {
+  for (const p of pieces) p.mesh.position.copy(p.apart).multiplyScalar(explode);
+}
+
+// ---------- looks ----------
+
+function paint() {
+  const others = selected !== null && isolated;
+  for (const p of pieces) {
+    const m = p.mesh.material as THREE.MeshStandardMaterial;
+    const samePart = selected !== null && p.part === selected.part;
+    let glow = 0;
+    let colour = ACCENT;
+    if (p === selected) glow = 0.22;
+    else if (samePart) glow = 0.1;
+    if (p === hovered && p !== selected) {
+      glow = Math.max(glow, 0.12);
+      colour = HOVER;
+    }
+    m.emissive.copy(colour).multiplyScalar(glow);
+    const ghost = others && !samePart;
+    m.transparent = ghost;
+    m.opacity = ghost ? 0.07 : 1;
+    m.depthWrite = !ghost;
+  }
+  outline.selectedObjects = selected ? byPart.get(selected.part.id)!.map((p) => p.mesh) : [];
+  hoverOutline.selectedObjects = hovered && hovered.part !== selected?.part ? [hovered.mesh] : [];
+}
+
+// ---------- the card ----------
+
+const card = $('#card');
+const intro = $('#intro');
+
+function partIndex(part: Part) {
+  return PARTS.indexOf(part);
+}
+
+function renderCard() {
+  if (!selected) {
+    card.hidden = true;
+    intro.hidden = false;
+    return;
+  }
+  const { part, inst, copies, box } = selected;
+  const i = partIndex(part);
+  $('#card-index').textContent = `${String(i + 1).padStart(2, '0')} / ${PARTS.length}`;
+  $('#card-group').textContent = GROUPS[part.group][lang];
+  $('#card-name').textContent = part.name[lang];
+  const copy = $('#card-copy');
+  copy.hidden = copies < 2;
+  copy.textContent = copies > 1 ? `${fill(t('copyOf'), { n: copies })} · #${inst + 1}` : '';
+  $('#card-text').textContent = part.text[lang];
+  const facts = $('#card-facts');
+  facts.replaceChildren(
+    ...(part.facts ?? []).flatMap(([k, v]) => {
+      const dt = document.createElement('dt');
+      dt.textContent = k[lang];
+      const dd = document.createElement('dd');
+      dd.textContent = v[lang];
+      return [dt, dd];
+    }),
+  );
+  facts.hidden = !part.facts?.length;
+  const size = box.getSize(new THREE.Vector3());
+  $('#card-measure').textContent = `${fill(t('tall'), { h: metres(size.y, lang) })} · ${fill(t('wide'), { w: metres(Math.max(size.x, size.z), lang) })}`;
+  const source = $('#card-source');
+  source.dataset.source = part.source;
+  source.textContent = t(part.source === 'nasa' ? 'sourceNasa' : part.source === 'rebuilt' ? 'sourceRebuilt' : 'sourceMixed');
+  source.title = t(part.source === 'nasa' ? 'sourceNasaTip' : part.source === 'rebuilt' ? 'sourceRebuiltTip' : 'sourceMixedTip');
+  $('#card-isolate').textContent = isolated ? t('showAll') : t('isolate');
+  $('#card-isolate').setAttribute('aria-pressed', String(isolated));
+  intro.hidden = true;
+  card.hidden = false;
+}
+
+function pop() {
+  if (reducedMotion()) return;
+  card.classList.remove('pop');
+  void card.offsetWidth;
+  card.classList.add('pop');
+}
+
+function select(piece: Piece | null, focus = false) {
+  const changed = piece !== selected;
+  selected = piece;
+  if (!piece) isolated = false;
+  renderCard();
+  renderList();
+  paint();
+  if (piece && changed) pop();
+  if (piece && focus) focusOn(piece);
+  history.replaceState(null, '', piece ? `#${piece.part.id}${piece.inst ? `.${piece.inst + 1}` : ''}` : location.pathname);
+}
+
+function step(delta: number) {
+  const i = selected ? partIndex(selected.part) : -1;
+  const next = PARTS[(i + delta + PARTS.length) % PARTS.length];
+  select(byPart.get(next.id)![0], true);
+}
+
+function openFromHash() {
+  const m = /^#([\w-]+)(?:\.(\d+))?$/.exec(location.hash);
+  if (!m || !byPart.has(m[1])) return;
+  const list = byPart.get(m[1])!;
+  select(list[Math.min(list.length - 1, Math.max(0, Number(m[2] ?? 1) - 1))], true);
+}
+
+addEventListener('hashchange', openFromHash);
+$('#card-close').addEventListener('click', () => select(null));
+$('#card-next').addEventListener('click', () => step(1));
+$('#card-prev').addEventListener('click', () => step(-1));
+$('#card-focus').addEventListener('click', () => selected && focusOn(selected));
+$('#card-isolate').addEventListener('click', () => {
+  isolated = !isolated;
+  renderCard();
+  paint();
+});
+
+// ---------- the list of parts ----------
+
+const list = $('#parts-list');
+const panel = $('#parts');
+
+function renderList() {
+  $('#parts-open').textContent = fill(t('parts'), { n: PARTS.length });
+  const groups = Object.keys(GROUPS) as Group[];
+  list.replaceChildren(
+    ...groups.map((g) => {
+      const section = document.createElement('li');
+      const head = document.createElement('p');
+      head.className = 'eyebrow';
+      head.textContent = GROUPS[g][lang];
+      const ol = document.createElement('ol');
+      for (const part of PARTS.filter((p) => p.group === g)) {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.part = part.id;
+        if (selected?.part === part) b.setAttribute('aria-current', 'true');
+        const n = byPart.get(part.id)?.length ?? 1;
+        b.innerHTML = `<span class="mono">${String(partIndex(part) + 1).padStart(2, '0')}</span><span></span>${n > 1 ? `<span class="mono count">×${n}</span>` : ''}`;
+        b.children[1].textContent = part.name[lang];
+        li.append(b);
+        ol.append(li);
+      }
+      section.append(head, ol);
+      return section;
+    }),
+  );
+}
+
+list.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-part]');
+  if (!b || !byPart.has(b.dataset.part!)) return;
+  select(byPart.get(b.dataset.part!)![0], true);
+  if (matchMedia('(max-width: 720px)').matches) panel.hidden = true;
+});
+$('#parts-open').addEventListener('click', () => {
+  panel.hidden = !panel.hidden;
+  $('#parts-open').setAttribute('aria-expanded', String(!panel.hidden));
+});
+$('#parts-close').addEventListener('click', () => {
+  panel.hidden = true;
+  $('#parts-open').setAttribute('aria-expanded', 'false');
+});
+
+// ---------- pulling apart ----------
+
+const slider = $<HTMLInputElement>('#explode');
+slider.addEventListener('input', () => {
+  const before = explode;
+  explode = Number(slider.value);
+  applyExplode();
+  // Keep the camera on the same spot of the rocket as it grows.
+  const shift = new THREE.Vector3(0, (explode - before) * 12, 0);
+  if (!selected) {
+    controls.target.add(shift);
+    camera.position.add(shift);
+  }
+});
+
+// ---------- picking ----------
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const tip = $('#tip');
+
+function pick(x: number, y: number): Piece | null {
+  if (!pieces.length) return null;
+  pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const targets = isolated && selected ? byPart.get(selected.part.id)!.map((p) => p.mesh) : pieces.map((p) => p.mesh);
+  const hit = raycaster.intersectObjects(targets, false)[0];
+  return hit ? pieces.find((p) => p.mesh === hit.object) ?? null : null;
+}
+
+let down: { x: number; y: number } | null = null;
+let hoverQueued = false;
+let lastMove = { x: 0, y: 0 };
+
+canvas.addEventListener('pointerdown', (e) => {
+  down = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointerup', (e) => {
+  if (!down) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+  down = null;
+  if (moved > 6) return;
+  const piece = pick(e.clientX, e.clientY);
+  if (piece) select(piece);
+  else if (selected && !isolated) select(null);
+});
+canvas.addEventListener('dblclick', (e) => {
+  const piece = pick(e.clientX, e.clientY);
+  if (piece) select(piece, true);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (coarse || e.buttons) return;
+  lastMove = { x: e.clientX, y: e.clientY };
+  if (hoverQueued) return;
+  hoverQueued = true;
+  requestAnimationFrame(() => {
+    hoverQueued = false;
+    const piece = pick(lastMove.x, lastMove.y);
+    if (piece !== hovered) {
+      hovered = piece;
+      paint();
+    }
+    canvas.style.cursor = piece ? 'pointer' : '';
+    tip.hidden = !piece;
+    if (piece) {
+      tip.textContent = piece.part.name[lang];
+      tip.style.transform = `translate(${lastMove.x + 14}px, ${lastMove.y + 14}px)`;
+    }
+  });
+});
+canvas.addEventListener('pointerleave', () => {
+  hovered = null;
+  tip.hidden = true;
+  paint();
+});
+
+addEventListener('keydown', (e) => {
+  if ((e.target as HTMLElement).closest('input, dialog[open]')) return;
+  if (e.key === 'Escape') {
+    if (!panel.hidden) {
+      panel.hidden = true;
+      $('#parts-open').setAttribute('aria-expanded', 'false');
+    } else select(null);
+  } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    step(1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    step(-1);
+  }
+});
+
+$('#home').addEventListener('click', () => {
+  const home = homeView();
+  flyTo(home.target, home.position);
+});
+
+// ---------- language and about ----------
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll<HTMLElement>('[data-i18n]')) el.textContent = t(el.dataset.i18n as StringKey);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel as StringKey));
+  for (const el of document.querySelectorAll<HTMLElement>('[data-lang]')) el.hidden = el.dataset.lang !== lang;
+  $('#language').textContent = t('language');
+  renderCard();
+  renderList();
+}
+$('#language').addEventListener('click', () => {
+  lang = lang === 'en' ? 'es' : 'en';
+  applyLanguage();
+});
+const about = $<HTMLDialogElement>('#about');
+$('#about-open').addEventListener('click', () => about.showModal());
+$('#about-close').addEventListener('click', () => about.close());
+about.addEventListener('click', (e) => {
+  if (e.target === about) about.close();
+});
+applyLanguage();
+
+// ---------- frame loop ----------
+
+renderer.setAnimationLoop(() => {
+  if (tween) {
+    const k = Math.min(1, (performance.now() - tween.t0) / tween.ms);
+    const s = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+    controls.target.lerpVectors(tween.fromT, tween.toT, s);
+    camera.position.lerpVectors(tween.fromP, tween.toP, s);
+    if (k === 1) tween = null;
+  }
+  controls.update();
+  composer.render();
+});

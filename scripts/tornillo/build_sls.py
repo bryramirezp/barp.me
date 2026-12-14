@@ -1,0 +1,320 @@
+# Builds public/tornillo/sls.glb: NASA's SLS Block 1 model split into the fifty parts Tornillo shows.
+#
+# Source: NASA 3D Resources, "3D Models/Space Launch System Block 1/Block 1 (GNC markings).7z"
+# (https://github.com/nasa/NASA-3D-Resources). The .blend inside holds 4,604 detail meshes at real scale
+# (metres, Z up) but not the big outer shells: the core stage tanks, the booster cases, the abort tower,
+# the crew module and the upper stage. Those are rebuilt here as lathed profiles, placed against the detail
+# parts (the booster nose profile is fitted to its 1,787 rivets) and NASA's published diameters.
+#
+# Run:  blender -b "Block 1 (GNC markings).blend" --python scripts/tornillo/build_sls.py -- public/tornillo/sls.glb
+import bpy, bmesh, math, sys, re
+from mathutils import Vector, Matrix
+
+OUT = sys.argv[sys.argv.index('--') + 1]
+TAU = math.tau
+SRB_X = (-6.162, 6.209)  # booster axes (left, right), fitted to the rivet rings
+CORE_R = 4.2             # 8.4 m core stage
+SRB_R = 1.855            # 3.71 m booster case
+MAX_TRIS = 20000         # per clickable instance, after decimation
+
+scene = bpy.context.scene
+objs = list(bpy.data.objects)
+
+
+def chain(o):
+    out, p = [], o.parent
+    while p:
+        out.append(p.name)
+        p = p.parent
+    return out
+
+
+def centre(o):
+    pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    return sum(pts, Vector()) / 8
+
+
+# ---------- 1. assign every NASA mesh to a part ----------
+
+ENGINE_OF = {'RS_25_Eng0': 0, 'RS_25_Eng1': 1, 'RS_25_Eng2': 2, 'RS_25_Eng3': 3}
+PANEL_OF = {'ESM_Panels': 0, 'ESM_Panel0': 1, 'ESM_Panel2': 2}
+DROP = ('Metal_loop', 'Metal_loo0')  # two aft rings that sit away from either booster in the source file
+
+panel_angle = {}
+for o in objs:
+    if o.type == 'MESH' and o.name.startswith('ESM_Panel'):
+        c = centre(o)
+        panel_angle[PANEL_OF[chain(o)[0]]] = math.atan2(c.y, c.x)
+
+
+def nearest_panel(o):
+    c = centre(o)
+    a = math.atan2(c.y, c.x)
+    return min(panel_angle, key=lambda k: abs(math.remainder(a - panel_angle[k], TAU)))
+
+
+def assign(o):
+    """(part id, instance) for a NASA mesh, or None to drop it."""
+    C = chain(o)
+    n = o.name
+    if not C or any(d in C for d in DROP) or n.startswith('Box5227'):
+        return None
+    if 'LAS_&_Abor' in C:
+        if n.startswith('LAS_nozzle'): return ('las-abort-nozzles', 0)
+        if n.startswith('LAS_Feedli'): return ('las-raceway', 0)
+        return ('las-adapter', 0)
+    # Dummy_NewS is the access hatch on the fairing's skin, not part of the capsule.
+    if 'Ogive_Orio' in C or 'Dummy_NewS' in C: return ('ogive', 0)
+    if 'Dummy_Orio' in C: return ('orion-cm', 0)
+    if 'Dummy_ESM_' in C: return ('esm-fairing', nearest_panel(o))
+    if 'MSA001' in C: return ('osa', 0)
+    if 'Dummy_ICPS' in C or 'ICPS_2015_' in C:
+        return ('icps-lox', 0) if n.startswith('OilTank') else ('icps-lh2', 0)
+    if 'Dummy_LVSA' in C: return ('lvsa', 0)
+    for eng, i in ENGINE_OF.items():
+        if eng in C:
+            if n.startswith('RS_25_Noz'): return ('rs25-nozzle', i)
+            if any(c.startswith('EngRings') for c in C): return ('rs25-hatbands', i)
+            return ('rs25-lines', i)
+    for side, root in enumerate(('SRB_Left02', 'SRB_Right0')):
+        if root in C:
+            if any(c.startswith(('Rivets', 'Lg_rivet', 'dots_riv')) for c in C): return ('srb-rivets', side)
+            if any(c.startswith('CapPlate') for c in C): return ('srb-fwd-bsm', side)
+            if any(c.startswith('booster00') for c in C): return ('srb-aft-bsm', side)
+            if any(c.startswith(('FrontBrace', 'back_Brace', 'Group401', 'Group402')) for c in C) or n.startswith(('FrontBrace', 'back_Brace')):
+                return ('srb-aft-attach', side)
+            if any(c.startswith('Aft_parts') for c in C): return ('srb-aft-skirt', side)
+            if n.startswith(('Box7096', 'Box7097')): return ('srb-systems-tunnel', side)
+            return ('srb-fwd-skirt', side)
+    if any(c.startswith('Cam_boat') for c in C): return ('cameras', 0)
+    if 'BoatTail' in C:
+        if any(c.startswith('TSM_parts') for c in C) or (n.startswith('Object') and C[0] == 'BoatTail'): return ('tsm-umbilicals', 0)
+        return ('boattail', 0)
+    if 'FeedLine_0' in C: return ('lox-feedline', 0)
+    if 'FeedLine_F' in C: return ('lox-feedline', 1)
+    if 'Intertank0' in C: return ('intertank', 0)
+    if 'DAC3_10000' in C:
+        return ('press-line', 0) if n.startswith('PressLineC') else ('core-raceway', 0)
+    return None
+
+
+# The left booster's systems-tunnel cap sits 16.9 m off to the side in the source file; its twin on the right
+# booster is in place, so move it back to the mirrored position.
+stray = bpy.data.objects.get('Box7096')
+if stray:
+    stray.matrix_world = Matrix.Translation((0, -16.9, 0)) @ stray.matrix_world
+
+groups = {}
+dropped = 0
+for o in objs:
+    if o.type != 'MESH':
+        continue
+    key = assign(o)
+    if key is None:
+        dropped += 1
+        continue
+    groups.setdefault(key, []).append(o)
+print('assigned', sum(len(v) for v in groups.values()), 'meshes to', len(groups), 'instances; dropped', dropped)
+
+engine_xy = {}
+for (pid, i), members in groups.items():
+    if pid == 'rs25-nozzle':
+        c = centre(members[0])
+        engine_xy[i] = (c.x, c.y)
+print('engines', engine_xy)
+
+
+# ---------- 2. rebuild the missing shells ----------
+
+def lathe(name, profile, cx=0.0, cy=0.0, seg=96, ridges=0, ridge=0.0, ring=None):
+    """Surface of revolution about a vertical axis. profile: [(r, z)] bottom to top.
+    ridges: number of stringers (alternate vertices pushed out by `ridge`)."""
+    if ridges:
+        seg = ridges * 2
+    verts, faces = [], []
+    for r, z in profile:
+        for j in range(seg):
+            a = TAU * j / seg
+            rr = r + (ridge if ridges and j % 2 == 0 and r > 0.01 else 0.0)
+            verts.append((cx + rr * math.cos(a), cy + rr * math.sin(a), z))
+    for i in range(len(profile) - 1):
+        for j in range(seg):
+            a, b = i * seg + j, i * seg + (j + 1) % seg
+            faces.append((a, b, b + seg, a + seg))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)  # collapses the axis points into poles
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(o)
+    return o
+
+
+def cyl(r, z0, z1):
+    return [(0, z0), (r, z0), (r, z1), (0, z1)]
+
+
+def box(name, cx, cy, z0, sx, sy, sz, rot=0.0):
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(o)
+    o.scale = (sx, sy, sz)
+    o.rotation_euler = (0, 0, rot)
+    o.location = (cx, cy, z0 + sz / 2)
+    return o
+
+
+def add(pid, inst, o):
+    groups.setdefault((pid, inst), []).append(o)
+
+
+# Launch abort system: nose cone, attitude control motor, jettison motor, abort motor (nozzles come from NASA).
+add('las-adapter', 0, lathe('las_adapter', [(0, 85.5), (0.95, 85.5), (0.62, 86.4), (0, 86.4)], seg=64))
+add('las-abort-motor', 0, lathe('las_abort', [(0, 86.4), (0.46, 86.4), (0.46, 90.2), (0.62, 90.45), (0.62, 91.45), (0.46, 91.6), (0, 91.6)], seg=64))
+add('las-jettison-motor', 0, lathe('las_jettison', [(0, 91.6), (0.46, 91.6), (0.46, 92.7), (0, 92.7)], seg=64))
+for k in range(4):
+    a = TAU * (k + 0.5) / 4
+    noz = lathe(f'las_jet_noz{k}', [(0, 0), (0.07, 0), (0.12, -0.28), (0.0, -0.28)], seg=24)
+    noz.matrix_world = Matrix.Translation((0.46 * math.cos(a), 0.46 * math.sin(a), 92.55)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(-0.6, 4, 'Y')
+    add('las-jettison-motor', 0, noz)
+add('las-acm', 0, lathe('las_acm', [(0, 92.7), (0.46, 92.7), (0.46, 93.3), (0.5, 93.35), (0.5, 93.75), (0.46, 93.8), (0.46, 94.1), (0, 94.1)], seg=64))
+for k in range(8):
+    a = TAU * k / 8
+    add('las-acm', 0, lathe(f'las_acm_port{k}', [(0, 0), (0.07, 0), (0.07, 0.06), (0, 0.06)], seg=16))
+    groups[('las-acm', 0)][-1].matrix_world = Matrix.Translation((0.5 * math.cos(a), 0.5 * math.sin(a), 93.55)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+add('las-nose', 0, lathe('las_nose', [(0, 94.1), (0.46, 94.1), (0.43, 94.5), (0.33, 94.95), (0.18, 95.3), (0.05, 95.5), (0, 95.52)], seg=64))
+
+# Orion crew module and heat shield, under the ogive fairing.
+add('orion-heatshield', 0, lathe('heatshield', [(0, 81.05), (1.4, 81.1), (2.3, 81.2), (2.51, 81.32), (2.51, 81.4), (0, 81.4)], seg=96))
+add('orion-cm', 0, lathe('crew_module', [(0, 81.4), (2.5, 81.4), (2.46, 81.6), (1.05, 84.15), (0.78, 84.2), (0.78, 84.55), (0, 84.55)], seg=96))
+
+# European Service Module under its three fairing panels: body, folded solar wings, main engine.
+add('esm-body', 0, lathe('esm_body', cyl(2.0, 76.85, 80.95), seg=64))
+for k in range(4):
+    a = TAU * (k + 0.5) / 4
+    add('esm-solar-arrays', 0, box(f'esm_wing{k}', 2.1 * math.cos(a), 2.1 * math.sin(a), 77.2, 0.16, 1.5, 3.3, rot=a))
+add('esm-engine', 0, lathe('esm_engine', [(0, 75.5), (0.48, 75.5), (0.42, 75.9), (0.2, 76.45), (0.24, 76.85), (0, 76.85)], seg=48))
+
+# Orion stage adapter: Artemis I carried ten CubeSats bolted inside it.
+for k in range(10):
+    a = TAU * k / 10
+    add('osa-cubesats', 0, box(f'cubesat{k}', 2.15 * math.cos(a), 2.15 * math.sin(a), 75.55, 0.25, 0.37, 0.24, rot=a))
+
+# Interim Cryogenic Propulsion Stage inside the stage adapter: LH2 tank dome, LOX tank, RL10 engine.
+add('icps-lh2', 0, lathe('icps_lh2', [(0, 71.3), (1.3, 71.45), (2.1, 71.8), (2.5, 72.3), (2.5, 75.35), (0, 75.35)], seg=64))
+lox = [(0, 68.75)] + [(1.6 * math.sin(t), 70.0 - 1.25 * math.cos(t)) for t in [i * math.pi / 16 for i in range(1, 16)]] + [(0, 71.25)]
+add('icps-lox', 0, lathe('icps_lox', lox, seg=48))
+add('rl10', 0, lathe('rl10', [(0, 64.7), (1.07, 64.7), (0.85, 65.6), (0.55, 66.6), (0.2, 67.5), (0.3, 67.7), (0.36, 68.6), (0, 68.7)], seg=64))
+
+# Core stage: 8.4 m, foam-covered tanks; the intertank is the only bolted section, stiffened by stringers.
+add('core-engine-section', 0, lathe('engine_section', cyl(CORE_R, 5.5, 12.4), seg=128))
+add('core-heat-shield', 0, lathe('heat_shield', [(0, 5.35), (CORE_R - 0.05, 5.35), (CORE_R - 0.05, 5.5), (0, 5.5)], seg=128))
+# Weld lands as square lips, so their edges stay sharp and the bands between them shade flat.
+add('core-lh2-tank', 0, lathe('lh2_tank', [(CORE_R, 12.4)] + [p for z in (18.8, 25.2, 31.6, 38.0) for p in ((CORE_R, z - 0.06), (CORE_R + 0.025, z - 0.06), (CORE_R + 0.025, z + 0.06), (CORE_R, z + 0.06))] + [(CORE_R, 44.6)], seg=128))
+add('intertank', 0, lathe('intertank', [(CORE_R, 44.6), (CORE_R, 50.8)], ridges=96, ridge=0.035))
+add('core-lox-tank', 0, lathe('lox_tank', [(CORE_R, 50.8), (CORE_R, 55.94), (CORE_R + 0.025, 55.94), (CORE_R + 0.025, 56.06), (CORE_R, 56.06), (CORE_R, 61.0)], seg=128))
+add('core-fwd-skirt', 0, lathe('fwd_skirt', [(CORE_R, 61.0), (CORE_R, 64.1)], ridges=96, ridge=0.025))
+
+# RS-25 powerheads above the nozzles: main injector, two high-pressure turbopumps, gimbal bearing.
+for i, (x, y) in engine_xy.items():
+    add('rs25-powerhead', i, lathe(f'powerhead{i}', [(0, 4.0), (0.42, 4.0), (0.42, 5.0), (0.3, 5.25), (0.18, 5.5), (0, 5.5)], cx=x, cy=y, seg=48))
+    out = math.atan2(y, x)
+    for s in (-1, 1):
+        a = out + s * 1.9
+        add('rs25-powerhead', i, lathe(f'turbopump{i}{s}', cyl(0.2, 4.05, 4.95), cx=x + 0.52 * math.cos(a), cy=y + 0.52 * math.sin(a), seg=32))
+
+# Five-segment boosters, one profile per piece.
+SEG = [6.6, 14.3, 22.0, 29.6, 37.3, 44.9]
+for side, x in enumerate(SRB_X):
+    add('srb-nozzle', side, lathe(f'srb_nozzle{side}', [(0, 0.35), (1.9, 0.35), (1.55, 1.3), (1.0, 2.6), (0.75, 3.5), (0.9, 3.9), (0, 3.9)], cx=x, seg=64))
+    add('srb-aft-skirt', side, lathe(f'srb_aft_skirt{side}', [(2.6, 2.0), (2.62, 2.15), (2.45, 3.0), (2.0, 5.5), (SRB_R + 0.02, 6.6)], cx=x, seg=96))
+    for k in range(2):  # thrust vector control: rock and tilt actuators
+        a = math.pi / 2 * k + math.pi / 4
+        act = lathe(f'tvc{side}{k}', cyl(0.09, 0, 1.6), seg=16)
+        act.matrix_world = Matrix.Translation((x + 1.25 * math.cos(a), 1.25 * math.sin(a), 3.4)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(-0.35, 4, 'Y')
+        add('srb-tvc', side, act)
+    add('srb-aft-segment', side, lathe(f'srb_aft_seg{side}', [(SRB_R, SEG[0]), (SRB_R, SEG[1])], cx=x, seg=96))
+    for k in range(3):
+        add('srb-center-segment', side * 3 + k, lathe(f'srb_ctr_seg{side}{k}', [(SRB_R, SEG[k + 1]), (SRB_R, SEG[k + 2])], cx=x, seg=96))
+    add('srb-fwd-segment', side, lathe(f'srb_fwd_seg{side}', [(SRB_R, SEG[4]), (SRB_R, SEG[5])], cx=x, seg=96))
+    for k, z in enumerate(SEG[1:5]):
+        add('srb-field-joints', side, lathe(f'srb_joint{side}{k}', [(SRB_R + 0.045, z - 0.16), (SRB_R + 0.045, z + 0.16)], cx=x, seg=96))
+    add('srb-fwd-skirt', side, lathe(f'srb_fwd_skirt{side}', [(SRB_R, SEG[5]), (SRB_R, 48.7)], cx=x, seg=96))
+    add('srb-nose', side, lathe(f'srb_nose{side}', [(SRB_R, 48.7), (1.83, 48.75), (0.56, 52.85), (0.5, 53.1), (0.36, 53.4), (0.16, 53.6), (0, 53.65)], cx=x, seg=96))
+
+
+# ---------- 3. one mesh per clickable instance ----------
+
+for o in list(bpy.data.objects):
+    if o.type not in ('MESH', 'EMPTY'):
+        bpy.data.objects.remove(o)
+
+# Some NASA meshes are parents of others: un-parent everything first (keeping world positions), or joining a
+# parent away would drop its children back into local coordinates.
+bpy.context.view_layer.update()
+world = {o.name: o.matrix_world.copy() for o in bpy.data.objects}
+for o in bpy.data.objects:
+    o.parent = None
+for o in bpy.data.objects:
+    o.matrix_world = world[o.name]
+bpy.context.view_layer.update()
+
+final = []
+for (pid, inst), members in sorted(groups.items()):
+    for m in members:
+        if m.data.users > 1:
+            m.data = m.data.copy()
+    target = members[0]
+    if len(members) > 1:
+        with bpy.context.temp_override(active_object=target, selected_editable_objects=members, object=target):
+            bpy.ops.object.join()
+    bpy.context.view_layer.update()
+    target.data.transform(target.matrix_world)
+    # Bake into the vertices and zero every transform, including the keyframes and delta transforms the 3ds Max
+    # import left (the exporter would otherwise re-apply them).
+    target.animation_data_clear()
+    target.location = target.delta_location = (0, 0, 0)
+    target.rotation_mode = 'XYZ'
+    target.rotation_euler = target.delta_rotation_euler = (0, 0, 0)
+    target.rotation_quaternion = target.delta_rotation_quaternion = (1, 0, 0, 0)
+    target.scale = target.delta_scale = (1, 1, 1)
+    if target.data.materials:
+        target.data.materials.clear()
+    target.name = f'{pid}#{inst}'
+    target['part'] = pid
+    target['inst'] = inst
+    final.append(target)
+
+for o in list(bpy.data.objects):
+    if o not in final:
+        bpy.data.objects.remove(o)
+
+total = 0
+for o in final:
+    tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    if tris > MAX_TRIS:
+        mod = o.modifiers.new('decimate', 'DECIMATE')
+        mod.ratio = MAX_TRIS / tris
+        with bpy.context.temp_override(active_object=o, object=o):
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+    o.data.shade_smooth()
+    o.data.set_sharp_from_angle(angle=math.radians(40))
+    after = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    total += after
+    print(f'{o.name:28s} {tris:8d} -> {after:7d}')
+print('instances', len(final), 'parts', len({o["part"] for o in final}), 'triangles', total)
+
+bpy.ops.export_scene.gltf(
+    filepath=OUT, export_format='GLB', export_yup=True, export_apply=True, export_extras=True,
+    export_materials='NONE', export_texcoords=False, export_normals=True, export_animations=False,
+    export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
+    export_draco_position_quantization=14, export_draco_normal_quantization=10,
+)
+print('wrote', OUT)
