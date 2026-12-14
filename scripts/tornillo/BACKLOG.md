@@ -82,7 +82,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       not found: slots spread evenly. The SLS Mission Planner's Guide, ESD 30000, may have it.)
 
 ### Orion
-- [ ] European Service Module: the main engine (OMS-E), 8 auxiliary thrusters, 24 RCS thrusters, 4 propellant
+- [x] European Service Module: the main engine (OMS-E), 8 auxiliary thrusters, 24 RCS thrusters, 4 propellant
       tanks, the 4 solar array wings (3 panels each) as stowed, the spacecraft adapter.
 - [ ] Crew module: forward bay (parachutes: 2 drogue, 3 pilot, 3 main; the docking hatch), 12 RCS thrusters,
       windows, side hatch, 4 seats inside.
@@ -123,6 +123,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   pushed, same reason.
 - 2026-12-14 09:44 · LVSA frangible joint, OSA dispenser brackets and CubeSat deployment avionics; LVSA, OSA and
   CubeSat cards updated from NASA pages · 98 → 101. Not pushed, same reason.
+- 2026-12-14 09:52 · ESM: wings as 4 × 3 stowed panels, four 2,000 L propellant tanks, 8 auxiliary thrusters, 24 RCS
+  thrusters in 6 pods (places schematic); spacecraft adapter not split (no separate NASA mesh found) · 101 → 104.
+  Found: the ESM main engine (75.5-76.85) crosses NASA's OSA diaphragm; check the OSA's height before moving either.
+  Not pushed, same reason.
 
 ## Sources
 
@@ -156,4 +160,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA SLS secondary payloads (17 slots, avionics unit slot, brackets, vibration mitigation): https://www.nasa.gov/reference/sls-space-launch-system-secondary-payloads
 - NASA blog, all Artemis I secondary payloads installed (five-foot OSA, BioSentinel last): https://www.nasa.gov/blogs/missions/2021/10/04/all-artemis-i-secondary-payloads-installed-in-rockets-orion-stage-adapter
 - NASA, Artemis I CubeSat results (4-8 h deployment, 1,000 lb limit): https://ntrs.nasa.gov/api/citations/20230008495/downloads/Artemis%20I%20CubeSat%20Results%20and%20Future%20Options%20Conference%20Paper%202023_20230606.docx
+- ESA, European Service Module (Airbus, 4 m long, 19 m span): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module
+- ESA, ESM power (4 wings x 3 panels, 2130 x 1920 mm, 7375 mm, 11.2 kW, 120 V): https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/moon/artemis/european-service-module-power
+- ESA, ESM propulsion (OMS-E, 8 x 490 N R-4D-11, 24 x 220 N in 6 pods, 4 x 2000 L tanks at 25 bar): https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023

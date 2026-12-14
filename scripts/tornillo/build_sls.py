@@ -210,9 +210,39 @@ add('orion-cm', 0, lathe('crew_module', [(0, 81.4), (2.5, 81.4), (2.46, 81.6), (
 
 # European Service Module under its three fairing panels: body, folded solar wings, main engine.
 add('esm-body', 0, lathe('esm_body', cyl(2.0, 76.85, 80.95), seg=64))
+# Four solar wings of three 2.13 x 1.92 m panels each (ESA), folded flat against the module for launch: the panels'
+# stacking here is schematic.
 for k in range(4):
     a = TAU * (k + 0.5) / 4
-    add('esm-solar-arrays', 0, box(f'esm_wing{k}', 2.1 * math.cos(a), 2.1 * math.sin(a), 77.2, 0.16, 1.5, 3.3, rot=a))
+    for j in range(3):
+        r = 2.06 + 0.05 * j
+        add('esm-solar-arrays', k, box(f'esm_wing{k}_{j}', r * math.cos(a), r * math.sin(a), 77.6, 0.035, 1.92, 2.13, rot=a))
+# Inside (hidden): four 2,000-litre propellant tanks, two MMH and two MON (ESA); size from the volume, places schematic.
+for k in range(4):
+    a = TAU * k / 4
+    add('esm-tanks', k, lathe(f'esm_tank{k}', [(0.6 * math.sin(t), 77.35 + 0.6 - 0.6 * math.cos(t)) for t in (math.pi / 2 * i / 6 for i in range(7))]
+                              + [(0.6 * math.cos(t), 77.95 + 0.97 + 0.6 * math.sin(t)) for t in (math.pi / 2 * i / 6 for i in range(7))], cx=1.05 * math.cos(a), cy=1.05 * math.sin(a), seg=32))
+
+
+def thruster(name, pos, direction, r=0.05, length=0.16):
+    """A small bell pointing along `direction` from `pos`."""
+    o = lathe(name, [(0, 0), (r * 0.45, 0), (r, -length), (0, -length)], seg=12)
+    o.matrix_world = Matrix.Translation(pos) @ Vector((0, 0, -1)).rotation_difference(Vector(direction).normalized()).to_matrix().to_4x4()
+    return o
+
+
+# Eight 490 N auxiliary thrusters on the aft face around the main engine, in pairs (placement schematic).
+for k in range(8):
+    a = TAU * (k // 2) / 4 + math.pi / 4 + (0.12 if k % 2 else -0.12)
+    add('esm-aux-thrusters', 0, thruster(f'esm_aux{k}', (1.45 * math.cos(a), 1.45 * math.sin(a), 76.85), (0, 0, -1), r=0.07, length=0.3))
+# Twenty-four 220 N reaction control thrusters in six pods of four on the module's side (placement schematic).
+for k in range(6):
+    a = TAU * k / 6
+    c = Vector((2.05 * math.cos(a), 2.05 * math.sin(a), 80.4))
+    add('esm-rcs', k, box(f'esm_rcs_pod{k}', c.x, c.y, 80.25, 0.16, 0.3, 0.3, rot=a))
+    t = Vector((-math.sin(a), math.cos(a), 0))
+    for j, d in enumerate((t, -t, Vector((0, 0, 1)), Vector((0, 0, -1)))):
+        add('esm-rcs', k, thruster(f'esm_rcs{k}_{j}', c + d * 0.15 + Vector((math.cos(a), math.sin(a), 0)) * 0.03, d))
 add('esm-engine', 0, lathe('esm_engine', [(0, 75.5), (0.48, 75.5), (0.42, 75.9), (0.2, 76.45), (0.24, 76.85), (0, 76.85)], seg=48))
 
 # Orion stage adapter: Artemis I carried ten CubeSats bolted inside it.
@@ -224,7 +254,7 @@ for k in range(11):
         add('osa-cubesats', 0, box(f'cubesat{k}', 2.15 * math.cos(a), 2.15 * math.sin(a), 75.55, 0.25, 0.37, 0.24, rot=a))
     else:
         add('osa-avionics', 0, box('osa_avionics', 2.2 * math.cos(a), 2.2 * math.sin(a), 75.55, 0.3, 0.3, 0.2, rot=a))
-    add('osa-brackets', 0, box(f'osa_bracket{k}', 2.3 * math.cos(a), 2.3 * math.sin(a), 75.49, 0.6, 0.42, 0.06, rot=a))
+    add('osa-brackets', 0, box(f'osa_bracket{k}', 2.15 * math.cos(a), 2.15 * math.sin(a), 75.49, 0.44, 0.42, 0.06, rot=a))
 # Frangible joint at the top of the LVSA, where the core stage and adapter let go of the upper stack (size schematic).
 add('lvsa-frangible-joint', 0, lathe('lvsa_fj', [(2.52, 72.12), (2.64, 72.12), (2.64, 72.3), (2.52, 72.3), (2.52, 72.12)], seg=128))
 

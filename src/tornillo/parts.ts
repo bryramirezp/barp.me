@@ -118,16 +118,37 @@ export const PARTS: Part[] = [
   {
     id: 'esm-solar-arrays', group: 'orion', finish: 'panel', source: 'rebuilt',
     name: f('Solar array wings', 'Alas solares'),
-    text: f('Four wings folded against the service module for launch. In space they open into an X about 19 m across.',
-      'Cuatro alas plegadas contra el módulo de servicio para el lanzamiento. En el espacio se abren en una X de unos 19 m.'),
-    facts: [fact('Wings', 'Alas', '4'), fact('Span, open', 'Envergadura abierta', 'about 19 m', 'unos 19 m'), fact('Power', 'Potencia', 'about 11 kW', 'unos 11 kW')],
+    text: f('Four wings of three panels each, folded against the service module for launch. In space they open into an X about 19 m across, a layout inherited from ESA’s ATV cargo ship, and each one turns on two axes to follow the Sun. Gallium arsenide triple-junction cells give about 11.2 kW at 120 V. The panels’ folding here is schematic.',
+      'Cuatro alas de tres paneles cada una, plegadas contra el módulo de servicio para el lanzamiento. En el espacio se abren en una X de unos 19 m, una disposición heredada del carguero ATV de la ESA, y cada una gira en dos ejes para seguir al Sol. Celdas de arseniuro de galio de triple unión dan unos 11,2 kW a 120 V. El plegado de los paneles aquí es esquemático.'),
+    facts: [fact('Wings', 'Alas', '4 × 3 panels', '4 × 3 paneles'), fact('Panel', 'Panel', '2.13 × 1.92 m', '2,13 × 1,92 m'), fact('Wing length', 'Largo del ala', '7.375 m', '7,375 m'), fact('Span, open', 'Envergadura abierta', 'about 19 m', 'unos 19 m'), fact('Power', 'Potencia', '11.2 kW')],
   },
   {
     id: 'esm-engine', group: 'orion', finish: 'nozzle', source: 'rebuilt',
     name: f('Orion main engine', 'Motor principal de Orion'),
     text: f('A Space Shuttle orbital manoeuvring engine, refurbished. It made the burns that put Orion into lunar orbit and brought it home.',
       'Un motor de maniobras orbitales del transbordador espacial, reacondicionado. Hizo los encendidos que pusieron a Orion en órbita lunar y lo trajeron de vuelta.'),
-    facts: [fact('Thrust', 'Empuje', '6,000 lbf (26.7 kN)', '26,7 kN (6000 lbf)')],
+    facts: [fact('Thrust', 'Empuje', '6,000 lbf (26.7 kN)', '26,7 kN (6000 lbf)'), fact('Steering', 'Orientación', 'swivels in pitch and yaw', 'pivota en cabeceo y guiñada')],
+  },
+  {
+    id: 'esm-aux-thrusters', group: 'orion', finish: 'nozzle', source: 'rebuilt',
+    name: f('Auxiliary thrusters', 'Propulsores auxiliares'),
+    text: f('Eight fixed R-4D-11 thrusters built by Aerojet. They trim the course and serve as a backup to the main engine. Their places here are schematic.',
+      'Ocho propulsores fijos R-4D-11 fabricados por Aerojet. Corrigen la trayectoria y sirven de respaldo al motor principal. Su ubicación aquí es esquemática.'),
+    facts: [fact('Thrusters', 'Propulsores', '8'), fact('Thrust each', 'Empuje cada uno', '490 N')],
+  },
+  {
+    id: 'esm-rcs', group: 'orion', finish: 'metal', source: 'rebuilt',
+    name: f('Reaction control thrusters', 'Propulsores de control de reacción'),
+    text: f('Twenty-four small thrusters in six pods of four, built by ArianeGroup, that turn Orion in any direction. Usually only twelve are used; the rest are mostly backups. Pod places and nozzle directions here are schematic.',
+      'Veinticuatro propulsores pequeños en seis módulos de cuatro, fabricados por ArianeGroup, que giran a Orion en cualquier dirección. Normalmente solo se usan doce; los demás son sobre todo de respaldo. La ubicación de los módulos y la dirección de las toberas aquí son esquemáticas.'),
+    facts: [fact('Thrusters', 'Propulsores', '24, in 6 pods', '24, en 6 módulos'), fact('Thrust each', 'Empuje cada uno', '220 N')],
+  },
+  {
+    id: 'esm-tanks', group: 'orion', finish: 'silver', source: 'rebuilt',
+    name: f('Propellant tanks', 'Tanques de propelente'),
+    text: f('Four tanks inside the service module: two of MMH fuel and two of MON oxidiser, which ignite on contact, so the engines need no igniter. Together they carry about nine tonnes of propellant for all 33 engines. Sized here from their volume; their places are schematic.',
+      'Cuatro tanques dentro del módulo de servicio: dos de combustible MMH y dos de oxidante MON, que se encienden al tocarse, así que los motores no necesitan ignitor. Juntos llevan unas nueve toneladas de propelente para los 33 motores. Su tamaño aquí sale de su volumen; su ubicación es esquemática.'),
+    facts: [fact('Each', 'Cada uno', '2,000 L at 25 bar', '2000 L a 25 bar'), fact('Propellant', 'Propelente', 'about 9 t', 'unas 9 t')],
   },
 
   // ---------- upper stage and adapters ----------
