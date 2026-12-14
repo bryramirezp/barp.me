@@ -84,7 +84,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 ### Orion
 - [x] European Service Module: the main engine (OMS-E), 8 auxiliary thrusters, 24 RCS thrusters, 4 propellant
       tanks, the 4 solar array wings (3 panels each) as stowed, the spacecraft adapter.
-- [ ] Crew module (forward bay, chutes and RCS done; windows, side hatch, seats left): forward bay (parachutes: 2 drogue, 3 pilot, 3 main; the docking hatch), 12 RCS thrusters,
+- [x] Crew module (forward bay, chutes, RCS, windows, side hatch and seats done; sizes and places schematic): forward bay (parachutes: 2 drogue, 3 pilot, 3 main; the docking hatch), 12 RCS thrusters,
       windows, side hatch, 4 seats inside.
 - [ ] Launch abort system detail (ACM valves and jettison nozzles split; heights still unchecked): the abort motor's 4 reverse-flow nozzles, the attitude control motor's 8
       valves, the jettison motor's 4 nozzles. Check heights against NASA/Northrop figures.
@@ -139,6 +139,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 10:05 · Parts list search: a field above the list keeps the parts whose English or Spanish name or id holds
   every word typed (case and accents ignored), hiding empty groups · 116 → 116. Never tried in a browser: check it
   first next session (type "valv", "paracaídas", clear it, switch language).
+- 2026-12-14 11:13 · Crew module, part 2: four cone windows plus the hatch window, the side hatch, four crew seats
+  (NASA counts and seat layout; sizes and places schematic) · 116 → 119. Not pushed: barp-preview start declined again,
+  no browser check (astro check 0 errors, build OK, GLB ids match the 119 cards). Branch is now 14 commits ahead.
 
 ## Sources
 
@@ -179,3 +182,6 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA, Orion crew module (12 RCS thrusters, windows and hatch in the cone, docking tunnel): https://www.nasa.gov/reference/crew-module/
 - NASA, Orion's parachutes covered (forward bay cover jettisoned at about 23,000 ft): https://www.nasa.gov/image-article/hardware-has-orions-parachutes-covered-artemis-i-mission/
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023
+- NASA, Orion crew systems (four adjustable seats, commander and pilot left of the hatch, 90-degree knees, foot pans, 6 in slide): https://www.nasa.gov/reference/crew-systems/
+- NASA, Orion windows (four cone windows, three panes, acrylic inner pane): https://www.nasa.gov/missions/artemis/orion/orion-windows-provide-new-outlook-for-spacecrafts-future/
+- NASA, A window to space (docking hatch window: glass, acrylic and a redundant pane): https://www.nasa.gov/missions/artemis/orion/a-window-to-space/

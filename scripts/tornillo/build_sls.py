@@ -266,6 +266,32 @@ for k in range(6):
         r = cm_r(83.2) + 0.01
         t = Vector((-math.sin(b), math.cos(b), 0)) * sgn
         add('cm-rcs', 0, thruster(f'cm_rcs{k}_{j}', (r * math.cos(b), r * math.sin(b), 83.2), t + Vector((math.cos(b), math.sin(b), 0)) * 0.6, r=0.04, length=0.1))
+# Windows and side hatch on the capsule's cone (NASA: four cone windows of three panes each, plus a window in the side
+# hatch and one in the docking hatch). Sizes and places are schematic; they sit between the thruster pairs.
+CONE_TILT = math.atan2(2.46 - 1.05, 84.15 - 81.6)
+
+
+def cone_panel(name, ang, zc, w, h, t, out=0.0):
+    """A flat panel lying on the capsule's cone, facing outward, centred at height zc."""
+    o = box(name, 0, 0, -t / 2, 1, 1, 1)
+    o.scale = (1, 1, 1)
+    r = cm_r(zc) + out
+    o.matrix_world = (Matrix.Translation((r * math.cos(ang), r * math.sin(ang), zc)) @ Matrix.Rotation(ang, 4, 'Z')
+                      @ Matrix.Rotation(-CONE_TILT, 4, 'Y') @ Matrix.Diagonal((t, w, h, 1)))
+    return o
+
+
+for k, deg in enumerate((45, 105, 225, 285)):
+    add('cm-windows', 0, cone_panel(f'cm_window{k}', math.radians(deg), 83.0, 0.3, 0.26, 0.03, 0.005))
+add('cm-side-hatch', 0, cone_panel('cm_hatch', 0.0, 82.4, 0.95, 1.0, 0.05, 0.01))
+add('cm-windows', 0, cone_panel('cm_hatch_window', 0.0, 82.55, 0.22, 0.2, 0.03, 0.035))
+# Inside the cabin (hidden): four seats, commander and pilot on one side of the hatch opening, the two mission
+# specialists on the other (NASA). The crew lie on their backs, knees bent 90 degrees, feet on foot pans; seat shapes
+# and places schematic.
+for k, y in enumerate((-1.0, -0.4, 0.4, 1.0)):
+    add('cm-seats', k, box(f'cm_seat_back{k}', -0.45, y, 81.75, 1.0, 0.5, 0.08))
+    add('cm-seats', k, box(f'cm_seat_legs{k}', 0.09, y, 81.75, 0.08, 0.5, 0.45))
+    add('cm-seats', k, box(f'cm_seat_feet{k}', 0.33, y, 82.15, 0.4, 0.5, 0.05))
 add('esm-engine', 0, lathe('esm_engine', [(0, 75.5), (0.48, 75.5), (0.42, 75.9), (0.2, 76.45), (0.24, 76.85), (0, 76.85)], seg=48))
 
 # Orion stage adapter: Artemis I carried ten CubeSats bolted inside it.

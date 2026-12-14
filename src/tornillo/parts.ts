@@ -150,6 +150,27 @@ export const PARTS: Part[] = [
     facts: [fact('Thrusters', 'Propulsores', '12')],
   },
   {
+    id: 'cm-windows', group: 'orion', finish: 'dark', source: 'rebuilt',
+    name: f('Windows', 'Ventanas'),
+    text: f('Four windows in the capsule\'s cone, plus one in the side hatch (and another in the docking hatch). Each cone window stacks three panes, the innermost of acrylic; on the hatch window a glass pane takes the heat of re-entry and an acrylic one holds the cabin pressure. Sizes and places here are schematic.',
+      'Cuatro ventanas en el cono de la cápsula, más una en la escotilla lateral (y otra en la de acoplamiento). Cada ventana del cono apila tres cristales, el interior de acrílico; en la ventana de la escotilla un cristal de vidrio aguanta el calor de la reentrada y uno de acrílico sostiene la presión de la cabina. Sus tamaños y ubicación aquí son esquemáticos.'),
+    facts: [fact('Cone windows', 'Ventanas del cono', '4'), fact('Panes each', 'Cristales por ventana', '3')],
+  },
+  {
+    id: 'cm-side-hatch', group: 'orion', finish: 'silver', source: 'rebuilt',
+    name: f('Side hatch', 'Escotilla lateral'),
+    text: f('The crew\'s main way in and out, in the capsule\'s cone. It swings open on two hinges, helped by a counterbalance, and has its own window; at launch a second hatch in the abort tower\'s cover sits over it. Closing, latching and leak-checking it takes about an hour. Its size here is schematic.',
+      'La entrada y salida principal de la tripulación, en el cono de la cápsula. Se abre sobre dos bisagras, ayudada por un contrapeso, y tiene su propia ventana; en el lanzamiento queda tapada por una segunda escotilla en la cubierta de la torre de escape. Cerrarla, asegurarla y comprobar que no fuga lleva cerca de una hora. Su tamaño aquí es esquemático.'),
+    facts: [fact('Hinges', 'Bisagras', '2'), fact('Close and leak check', 'Cierre y prueba de fugas', 'about 1 hour', 'cerca de 1 hora')],
+  },
+  {
+    id: 'cm-seats', group: 'orion', finish: 'gray', source: 'rebuilt',
+    name: f('Crew seats', 'Asientos de la tripulación'),
+    text: f('Four seats facing the displays: commander and pilot on one side of the hatch opening, the two mission specialists on the other. For launch and re-entry the crew lie on their backs with knees bent 90 degrees and feet on foot pans; the seats adjust to each astronaut and slide 6 inches. Shapes and places here are schematic.',
+      'Cuatro asientos frente a las pantallas: comandante y piloto a un lado de la escotilla, los dos especialistas de misión al otro. En el lanzamiento y la reentrada la tripulación va tumbada de espaldas, con las rodillas dobladas a 90 grados y los pies sobre reposapiés; los asientos se ajustan a cada astronauta y se deslizan 15 cm. Sus formas y ubicación aquí son esquemáticas.'),
+    facts: [fact('Seats', 'Asientos', '4'), fact('Slide', 'Desplazamiento', '6 in (15 cm)', '15 cm (6 in)')],
+  },
+  {
     id: 'orion-heatshield', group: 'orion', finish: 'ablator', source: 'rebuilt',
     name: f('Heat shield', 'Escudo térmico'),
     text: f('Covered in Avcoat, a material that chars and wears away on purpose, carrying heat off with it as the capsule returns from the Moon at about 40,000 km/h.',
