@@ -119,6 +119,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Core stage joining rings (added 14 Dec): NASA's seven rings, placed by the reference guide's breakdown figure
       (engine section 1, LH2 2, intertank 0, LOX 2, forward skirt 2; cross-section and the engine section's end schematic).
 
+- [x] Orion forward bay cover (added 14 Dec): split from the crew module shell above the windows with its own 158 tiles
+      (NASA: same tiles as the back shell, protects the parachutes, jettisoned at about 23,000 ft; lower edge schematic).
+
 ### Cameras and markings
 - [x] Onboard cameras (NASA SLS Reference Guide: 4 on the engine section looking forward, 2 on the intertank looking
       aft, 2 inside the LVSA): NASA's camera housings split by section; the LVSA pair rebuilt.
@@ -298,6 +301,10 @@ are built only when the user asks in a live session; any item added here stays o
   barrels, two on the forward skirt (both ends), one at the engine section's forward end (NASA SLS Reference Guide,
   Artemis II, p. 35 figure; the core fact sheet: rings trimmed at Michoud's ring machining centre). 30 x 7.5 cm, inside
   the wall, schematic. Checked in the browser (all seven copies by hash, x-ray, Spanish, no console errors) · 138 → 139.
+- 2026-12-14 17:52 · Orion forward bay cover as its own part: the cone above the pressure vessel's forward bulkhead
+  (schematic edge on a tile row line, 83.4 m) with its 158 tiles; the back shell keeps 509. Added to x-ray. Card text
+  written for the viewer without pull-apart ("hide it to see the parachutes"). Checked in the browser (card by hash,
+  x-ray, hidden with the ogive to show the parachutes, Spanish, no console errors) · 139 → 140.
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.

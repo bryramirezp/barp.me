@@ -209,7 +209,13 @@ add('las-nose', 0, lathe('las_nose', [(0, 94.1), (0.46, 94.1), (0.43, 94.5), (0.
 
 # Orion crew module and heat shield, under the ogive fairing.
 add('orion-heatshield', 0, lathe('heatshield', [(0, 81.05), (1.4, 81.1), (2.3, 81.2), (2.51, 81.32), (2.51, 81.4), (0, 81.4)], seg=96))
-add('orion-cm', 0, lathe('crew_module', [(0, 81.4), (2.5, 81.4), (2.46, 81.6), (1.05, 84.15), (0.78, 84.2), (0.78, 84.55), (0, 84.55)], seg=96))
+# The forward bay cover (NASA: protects the top of the capsule and the parachutes, wears the back shell's tiles, is
+# jettisoned at about 23,000 ft) is the cone above the pressure vessel's forward bulkhead. Its lower edge, schematic,
+# sits on a row line of the tiles below (FBC_Z), so each tile belongs to one side.
+FBC_Z = 81.6 + (84.15 - 81.6) / math.hypot(2.46 - 1.05, 84.15 - 81.6) * ((math.hypot(2.46 - 1.05, 84.15 - 81.6) - 14 * 0.2) / 2 + 10 * 0.2)
+FBC_R = 2.46 - (2.46 - 1.05) * (FBC_Z - 81.6) / (84.15 - 81.6)
+add('orion-cm', 0, lathe('crew_module', [(0, 81.4), (2.5, 81.4), (2.46, 81.6), (FBC_R, FBC_Z), (0, FBC_Z)], seg=96))
+add('cm-forward-bay-cover', 0, lathe('cm_fbc', [(FBC_R, FBC_Z), (1.05, 84.15), (0.78, 84.2), (0.78, 84.55), (0.55, 84.55)], seg=96))
 
 # European Service Module under its three fairing panels: body, folded solar wings, main engine.
 add('esm-body', 0, lathe('esm_body', cyl(2.0, 76.85, 80.95), seg=64))
@@ -414,8 +420,10 @@ print('heat shield blocks', sum(counts))
 
 # Back shell tiles (NASA): about 1,300 AETB-8 tiles, on average 20 x 20 cm, many of a standard size. The layout is not
 # published: here rows of 20 cm tiles up the model's cone, skipping the windows, the side hatch and the thruster pairs.
-# Tiles stand 1.2 cm proud of the shell.
+# Tiles stand 1.2 cm proud of the shell. The rows above FBC_Z belong to the forward bay cover.
 verts, faces = [], []
+fbc_verts, fbc_faces = [], []
+n_fbc = 0
 CB, CT = (2.46, 81.6), (1.05, 84.15)
 slant = math.hypot(CB[0] - CT[0], CT[1] - CB[1])
 tr, tz = (CT[0] - CB[0]) / slant, (CT[1] - CB[1]) / slant   # up the slant
@@ -449,10 +457,15 @@ for i in range(rows):
                     row.append(((r + nr * d) * math.cos(a), (r + nr * d) * math.sin(a), z + nz * d))
             lo.append(row_lo)
             hi.append(row_hi)
-        slab(verts, faces, lo, hi)
-        n_tiles += 1
+        if zm > FBC_Z:
+            slab(fbc_verts, fbc_faces, lo, hi)
+            n_fbc += 1
+        else:
+            slab(verts, faces, lo, hi)
+            n_tiles += 1
 add('cm-backshell-tiles', 0, mesh_from('cm_tiles', verts, faces))
-print('back shell tiles', n_tiles)
+add('cm-forward-bay-cover', 0, mesh_from('cm_fbc_tiles', fbc_verts, fbc_faces))
+print('back shell tiles', n_tiles, 'forward bay cover tiles', n_fbc, 'FBC_Z', round(FBC_Z, 3))
 add('cm-windows', 0, cone_panel('cm_hatch_window', 0.0, 82.55, 0.22, 0.2, 0.03, 0.035))
 # Inside the cabin (hidden): four seats, commander and pilot on one side of the hatch opening, the two mission
 # specialists on the other (NASA). The crew lie on their backs, knees bent 90 degrees, feet on foot pans; seat shapes

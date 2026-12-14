@@ -38,7 +38,7 @@ const FINISHES: Record<Finish, THREE.MeshStandardMaterialParameters> = {
 
 /** X-ray: the outer shells (cases, tank walls, fairings, skirts) turn see-through so what they hold shows. */
 const SHELLS = new Set([
-  'las-nose', 'las-acm', 'las-jettison-motor', 'las-abort-motor', 'las-adapter', 'ogive', 'orion-cm', 'cm-backshell-tiles', 'esm-fairing', 'esm-body',
+  'las-nose', 'las-acm', 'las-jettison-motor', 'las-abort-motor', 'las-adapter', 'ogive', 'orion-cm', 'cm-backshell-tiles', 'cm-forward-bay-cover', 'esm-fairing', 'esm-body',
   'osa', 'lvsa', 'core-fwd-skirt', 'lox-fwd-dome', 'core-lox-tank', 'lox-aft-dome', 'intertank', 'lh2-fwd-dome', 'core-lh2-tank',
   'lh2-aft-dome', 'core-engine-section', 'boattail', 'srb-nose', 'srb-fwd-skirt', 'srb-fwd-segment', 'srb-center-segment',
   'srb-aft-segment', 'srb-field-joints', 'srb-insulation', 'srb-aft-skirt',
