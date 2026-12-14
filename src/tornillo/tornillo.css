@@ -131,3 +131,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Parts the visitor hid: dimmed and struck through in the list. */
 .parts button.is-hidden span:nth-child(2) { opacity: 0.45; text-decoration: line-through; }
 #unhide { white-space: nowrap; }
+#cut.is-on { border-color: var(--accent); color: var(--accent); }
+#cut-depth-wrap input { width: 110px; }

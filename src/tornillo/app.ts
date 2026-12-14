@@ -67,6 +67,11 @@ let selected: Piece | null = null;
 let hovered: Piece | null = null;
 let isolated = false;
 const hiddenParts = new Set<string>(); // parts the visitor hid to see behind or inside them
+// Section view: a vertical plane through the point the camera orbits, always facing the camera, removes the near
+// half of everything; the depth slider slides it towards or away from the viewer.
+let cutOn = false;
+let cutDepth = 0; // -1..1
+const cutPlane = new THREE.Plane();
 let explode = 0;
 
 // ---------- scene ----------
@@ -394,6 +399,36 @@ function hideSelected() {
 }
 
 $('#card-hide').addEventListener('click', hideSelected);
+
+// ---------- section view ----------
+
+const cutDir = new THREE.Vector3();
+function updateCutPlane() {
+  // Horizontal direction from the orbit point to the camera; keep what lies beyond the plane.
+  cutDir.subVectors(camera.position, controls.target).setY(0);
+  if (cutDir.lengthSq() < 1e-6) cutDir.set(0, 0, 1);
+  cutDir.normalize();
+  // The depth slider reaches about a core-stage radius either way, scaled down when zoomed in close.
+  const reach = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.04, 0.6, 6);
+  const offset = cutDepth * reach;
+  cutPlane.normal.copy(cutDir).negate();
+  cutPlane.constant = cutDir.dot(controls.target) + offset;
+}
+
+function setCut(on: boolean) {
+  cutOn = on;
+  if (on) updateCutPlane();
+  renderer.clippingPlanes = on ? [cutPlane] : [];
+  const b = $('#cut');
+  b.setAttribute('aria-pressed', String(on));
+  b.classList.toggle('is-on', on);
+  $('#cut-depth-wrap').hidden = !on;
+}
+
+$('#cut').addEventListener('click', () => setCut(!cutOn));
+$<HTMLInputElement>('#cut-depth').addEventListener('input', (e) => {
+  cutDepth = Number((e.target as HTMLInputElement).value);
+});
 $('#unhide').addEventListener('click', () => {
   for (const id of [...hiddenParts]) setHidden(id, false);
   paint();
@@ -512,7 +547,7 @@ function pick(x: number, y: number): Piece | null {
   pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
   const targets = isolated && selected ? byPart.get(selected.part.id)!.map((p) => p.mesh) : pieces.filter((p) => p.mesh.visible).map((p) => p.mesh);
-  const hit = raycaster.intersectObjects(targets, false)[0];
+  const hit = raycaster.intersectObjects(targets, false).find((h) => !cutOn || cutPlane.distanceToPoint(h.point) >= 0);
   return hit ? pieces.find((p) => p.mesh === hit.object) ?? null : null;
 }
 
@@ -571,6 +606,8 @@ addEventListener('keydown', (e) => {
     } else select(null);
   } else if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     hideSelected();
+  } else if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    setCut(!cutOn);
   } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
     e.preventDefault();
     step(1);
@@ -593,6 +630,7 @@ function applyLanguage() {
   for (const el of document.querySelectorAll<HTMLElement>('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel as StringKey));
   for (const el of document.querySelectorAll<HTMLElement>('[data-lang]')) el.hidden = el.dataset.lang !== lang;
   $('#language').textContent = t('language');
+  $('#cut').title = t('cutTip');
   renderCard();
   renderList();
 }
@@ -619,5 +657,6 @@ renderer.setAnimationLoop(() => {
     if (k === 1) tween = null;
   }
   controls.update();
+  if (cutOn) updateCutPlane();
   composer.render();
 });

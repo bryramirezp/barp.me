@@ -123,6 +123,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Hide a part (asked for 14 Dec): "Hide" on the card and the H key hide the whole part with its copies, so what is
       behind or inside shows; "Show hidden (n)" in the dock brings them all back; hidden parts are struck through in
       the list, and picking one there shows it again.
+- [x] Section cut (asked for 14 Dec): "Cut" in the dock (and the C key) clips everything on the near side of a vertical
+      plane through the orbit point, facing the camera; "Depth" slides it; clicks pass through the removed half.
+- [ ] Next viewer ideas: x-ray (outer shells see-through), a link that keeps the view and hidden parts, measuring.
 - [x] Parts list search and sub-groups once the list passes about 90 parts. (Checked in the browser 14 Dec: "valv" and
       "paracaídas" filter the Spanish list and hide empty headings; clearing it brings back all 136.)
 - [x] Next-level breakdowns (turbopump rotors, main injector, ASI, chamber liner, nozzle tubes, preburner injectors and baffles done): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
@@ -251,6 +254,9 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 16:33 · Viewer: hide a part (card button and H key), "Show hidden (n)" in the dock, hidden parts struck
   through in the list; dock kept on one line on desktop, wraps on phones; keydown handler no longer throws on
   non-element targets. Checked in the browser (desktop and 375 px, English and Spanish) · 136 → 136.
+- 2026-12-14 16:37 · Viewer: section cut through the orbit point, always facing the camera, with a depth slider and the C
+  key; picking skips the removed side. Checked in the browser (whole rocket, ESM close-up, clicking a tank through the
+  cut, depth, C key, Spanish, 375 px) · 136 → 136.
 
 ## Sources
 
