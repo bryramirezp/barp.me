@@ -135,7 +135,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Buttons never get selected like text when clicked quickly. */
 button { user-select: none; -webkit-user-select: none; }
-#cut.is-on, #cut-flip[aria-pressed='true'] { border-color: var(--accent); color: var(--ink); background: rgba(237, 78, 34, 0.22); }
+#cut.is-on, #xray.is-on, #cut-flip[aria-pressed='true'] { border-color: var(--accent); color: var(--ink); background: rgba(237, 78, 34, 0.22); }
 .cut-panel { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .cut-panel input { width: 220px; accent-color: var(--accent); }
 .seg { display: inline-flex; border: 1px solid var(--line); }

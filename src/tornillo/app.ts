@@ -52,6 +52,14 @@ const ENGINE_SPREAD: Record<string, [number, number]> = {
   'rs25-lpftp': [1.4, 1.3], 'rs25-lpotp': [1.4, 1.3], 'rs25-tvc': [1.2, 2.2],
 };
 
+/** X-ray: the outer shells (cases, tank walls, fairings, skirts) turn see-through so what they hold shows. */
+const SHELLS = new Set([
+  'las-nose', 'las-acm', 'las-jettison-motor', 'las-abort-motor', 'las-adapter', 'ogive', 'orion-cm', 'esm-fairing', 'esm-body',
+  'osa', 'lvsa', 'core-fwd-skirt', 'lox-fwd-dome', 'core-lox-tank', 'lox-aft-dome', 'intertank', 'lh2-fwd-dome', 'core-lh2-tank',
+  'lh2-aft-dome', 'core-engine-section', 'boattail', 'srb-nose', 'srb-fwd-skirt', 'srb-fwd-segment', 'srb-center-segment',
+  'srb-aft-segment', 'srb-field-joints', 'srb-insulation', 'srb-aft-skirt',
+]);
+
 interface Piece {
   mesh: THREE.Mesh;
   part: Part;
@@ -66,6 +74,7 @@ const byPart = new Map<string, Piece[]>();
 let selected: Piece | null = null;
 let hovered: Piece | null = null;
 let isolated = false;
+let xray = false;
 const hiddenParts = new Set<string>(); // parts the visitor hid to see behind or inside them
 // Section view: a plane fixed in the scene, horizontal or vertical, that the visitor slides across the rocket. What
 // lies on one side is clipped away; the inside faces the cut exposes are hatched so the cut reads as solid.
@@ -280,9 +289,10 @@ function paint() {
     }
     m.emissive.copy(colour).multiplyScalar(glow);
     const ghost = others && !samePart;
-    m.transparent = ghost;
-    m.opacity = ghost ? 0.07 : 1;
-    m.depthWrite = !ghost;
+    const seeThrough = xray && SHELLS.has(p.part.id) && !ghost;
+    m.transparent = ghost || seeThrough;
+    m.opacity = ghost ? 0.07 : seeThrough ? (samePart ? 0.3 : 0.1) : 1;
+    m.depthWrite = !ghost && !seeThrough;
   }
   outline.selectedObjects = selected ? byPart.get(selected.part.id)!.map((p) => p.mesh) : [];
   hoverOutline.selectedObjects = hovered && hovered.part !== selected?.part ? [hovered.mesh] : [];
@@ -525,6 +535,18 @@ $<HTMLInputElement>('#cut-pos').addEventListener('input', (e) => {
   cutPos = Number((e.target as HTMLInputElement).value);
   updateCutPlane();
 });
+// ---------- x-ray ----------
+
+function setXray(on: boolean) {
+  xray = on;
+  const b = $('#xray');
+  b.setAttribute('aria-pressed', String(on));
+  b.classList.toggle('is-on', on);
+  if (on && hovered && SHELLS.has(hovered.part.id)) hovered = null;
+  paint();
+}
+$('#xray').addEventListener('click', () => setXray(!xray));
+
 $('#unhide').addEventListener('click', () => {
   for (const id of [...hiddenParts]) setHidden(id, false);
   paint();
@@ -643,7 +665,9 @@ function pick(x: number, y: number): Piece | null {
   if (!pieces.length) return null;
   pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
-  const targets = isolated && selected ? byPart.get(selected.part.id)!.map((p) => p.mesh) : pieces.filter((p) => p.mesh.visible).map((p) => p.mesh);
+  const targets = isolated && selected
+    ? byPart.get(selected.part.id)!.map((p) => p.mesh)
+    : pieces.filter((p) => p.mesh.visible && !(xray && SHELLS.has(p.part.id))).map((p) => p.mesh);
   const hit = raycaster.intersectObjects(targets, false).find((h) => !cutOn || cutPlane.distanceToPoint(h.point) >= 0);
   return hit ? pieces.find((p) => p.mesh === hit.object) ?? null : null;
 }
@@ -705,6 +729,8 @@ addEventListener('keydown', (e) => {
     hideSelected();
   } else if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     setCut(!cutOn);
+  } else if ((e.key === 'x' || e.key === 'X') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    setXray(!xray);
   } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
     e.preventDefault();
     step(1);
@@ -728,6 +754,7 @@ function applyLanguage() {
   for (const el of document.querySelectorAll<HTMLElement>('[data-lang]')) el.hidden = el.dataset.lang !== lang;
   $('#language').textContent = t('language');
   $('#cut').title = t('cutTip');
+  $('#xray').title = t('xrayTip');
   renderCard();
   renderList();
 }

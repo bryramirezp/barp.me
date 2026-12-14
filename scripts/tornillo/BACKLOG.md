@@ -128,7 +128,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       at the plane are hatched as the wall in section (BioDigital's naive-cap idea, banded since shells have no
       thickness), the inside drawn darker; an accent outline marks the plane. Dock regrouped: cut panel above,
       "Reset view" instead of the house icon, buttons no longer selectable as text.
-- [ ] Next viewer ideas: x-ray (outer shells see-through), a link that keeps the view and hidden parts, measuring.
+- [ ] Next viewer ideas (x-ray done 14 Dec): x-ray (outer shells see-through), a link that keeps the view and hidden parts, measuring.
 - [x] Parts list search and sub-groups once the list passes about 90 parts. (Checked in the browser 14 Dec: "valv" and
       "paracaídas" filter the Spanish list and hide empty headings; clearing it brings back all 136.)
 - [x] Next-level breakdowns (turbopump rotors, main injector, ASI, chamber liner, nozzle tubes, preburner injectors and baffles done): RS-25 turbopump internals (impellers, turbine disks), injector elements, the 1,080
@@ -267,6 +267,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
   goes front to back, flip side) with hatched cut walls and an outlined plane; camera tilts to look down on a horizontal
   slice; dock regrouped. Checked in the browser (whole rocket both ways, ESM close-up, click through, C key, flip,
   Spanish, 375 px) · 136 → 136.
+- 2026-12-14 17:12 · Viewer: x-ray (dock button and X key) turns 29 outer shells see-through (tank barrels and domes,
+  skirts, intertank, engine section, boattail, booster cases and insulation, LVSA, OSA, ESM fairings and body, crew
+  module, LAS shells); clicks go through them to the parts inside. Checked in the browser (whole rocket, upper stack,
+  click through the fairing, Spanish, 375 px, no console errors) · 136 → 136.
 
 ## Sources
 
