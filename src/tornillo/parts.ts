@@ -910,6 +910,13 @@ export const PARTS: Part[] = [
       'Aloja la aviónica del propulsor y su unión delantera con la etapa central, por la que empuja todo el cohete hacia arriba.'),
   },
   {
+    id: 'srb-avionics', group: 'boosters', finish: 'gray', source: 'rebuilt',
+    name: f('Booster avionics', 'Aviónica del propulsor'),
+    text: f('Each booster\'s forward skirt houses its own avionics, new for SLS. They talk to the core stage\'s flight computers, watch the booster\'s condition and send the steering commands to the nozzle\'s thrust vector control in the aft skirt. Commanded by the flight computers, the booster avionics hold 80 percent of the rocket\'s control authority in the first two minutes of flight. NASA gives no count, size or layout: here four boxes on a shelf ring, schematic.',
+      'El faldón delantero de cada propulsor aloja su propia aviónica, nueva para SLS. Se comunica con las computadoras de vuelo de la etapa central, vigila el estado del propulsor y envía las órdenes de dirección al control vectorial de empuje de la tobera, en el faldón trasero. Bajo las órdenes de las computadoras de vuelo, la aviónica de los propulsores tiene el 80 % de la autoridad de control del cohete durante los dos primeros minutos de vuelo. La NASA no da número, tamaño ni disposición: aquí son cuatro cajas sobre un anillo de soporte, de forma esquemática.'),
+    facts: [fact('Control authority, first 2 min', 'Autoridad de control, primeros 2 min', '80 %'), fact('Place', 'Ubicación', 'forward skirt', 'faldón delantero')],
+  },
+  {
     id: 'srb-fwd-segment', group: 'boosters', finish: 'white', source: 'rebuilt',
     name: f('Forward segment', 'Segmento delantero'),
     text: f('The top of the five motor segments. It holds the igniter that lights the propellant down the whole length of the booster.',

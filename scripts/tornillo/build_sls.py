@@ -890,6 +890,12 @@ for side, x in enumerate(SRB_X):
     # Igniter: a small rocket motor in the forward dome firing down the bore, with the safe-and-arm device on top.
     add('srb-igniter', side, lathe(f'srb_igniter{side}', [(0, SEG[5] - 1.25), (0.2, SEG[5] - 1.25), (0.28, SEG[5] - 1.1), (0.28, SEG[5] - 0.3), (0.45, SEG[5] - 0.25), (0.45, SEG[5] + 0.05), (0, SEG[5] + 0.05)], cx=x, seg=32))
     add('srb-igniter', side, box(f'srb_sa{side}', x + 0.25, 0, SEG[5] + 0.05, 0.3, 0.22, 0.2))
+    # Booster avionics in the forward skirt (NASA: they talk to the SLS avionics, watch the booster and steer its
+    # nozzle). NASA gives no count, size or layout: four boxes on a shelf ring against the skirt wall, schematic.
+    add('srb-avionics', side, ring(f'srb_av_shelf{side}', x, SRB_R - 0.45, SRB_R - 0.03, 45.55, 45.6, seg=64))
+    for k in range(4):
+        a = TAU * (k + 0.5) / 4
+        add('srb-avionics', side, box(f'srb_av{side}{k}', x + 1.5 * math.cos(a), 1.5 * math.sin(a), 45.6, 0.32, 0.5, 0.3, rot=a))
 
 
 # ---------- 3. one mesh per clickable instance ----------

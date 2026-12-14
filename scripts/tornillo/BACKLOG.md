@@ -88,6 +88,11 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - [x] Booster attachments: forward attach to the intertank, aft attach struts (upper, diagonal, lower).
       Separation hardware.
 
+- [x] Booster avionics (added 14 Dec): NASA says each booster's forward skirt houses its avionics, which talk to the
+      SLS avionics, watch the booster and steer the nozzle; 80 % of control authority for the first two minutes. No
+      count, size or layout found: modelled as four boxes on a shelf ring, schematic. (The July 2024 booster fact sheet
+      PDF did not yield text; try it for more.)
+
 ### Upper stage
 - [ ] ICPS (nozzle done; rest needs the Delta IV payload planners guide): RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
       control thrusters, avionics.
@@ -336,6 +341,9 @@ are built only when the user asks in a live session; any item added here stays o
   turned to face it at 251.8 degrees, hatch centre lowered to 82.25 m to match. No stall: the build takes 4 min 45 s
   either way. Not pushed: barp-preview start declined and nothing on port 4330, so no browser check (astro check 0
   errors, build OK, GLB ids match the 143 cards, placement checked in Blender renders) · 142 → 143.
+- 2026-12-14 19:27 · Booster avionics in each forward skirt (NASA booster and avionics pages; four boxes on a shelf
+  ring above the igniter, schematic) · 143 → 144. Not pushed, same reason (astro check 0 errors, build OK, GLB ids
+  match the 144 cards, placement checked in a Blender render).
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
@@ -352,8 +360,8 @@ are built only when the user asks in a live session; any item added here stays o
 - NASA SLS core stage reference: https://www.nasa.gov/reference/space-launch-system-core-stage
 - NASA, SLS base aerothermal environments (P50 cork, engine-mounted heat shield): https://ntrs.nasa.gov/api/citations/20230017528/downloads/Mehta_AR01_SLS_Base_Aerothermal_SCITECH_2024_Final.pdf
 - NASA, first LH2 tank barrel (22 ft, Al 2219): https://www.nasa.gov/centers-and-facilities/marshall/first-liquid-hydrogen-tank-barrel-segment-for-the-sls-core-stage-completed-at-michoud/
-- NASA SLS solid rocket booster (more than 75 % of liftoff thrust): https://www.nasa.gov/reference/space-launch-system-solid-rocket-booster/
-- NASA SLS avionics (three flight computers, redundant INU): https://www.nasa.gov/reference/sls-avionics
+- NASA SLS solid rocket booster (more than 75 % of liftoff thrust; forward skirt houses the booster avionics, aft skirt the TVC): https://www.nasa.gov/reference/space-launch-system-solid-rocket-booster/
+- NASA SLS avionics (three flight computers, redundant INU; booster avionics hold 80 % of control authority for 2 min): https://www.nasa.gov/reference/sls-avionics
 - NASA SLS avionics fact sheet (Dec 2025): https://www.nasa.gov/wp-content/uploads/2026/03/sls-5634-sls-avionics-fact-sheet-dec2025-508.pdf
 - NASA, core stage avionics Green Run (flight computers in the forward skirt, more in intertank and engine section): https://www.nasa.gov/humans-in-space/nasa-checks-out-sls-core-stage-avionics-for-artemis-i-mission/
 - NASA SLS core stage, flight computers and much of the avionics: https://www.nasa.gov/reference/space-launch-system-core-stage
