@@ -213,6 +213,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 15:23 · Crew module uprighting system: five airbag containers above the parachute packs, five helium
   COPVs from ARDE (NASA; sizes and places schematic) · 133 → 135. Not pushed, same reason (astro check 0 errors,
   build OK, GLB ids match the 135 cards).
+- 2026-12-14 15:24 · Core cards, accuracy pass from the guide's core stage facts: tank shrinkage when filled (LH2
+  15 cm, LOX 3.8 cm), the raceway's bellows and slip joints, 562 cables / 72 km / 775 sensors / 100,000 clamps, 231
+  cables in the engine section. Left the intertank's "more than 7,500" fasteners: the guide says roughly 14,500
+  "drilled and filled"; find which counts what before changing it · 135 → 135. Not pushed, same reason.
 
 ## Sources
 
