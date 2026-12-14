@@ -76,7 +76,7 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
       Separation hardware.
 
 ### Upper stage
-- [ ] ICPS: RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
+- [ ] ICPS (nozzle done; rest needs the Delta IV payload planners guide): RL10B-2's extendable nozzle, its LH2 and LOX tanks with their domes, helium bottles, hydrazine attitude
       control thrusters, avionics.
 - [ ] LVSA and frangible joint separation system; OSA with the CubeSat dispensers placed as flown.
 
@@ -116,6 +116,10 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - 2026-12-14 09:34 · Booster attachments: NASA's aft struts split from their attach ring, the core's forward
   ball fittings split from the intertank, four frangible bolts per booster (placed schematically) · 93 → 96. Not
   pushed, same reason.
+- 2026-12-14 09:38 · ICPS, part 1: RL10 nozzle extension split into its three cones, NASA's small tank by the LOX
+  tank split out (contents unknown), cards updated with NASA and IAC figures · 96 → 98. Not ticked: helium bottles,
+  hydrazine thrusters and avionics not found (Delta IV payload planners guide is over the 10 MB fetch limit). Not
+  pushed, same reason.
 
 ## Sources
 
@@ -141,4 +145,8 @@ the uncommitted work, note why under "Log", and move to the next item. Never pus
 - NASA, Shuttle SRB TVC (two hydraulic power units on each aft skirt): https://ntrs.nasa.gov/api/citations/19810002597/downloads/19810002597.pdf
 - NASA, SLS booster separation (four frangible bolts per booster: forward ball joint and three aft struts; 16 BSMs; diagonal strut clearance): https://ntrs.nasa.gov/citations/20240016417
 - NASASpaceflight, core/booster mate (boosters lift the core through the intertank thrust beam): https://www.nasaspaceflight.com/2021/06/core-mate-prelaunch-checks-artemis-1/
+- NASA ICPS fact sheet (45 ft, 5.1 m, lengthened LH2 tank, hydrazine bottles, restart valve): https://www.nasa.gov/wp-content/uploads/2021/11/icps_fact_sheet_11172021.pdf
+- IAC-18, carbon-carbon nozzle extension for RL10 (three cones, ~100 in long, 84 in exit, Sepcarb): https://iafastro.directory/iac/archive/browse/IAC-18/C4/3/43630/
+- AIAA vehicle guide, Delta (isogrid LH2 tank, monocoque LOX tank): https://aiaa.org/vehicle-guide/vehicles/delta/vehicle-design
+- Delta Cryogenic Second Stage (Wikipedia; 3.2 m LOX tank, RL10B-2 465.5 s): https://en.wikipedia.org/wiki/Delta_Cryogenic_Second_Stage
 - NASA, SLS core stage TVC overview (4 hydraulic systems, CAPU, Type III actuators): https://ntrs.nasa.gov/citations/20230001023

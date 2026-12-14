@@ -154,21 +154,36 @@ export const PARTS: Part[] = [
   {
     id: 'icps-lh2', group: 'upper', finish: 'white', source: 'mixed',
     name: f('Upper stage hydrogen tank', 'Tanque de hidrógeno de la etapa superior'),
-    text: f('The Interim Cryogenic Propulsion Stage, adapted from the second stage of the Delta IV. After the core stage drops away, it gives Orion the push out of Earth orbit towards the Moon.',
-      'La etapa de propulsión criogénica interina, adaptada de la segunda etapa del Delta IV. Cuando cae la etapa central, le da a Orion el empujón para salir de la órbita terrestre hacia la Luna.'),
-    facts: [fact('Diameter', 'Diámetro', '5 m'), fact('Built by', 'Fabricante', 'United Launch Alliance and Boeing', 'United Launch Alliance y Boeing')],
+    text: f('The Interim Cryogenic Propulsion Stage, adapted from the second stage of the Delta IV. After the core stage drops away, it gives Orion the push out of Earth orbit towards the Moon. For SLS its hydrogen tank was lengthened.',
+      'La etapa de propulsión criogénica interina, adaptada de la segunda etapa del Delta IV. Cuando cae la etapa central, le da a Orion el empujón para salir de la órbita terrestre hacia la Luna. Para el SLS se alargó su tanque de hidrógeno.'),
+    facts: [fact('Diameter', 'Diámetro', '5 m'), fact('Stage height', 'Altura de la etapa', '13.7 m (45 ft)'), fact('Built by', 'Fabricante', 'United Launch Alliance and Boeing', 'United Launch Alliance y Boeing')],
   },
   {
     id: 'icps-lox', group: 'upper', finish: 'gray', source: 'mixed',
     name: f('Upper stage oxygen tank', 'Tanque de oxígeno de la etapa superior'),
-    text: f('A smaller tank of liquid oxygen hanging under the hydrogen tank.', 'Un tanque más pequeño de oxígeno líquido que cuelga bajo el de hidrógeno.'),
+    text: f('A smaller tank of liquid oxygen hanging under the hydrogen tank, 3.2 m across against the hydrogen tank’s 5 m. On the Delta IV’s second stage the oxygen tank is aluminium monocoque and the hydrogen tank isogrid.',
+      'Un tanque más pequeño de oxígeno líquido que cuelga bajo el de hidrógeno, de 3,2 m de diámetro frente a los 5 m del de hidrógeno. En la segunda etapa del Delta IV el tanque de oxígeno es de aluminio monocasco y el de hidrógeno de isorrejilla.'),
+    facts: [fact('Diameter', 'Diámetro', '3.2 m')],
   },
   {
     id: 'rl10', group: 'upper', finish: 'nozzle', source: 'rebuilt',
     name: f('RL10B-2 engine', 'Motor RL10B-2'),
-    text: f('The upper stage’s single engine, burning hydrogen and oxygen. Its nozzle extension slides out once in space.',
-      'El único motor de la etapa superior, que quema hidrógeno y oxígeno. La extensión de su tobera se despliega ya en el espacio.'),
-    facts: [fact('Thrust', 'Empuje', '24,750 lbf (110 kN)', '110 kN (24 750 lbf)')],
+    text: f('The upper stage’s single engine, burning hydrogen and oxygen; it is gimballed electro-mechanically rather than hydraulically. Built by Aerojet Rocketdyne, now L3Harris. NASA modified the stage’s hydrogen vent and relief valve so the engine can restart in flight. Chamber and pumps here are one simplified shape.',
+      'El único motor de la etapa superior, que quema hidrógeno y oxígeno; se orienta con actuadores electromecánicos en vez de hidráulicos. Lo fabrica Aerojet Rocketdyne, hoy L3Harris. La NASA modificó la válvula de venteo y alivio de hidrógeno de la etapa para que el motor pueda volver a encenderse en vuelo. La cámara y las bombas aquí son una sola forma simplificada.'),
+    facts: [fact('Thrust', 'Empuje', '24,750 lbf (110 kN)', '110 kN (24 750 lbf)'), fact('Specific impulse', 'Impulso específico', '465.5 s (vacuum)', '465,5 s (vacío)')],
+  },
+  {
+    id: 'rl10-nozzle-ext', group: 'upper', finish: 'nozzle', source: 'rebuilt',
+    name: f('RL10 nozzle extension', 'Extensión de la tobera del RL10'),
+    text: f('Three nested carbon-carbon cones that slide down around the engine’s own nozzle once in space, where there is room for them, making the nozzle longer and the engine more efficient. Designed and built in Europe by ArianeGroup from Sepcarb carbon-carbon; Aerojet Rocketdyne built the system that deploys them. Shown deployed here: at launch they are stowed up around the engine. Cone joints here are schematic.',
+      'Tres conos de carbono-carbono encajados que se deslizan hacia abajo alrededor de la tobera del motor ya en el espacio, donde hay sitio, alargando la tobera y haciendo el motor más eficiente. Los diseñó y fabricó en Europa ArianeGroup con carbono-carbono Sepcarb; Aerojet Rocketdyne hizo el sistema que los despliega. Aquí se muestran desplegados: al despegar van recogidos alrededor del motor. Las uniones de los conos aquí son esquemáticas.'),
+    facts: [fact('Cones', 'Conos', '3'), fact('Length', 'Largo', 'nearly 2.5 m (100 in)', 'casi 2,5 m'), fact('Exit diameter', 'Diámetro de salida', 'about 2.1 m (84 in)', 'unos 2,1 m')],
+  },
+  {
+    id: 'icps-small-tank', group: 'upper', finish: 'silver', source: 'nasa',
+    name: f('Small tank beside the oxygen tank', 'Tanque pequeño junto al de oxígeno'),
+    text: f('NASA’s model has one small tank here, beside the upper stage’s oxygen tank, without saying what it holds. For SLS, NASA added hydrazine bottles to the stage for attitude control; whether this is one of them, and how many there are, was not found.',
+      'El modelo de la NASA tiene aquí un tanque pequeño, junto al tanque de oxígeno de la etapa superior, sin decir qué contiene. Para el SLS la NASA añadió a la etapa botellas de hidracina para el control de actitud; si este es una de ellas, y cuántas hay, no se encontró.'),
   },
 
   // ---------- core stage ----------

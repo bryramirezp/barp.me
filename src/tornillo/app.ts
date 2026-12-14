@@ -38,7 +38,7 @@ const FINISHES: Record<Finish, THREE.MeshStandardMaterialParameters> = {
 
 /** How far each part travels (metres, Y up) when the rocket is fully pulled apart. */
 const STACK: Record<string, number> = {
-  lvsa: 3, rl10: 7, 'icps-lox': 9, 'icps-lh2': 11, osa: 14, 'osa-cubesats': 14, 'esm-engine': 16, 'esm-body': 17,
+  lvsa: 3, rl10: 7, 'rl10-nozzle-ext': 7, 'icps-lox': 9, 'icps-small-tank': 9, 'icps-lh2': 11, osa: 14, 'osa-cubesats': 14, 'esm-engine': 16, 'esm-body': 17,
   'esm-solar-arrays': 17, 'esm-fairing': 17, 'orion-heatshield': 20, 'orion-cm': 22, ogive: 26,
 };
 const RADIAL: Record<string, number> = { 'esm-fairing': 4, 'esm-solar-arrays': 1.2, 'osa-cubesats': 1.5 };

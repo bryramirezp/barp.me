@@ -69,7 +69,7 @@ def assign(o):
     if 'Dummy_ESM_' in C: return ('esm-fairing', nearest_panel(o))
     if 'MSA001' in C: return ('osa', 0)
     if 'Dummy_ICPS' in C or 'ICPS_2015_' in C:
-        return ('icps-lox', 0) if n.startswith('OilTank') else ('icps-lh2', 0)
+        return ('icps-small-tank', 0) if n.startswith('OilTank') else ('icps-lh2', 0)
     if 'Dummy_LVSA' in C: return ('lvsa', 0)
     for eng, i in ENGINE_OF.items():
         if eng in C:
@@ -224,7 +224,11 @@ for k in range(10):
 add('icps-lh2', 0, lathe('icps_lh2', [(0, 71.3), (1.3, 71.45), (2.1, 71.8), (2.5, 72.3), (2.5, 75.35), (0, 75.35)], seg=64))
 lox = [(0, 68.75)] + [(1.6 * math.sin(t), 70.0 - 1.25 * math.cos(t)) for t in [i * math.pi / 16 for i in range(1, 16)]] + [(0, 71.25)]
 add('icps-lox', 0, lathe('icps_lox', lox, seg=48))
-add('rl10', 0, lathe('rl10', [(0, 64.7), (1.07, 64.7), (0.85, 65.6), (0.55, 66.6), (0.2, 67.5), (0.3, 67.7), (0.36, 68.6), (0, 68.7)], seg=64))
+# RL10B-2, shown with its nozzle extension deployed: three carbon-carbon cones, about 2.5 m long and 2.1 m across
+# at the exit (IAC-18 paper). The engine above it (chamber, fixed nozzle, pumps) is one simplified shape.
+add('rl10', 0, lathe('rl10', [(0, 67.2), (0.44, 67.2), (0.2, 67.75), (0.3, 67.9), (0.36, 68.6), (0, 68.7)], seg=64))
+for k, (z0, z1, r0, r1) in enumerate(((64.7, 65.57, 1.07, 0.87), (65.53, 66.4, 0.89, 0.66), (66.36, 67.22, 0.68, 0.43))):
+    add('rl10-nozzle-ext', k, lathe(f'rl10_ext{k}', [(r0 - 0.025, z0), (r0, z0), (r1, z1), (r1 - 0.025, z1), (r0 - 0.025, z0)], seg=64))
 
 # Core stage: 8.4 m, foam-covered tanks; the intertank is the only bolted section, stiffened by stringers.
 add('core-engine-section', 0, lathe('engine_section', cyl(CORE_R, 5.5, 12.4), seg=128))
