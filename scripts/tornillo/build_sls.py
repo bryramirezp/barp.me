@@ -82,6 +82,7 @@ def assign(o):
             if any(c.startswith(('Rivets', 'Lg_rivet', 'dots_riv')) for c in C): return ('srb-rivets', side)
             if any(c.startswith('CapPlate') for c in C): return ('srb-fwd-bsm', side)
             if any(c.startswith('booster00') for c in C): return ('srb-aft-bsm', side)
+            if n.startswith(('Cylinde248', 'Cylinde259')): return ('srb-aft-ring', side)  # the ring round the aft segment
             if any(c.startswith(('FrontBrace', 'back_Brace', 'Group401', 'Group402')) for c in C) or n.startswith(('FrontBrace', 'back_Brace')):
                 return ('srb-aft-attach', side)
             if any(c.startswith('Aft_parts') for c in C): return ('srb-aft-skirt', side)
@@ -97,6 +98,8 @@ def assign(o):
         return ('core-engine-section', 0)  # brackets and fittings on the barrel
     if 'FeedLine_0' in C: return ('lox-feedline', 0)
     if 'FeedLine_F' in C: return ('lox-feedline', 1)
+    if 'Intertank0' in C and n.startswith(('Box1274', 'Box1275', 'Box1276', 'Box1277')):
+        return ('srb-fwd-attach', 0 if centre(o).x < 0 else 1)  # the core's forward attach fittings and their balls
     if 'Intertank0' in C: return ('intertank', 0)
     if 'DAC3_10000' in C:
         return ('press-line', 0) if n.startswith('PressLineC') else ('core-raceway', 0)
@@ -413,6 +416,16 @@ for side, x in enumerate(SRB_X):
         add('srb-hpu', side, box(f'srb_apu{side}{k}', hx, hy, 4.0, 0.42, 0.34, 0.5, rot=a))
         tx, ty = x + 1.72 * math.cos(a), 1.72 * math.sin(a)  # its hydrazine tank above
         add('srb-hpu', side, lathe(f'srb_n2h4_{side}{k}', [(0, 4.62), (0.15, 4.65), (0.22, 4.75), (0.22, 5.05), (0.15, 5.15), (0, 5.18)], cx=tx, cy=ty, seg=24))
+
+# Separation: each booster hangs on four frangible bolts, one in the forward ball joint and one inside each of the
+# three aft struts (NTRS 20240016417). Bolts placed at the ball fittings and the struts' middles; size schematic.
+for side, (fx, struts) in enumerate(((-4.25, ((-4.47, -1.49, 6.77), (-4.52, 1.435, 6.71), (-4.3, 0.915, 6.715))),
+                                     (4.27, ((4.51, -1.455, 6.9), (4.56, 1.435, 6.85), (4.27, 0.865, 6.855))))):
+    add('srb-sep-bolts', side, lathe(f'sep_fwd{side}', cyl(0.04, 48.08, 48.34), cx=fx, cy=-0.085, seg=16))
+    for k, (bx, by, bz) in enumerate(struts):
+        bolt = lathe(f'sep_aft{side}{k}', cyl(0.05, -0.09, 0.09), seg=16)
+        bolt.matrix_world = Matrix.Translation((bx, by, bz)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+        add('srb-sep-bolts', side, bolt)
     add('srb-aft-skirt', side, lathe(f'srb_aft_skirt{side}', [(2.6, 2.0), (2.62, 2.15), (2.45, 3.0), (2.0, 5.5), (SRB_R + 0.02, 6.6)], cx=x, seg=96))
     for k in range(2):  # thrust vector control: rock and tilt actuators
         a = math.pi / 2 * k + math.pi / 4

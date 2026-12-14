@@ -681,9 +681,30 @@ export const PARTS: Part[] = [
   },
   {
     id: 'srb-aft-attach', group: 'boosters', finish: 'gray', source: 'nasa',
-    name: f('Aft attachment', 'Unión trasera'),
-    text: f('The ring and struts that tie the bottom of the booster to the core stage’s engine section.',
-      'El anillo y los puntales que amarran la base del propulsor a la sección de motores de la etapa central.'),
+    name: f('Aft attach struts', 'Puntales de unión trasera'),
+    text: f('Three struts tie the bottom of each booster to the core stage’s engine section: two parallel ones and a diagonal between them. They hold the bottom of the booster in place; its thrust goes into the core at the forward attachment. Each has a frangible bolt inside, cut at separation. The diagonal sits close to the core, so the aft separation motors are aimed to keep it clear.',
+      'Tres puntales amarran la base de cada propulsor a la sección de motores de la etapa central: dos paralelos y uno diagonal entre ellos. Sujetan la base del propulsor; su empuje entra en la etapa por la unión delantera. Cada uno lleva dentro un perno frangible que se corta en la separación. El diagonal queda cerca de la etapa, así que los motores de separación traseros se orientan para mantenerlo alejado.'),
+    facts: [fact('Struts', 'Puntales', '3 per booster', '3 por propulsor')],
+  },
+  {
+    id: 'srb-aft-ring', group: 'boosters', finish: 'gray', source: 'nasa',
+    name: f('Aft attach ring', 'Anillo de unión trasero'),
+    text: f('The ring around the aft motor segment that the three struts are fixed to. On the Shuttle the external tank’s attach ring sat higher up; for SLS it was moved aft, swapping places with a stiffener ring on the segment, to meet the core stage.',
+      'El anillo alrededor del segmento trasero del motor donde se fijan los tres puntales. En el transbordador el anillo de unión al tanque externo iba más arriba; para el SLS se bajó, intercambiando su lugar con un anillo rigidizador del segmento, para coincidir con la etapa central.'),
+  },
+  {
+    id: 'srb-fwd-attach', group: 'core', finish: 'metal', source: 'nasa',
+    name: f('Forward attach fittings', 'Herrajes de unión delantera'),
+    text: f('Where each booster meets the core stage, at the ends of the intertank thrust beam: a ball-and-socket joint. The boosters’ forward attach points push up on the core’s fittings, so at liftoff the boosters lift the whole core stage through here.',
+      'Donde cada propulsor se une a la etapa central, en los extremos de la viga de empuje del intertanque: una articulación de rótula. Los puntos de unión delanteros de los propulsores empujan hacia arriba los herrajes de la etapa, así que al despegar los propulsores levantan toda la etapa central por aquí.'),
+    facts: [fact('Joint', 'Articulación', 'ball and socket', 'rótula')],
+  },
+  {
+    id: 'srb-sep-bolts', group: 'boosters', finish: 'metal', source: 'rebuilt',
+    name: f('Frangible separation bolts', 'Pernos frangibles de separación'),
+    text: f('Each booster hangs on four frangible bolts: one in the forward ball joint and one inside each of the three aft struts. About two minutes into flight all eight are cut, and sixteen separation motors push the spent boosters away. Bolts placed and sized schematically.',
+      'Cada propulsor cuelga de cuatro pernos frangibles: uno en la rótula delantera y uno dentro de cada uno de los tres puntales traseros. A unos dos minutos de vuelo se cortan los ocho, y dieciséis motores de separación alejan los propulsores agotados. Ubicación y tamaño de los pernos esquemáticos.'),
+    facts: [fact('Per booster', 'Por propulsor', '4 (1 forward, 3 aft)', '4 (1 delante, 3 atrás)'), fact('Separation motors', 'Motores de separación', '16 in all', '16 en total')],
   },
 ];
 
