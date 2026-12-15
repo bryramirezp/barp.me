@@ -388,6 +388,21 @@ are built only when the user asks in a live session; any item added here stays o
   crew module adapter queued · 142 → 149. Seven commits not pushed: barp-preview start was declined and nothing
   answers on port 4330, so the browser check could not run. Next session: verify all seven new parts by hash (x-ray,
   hide, Spanish, console), then push.
+- 2026-12-14 21:10 · Last session of the loop (21:07): astro check 0 errors and build OK on the nine unpushed commits
+  (f473b5b..a6b684a), but barp-preview start was declined again and nothing answers on port 4330, so no browser check,
+  no push and no closing screenshot (cdpshot needs the same server). No new parts started: nothing could be verified or
+  shipped. Left for the user: open /tornillo/ on the preview, check las-hatch, booster avionics, the RS-25 heat
+  exchanger and POGO accumulator, ESM solar array drives and power electronics and the parachute mortars by hash, then
+  push; recapture src/assets/tornillo-screenshot.jpg in x-ray with orion-cm selected and replace the index.astro alt
+  text and comment, which still describe the removed pull-apart.
+- 2026-12-14 21:10 · Loop summary (13 Dec 21:40 to 14 Dec 21:10): 50 → 149 parts. RS-25 split into 17 parts each with
+  turbopump internals, injector, chamber liner and nozzle tubes; boattail, thrust structure, TVC, CAPUs, helium bottles;
+  tank barrels, domes, joining rings, feedlines, manifolds, prevalves; core avionics; booster grain, insulation,
+  igniter, nozzle, TVC hydraulics, attachments, separation hardware and avionics; LVSA, OSA and CubeSats; onboard
+  cameras; ESM engines, thrusters, tanks, consumables, radiators, structure, solar wings and drives, power electronics;
+  crew module parachutes and mortars, RCS, windows, hatches, seats, uprighting system, pressure vessel, Avcoat blocks and
+  tiles, forward bay cover; LAS motors and nozzles. Open: scale pass, baffles, engine positions, ICPS interior, crew
+  module adapter, photogrammetric markings. 142 → 149 still unpushed at the end.
 - 2026-12-14 17:38 · Viewer (user's request): pull-apart removed with its offsets and slider; zoom heads for the pointer,
   gets within 5 cm and moves faster, with the near plane following the zoom. Cut, x-ray and reset view checked unchanged.
   Loop prompt and the rules above updated: no offsets, verify with Hide, Cut and X-ray, closing screenshot in x-ray.
