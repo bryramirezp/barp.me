@@ -30,7 +30,7 @@ const DISPLAY_CAP = 2000;
 const HIST_BINS = 120;
 
 let scene: Scene = 'heat';
-const point: Record<'heat' | 'potential', { x: number; t: number }> = {
+const point: Readonly<Record<'heat' | 'potential', { x: number; t: number }>> = {
   heat: { x: -0.3, t: 1 },
   potential: { x: 1.4, t: 1 },
 };
@@ -294,8 +294,6 @@ function resize(): void {
 
 const sx = (x: number) => P.l + ((x - X0) / (X1 - X0)) * (P.r - P.l);
 const sy = (time: number) => P.b - (time / T_MAX) * (P.b - P.t);
-const ix = (px: number) => X0 + ((px - P.l) / (P.r - P.l)) * (X1 - X0);
-const iy = (py: number) => ((P.b - py) / (P.b - P.t)) * T_MAX;
 const ox = (time: number) => P.l + (time / OPT.T) * (P.r - P.l);
 const oy = (price: number) => P.b - (Math.log(price / OLO) / Math.log(OHI / OLO)) * (P.b - P.t);
 
@@ -387,8 +385,6 @@ function tag(s: string, x: number, y: number, align: 'left' | 'right', color = I
   text(s, cl + 6, y, 'left', color, 12);
 }
 
-let hover: { x: number; y: number } | null = null;
-
 function draw(now: number): boolean {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -474,11 +470,6 @@ function drawBar(now: number): boolean {
     tag(t('pointTag', { v: fmtNum(run.sum / run.n, run.n < 100 ? 2 : 4) }), right ? px + 16 : px - 16, py - 14, right ? 'left' : 'right', WARM);
   }
 
-  if (hover && hover.x > P.l && hover.x < P.r && hover.y > P.t && hover.y < P.b && Math.hypot(hover.x - px, hover.y - py) > 16) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(hover.x, hover.y, 8, 0, Math.PI * 2); ctx.stroke();
-  }
   return animating;
 }
 
@@ -653,7 +644,7 @@ function updateBar(): void {
   $('#bar').dataset.phase = !r ? 'idle' : r.phase === 'done' ? 'done' : 'running';
   const idle = $('#idle');
   idle.hidden = !!r;
-  idle.textContent = scene === 'option' ? t('idleOption') : t('idleHeat');
+  idle.textContent = t('idle');
   renderStory();
 }
 
@@ -674,28 +665,7 @@ function wake(): void {
 
 /* ---------- Input ---------- */
 
-function local(e: PointerEvent): { x: number; y: number } {
-  const rect = canvas.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-}
-
-canvas.addEventListener('pointerdown', (e) => {
-  const p = local(e);
-  if (p.x < P.l || p.x > P.r || p.y < P.t || p.y > P.b) return;
-  if (scene !== 'option') point[scene] = { x: ix(p.x), t: Math.max(0.05, iy(p.y)) };
-  startRun();
-});
-canvas.addEventListener('pointermove', (e) => {
-  hover = local(e);
-  canvas.style.cursor = hover.x > P.l && hover.x < P.r && hover.y > P.t && hover.y < P.b ? 'pointer' : 'default';
-  wake();
-});
-canvas.addEventListener('pointerleave', () => { hover = null; wake(); });
-canvas.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  e.preventDefault();
-  startRun();
-});
+// The starting spot is fixed per scene; the only control is the button.
 $('#go').addEventListener('click', () => startRun());
 
 /* ---------- Scenes and language ---------- */

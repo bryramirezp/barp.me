@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 
 const title = 'Caminos — How many random paths make an answer? | barp.me';
-const description = 'The Feynman–Kac formula, run in your browser: send random walks from any point and watch their average close in on the exact solution of the heat equation, a potential problem and a Black–Scholes option price, with the error shrinking as 1/√N.';
+const description = 'The Feynman–Kac formula, run in your browser: press one button, follow the first random paths one by one, and watch their average close in on the exact solution of the heat equation, a potential problem and a Black–Scholes option price, with the error shrinking as 1/√N.';
 const canonical = new URL('/caminos/', Astro.site);
 const image = new URL('/social-preview.png', Astro.site);
 ---
@@ -53,7 +53,7 @@ const image = new URL('/social-preview.png', Astro.site);
       </section>
 
       <div id="stage" class="stage">
-        <canvas id="plot" tabindex="0" role="img" aria-label="Simulation"></canvas>
+        <canvas id="plot" role="img" aria-label="Simulation"></canvas>
         <p id="idle" class="idle"></p>
       </div>
 
