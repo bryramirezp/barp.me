@@ -1,0 +1,127 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+
+const title = 'Empuje — a bench for leaving Earth | barp.me';
+const description = 'Pick an energy source, from kerosene to fission and fusion, shape a rocket and fly it from the ground with real gravity and air. See the rocket equation with your numbers, where every km/s goes, and sweep a variable to find which energy gets off Earth best.';
+const canonical = new URL('/empuje/', Astro.site);
+const image = new URL('/social-preview.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="barp.me" />
+    <meta property="og:title" content="Empuje — a bench for leaving Earth" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-i18n="back">barp.me</span></a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">Empuje</span>
+        <div class="topbar-actions">
+          <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
+          <button id="language" class="ghost" type="button" data-i18n="language">Español</button>
+        </div>
+      </header>
+
+      <section class="side" aria-labelledby="title">
+        <p class="eyebrow accent-text" data-i18n="kicker">A bench for leaving Earth</p>
+        <h1 id="title" data-i18n="title">What does it take to leave the Earth?</h1>
+        <p class="body" data-i18n="intro"></p>
+        <div id="controls" class="controls"></div>
+      </section>
+
+      <section class="result">
+        <p id="lead" class="lead"></p>
+        <div class="cols">
+          <div>
+            <h2 class="eyebrow" data-i18n="formula">The formula, with your numbers</h2>
+            <div id="formula" class="formula"></div>
+            <div id="mass" class="mass"></div>
+          </div>
+          <div>
+            <h2 class="eyebrow" data-i18n="budget">Where the Δv went</h2>
+            <div id="budget" class="budget"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="stage">
+        <canvas id="trajectory" role="img" aria-label="Side view of the flight"></canvas>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="charts">
+        <div class="chart"><canvas id="compare" role="img" aria-label="Payload for every energy source"></canvas></div>
+        <div class="chart sweep">
+          <label class="sweep-head"><span class="eyebrow" data-i18n="sweepTitle">Sweep one variable</span><select id="sweep-key" class="sweep-key"></select></label>
+          <canvas id="sweep" role="img" aria-label="Sweep of one variable"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="about" class="about" aria-labelledby="about-title">
+      <div class="about-head">
+        <h2 id="about-title" data-i18n="about">How it works</h2>
+        <button id="about-close" class="ghost" type="button" data-i18n="close">Close</button>
+      </div>
+      <div data-lang="en">
+        <p>Empuje launches a rocket from the ground, eastward, and integrates Newton’s second law every quarter second: inverse-square gravity, the U.S. Standard Atmosphere 1976 turning with the Earth, drag on the air-relative speed, and thrust that loses some of itself to outside air pressure. These are the same air and gravity models as <a href="/vuelo/">Vuelo</a>, which reproduces Artemis I. The rocket rises straight up, tips a few degrees, follows a gravity turn through the air and then steers to arrive at 200 km with no vertical speed; it burns until the orbit’s low point is up there too, or for escape until its orbital energy reaches zero. A bisection finds the heaviest payload that still makes it.</p>
+        <h3>The rocket equation</h3>
+        <p class="eq">Δv = vₑ · ln(m₀ / m<sub>f</sub>)</p>
+        <p>Speed comes from throwing mass backwards: the faster the exhaust (vₑ), the more speed for the same propellant. Orbit needs about 7.8 km/s sideways, but the bench shows it costs 9 to 9.5 km/s: the rest goes on holding the rocket up against gravity while it climbs, on air drag and on steering. Those four terms are exact, not estimates: projecting the forces on the direction of motion, what the engines give equals the speed gained plus the three losses, and the bench checks that they add up to the rocket equation.</p>
+        <h3>Why power matters</h3>
+        <p class="eq">m<sub>engine</sub> = ½ · T · vₑ / P</p>
+        <p>The jet carries power ½·T·vₑ, and every source pays for it in engine mass: chemical engines draw it from the propellant and weigh little (about 1.4 MW per kg for the RS-25); a fission reactor heating hydrogen manages about 0.1 MW/kg; a reactor making electricity for an ion thruster, about 25 W/kg. For the same engine mass, higher exhaust speed means less thrust. That is the trade the sweep makes visible: past a point, more vₑ makes the engine too heavy to lift itself.</p>
+        <h3>Numbers and sources</h3>
+        <ul>
+          <li>Solid: SLS five-segment booster (NASA), 269 s, case 0.16 kg per kg of propellant.</li>
+          <li>Kerosene: SpaceX Merlin 1D, 311 s vacuum, 914 kN, 470 kg.</li>
+          <li>Methane: SpaceX Raptor 2, about 347 s, 2.4 MN, 1.6 t.</li>
+          <li>Hydrogen: RS-25, 452 s, 2,279 kN, 3.5 t; SLS core tanks 0.088 kg per kg.</li>
+          <li>Nuclear thermal: NASA Small Nuclear Rocket Engine, 875 s, 73 kN (Borowski &amp; Sefcik 2015); engine mass 2.5 t assumed.</li>
+          <li>Ion and fusion: specific powers of published concept studies; both assumptions, marked “concept” where nothing has flown.</li>
+          <li>Simplifications: a flat plane over the equator’s turning (latitude only scales the Earth’s spin), one drag coefficient (0.3 on a 5 m body shrinking with the rocket), the upper stage sized for 0.9 g, no limit on acceleration.</li>
+        </ul>
+      </div>
+      <div data-lang="es" hidden>
+        <p>Empuje lanza un cohete desde el suelo hacia el este e integra la segunda ley de Newton cada cuarto de segundo: gravedad que cae con el cuadrado de la distancia, la Atmósfera Estándar de EE. UU. de 1976 girando con la Tierra, el roce sobre la velocidad respecto del aire y un empuje que pierde parte de sí con la presión del aire de afuera. Son los mismos modelos de aire y gravedad de <a href="/vuelo/">Vuelo</a>, que reproduce Artemis I. El cohete sube vertical, se inclina unos grados, sigue un giro por gravedad a través del aire y después se dirige a llegar a 200 km sin velocidad vertical; quema hasta que el punto bajo de la órbita también esté arriba, o para escapar hasta que su energía orbital llegue a cero. Una bisección encuentra la carga más pesada que todavía llega.</p>
+        <h3>La ecuación del cohete</h3>
+        <p class="eq">Δv = vₑ · ln(m₀ / m<sub>f</sub>)</p>
+        <p>La velocidad sale de lanzar masa hacia atrás: mientras más rápido el escape (vₑ), más velocidad con el mismo propelente. La órbita pide unos 7,8 km/s de lado, pero el banco muestra que cuesta 9 a 9,5 km/s: el resto se va en sostener el cohete contra la gravedad mientras sube, en el roce del aire y en dirigirlo. Esos cuatro términos son exactos, no estimaciones: proyectando las fuerzas en la dirección del movimiento, lo que dan los motores es igual a la velocidad ganada más las tres pérdidas, y el banco comprueba que suman la ecuación del cohete.</p>
+        <h3>Por qué importa la potencia</h3>
+        <p class="eq">m<sub>motor</sub> = ½ · T · vₑ / P</p>
+        <p>El chorro lleva una potencia ½·T·vₑ, y cada fuente la paga en masa de motor: los motores químicos la sacan del propelente y pesan poco (unos 1,4 MW por kg el RS-25); un reactor de fisión que calienta hidrógeno logra unos 0,1 MW/kg; un reactor que hace electricidad para un propulsor iónico, unos 25 W/kg. Con la misma masa de motor, más velocidad de escape es menos empuje. Ese es el intercambio que el barrido deja ver: pasado un punto, más vₑ hace al motor demasiado pesado para levantarse.</p>
+        <h3>Números y fuentes</h3>
+        <ul>
+          <li>Sólido: propulsor de cinco segmentos del SLS (NASA), 269 s, carcasa 0,16 kg por kg de propelente.</li>
+          <li>Queroseno: Merlin 1D de SpaceX, 311 s en vacío, 914 kN, 470 kg.</li>
+          <li>Metano: Raptor 2 de SpaceX, unos 347 s, 2,4 MN, 1,6 t.</li>
+          <li>Hidrógeno: RS-25, 452 s, 2.279 kN, 3,5 t; tanques de la etapa central del SLS 0,088 kg por kg.</li>
+          <li>Nuclear térmico: Small Nuclear Rocket Engine de la NASA, 875 s, 73 kN (Borowski y Sefcik 2015); masa del motor 2,5 t supuesta.</li>
+          <li>Iones y fusión: potencias específicas de estudios de concepto publicados; ambas son supuestos, marcadas como “concepto” donde nada ha volado.</li>
+          <li>Simplificaciones: un plano sobre el giro del ecuador (la latitud solo escala el giro de la Tierra), un solo coeficiente de roce (0,3 sobre un cuerpo de 5 m que se achica con el cohete), la etapa superior dimensionada para 0,9 g, sin límite de aceleración.</li>
+        </ul>
+      </div>
+    </dialog>
+
+    <script>
+      import '../empuje/empuje.css';
+      import '../empuje/app.ts';
+    </script>
+  </body>
+</html>
