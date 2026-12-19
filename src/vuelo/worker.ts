@@ -55,7 +55,7 @@ function run(): FlightData {
   const tliEnd = mis.tli.end;
   const orbit = after(asc.final.t - 1, tliEnd);
   const coast = after(tliEnd, (mis.flyby?.t ?? tliEnd) + 6 * 3600);
-  const entry: TrackPoint[] = ent.samples.map((s) => ({ t: s.t, p: s.r, alt: Math.max(0, s.alt), speed: s.speed, a: s.g, q: s.q, temp: s.temp - 273.15 }));
+  const entry: TrackPoint[] = ent.samples.map((s) => ({ t: s.t, p: s.r, alt: Math.max(0, s.alt), speed: s.speed, a: s.g, q: s.q, temp: s.q > 0 ? s.temp - 273.15 : undefined }));
 
   const ev = Object.fromEntries(asc.events.map((e) => [e.key, e.t]));
   const m = asc.meco!;

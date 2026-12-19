@@ -56,6 +56,7 @@ const image = new URL('/social-preview.png', Astro.site);
 
       <div class="stage">
         <canvas id="scene" role="img" aria-label="Earth, the Moon and the simulated trajectory"></canvas>
+        <div id="planet" class="planet" role="img" aria-label="Earth and the simulated trajectory"></div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
         <p class="legend" aria-hidden="true"><span><i style="background:#ff7a3d"></i>SLS</span><span><i style="background:#ffffff"></i>ICPS</span><span><i style="background:#7fd1ff"></i>Orion</span><span><i style="background:#ff4d4d"></i>Orion · 11-12</span></p>
       </div>
@@ -97,7 +98,7 @@ const image = new URL('/social-preview.png', Astro.site);
           <li>Orion’s lift-to-drag, drag coefficient, nose radius, entry angle (−5.8°), parachute deployment altitudes and the splashdown point near Guadalupe Island.</li>
           <li>The small nuclear engine’s mass (2.5 t) and the hydrogen tanks of the nuclear stages.</li>
         </ul>
-        <p class="sources">Sources: NASA SLS Reference Guides 2022 and 2025; NASA, “Space Launch System: Artemis I Results and the Path Forward”, SciTech 2024 (NTRS 20230017105); Eckman et al., “Trajectory Operations of the Artemis I Mission”, AAS 23-363 (NTRS 20230010480); Artemis I IAC 2023 paper (NTRS 20230012789); NASA, Orion by the Numbers and Orion fun facts; Borowski & Sefcik 2015 (NTRS 20150021287); NASA 1970 NERVA report (NTRS 19700004945); U.S. Standard Atmosphere 1976; Vallado, Fundamentals of Astrodynamics; Montenbruck & Gill, Satellite Orbits; Meeus, Astronomical Algorithms; Sutton & Graves 1971; Tauber & Sutton 1991. Event times from the Artemis I timeline on Wikipedia.</p>
+        <p class="sources">Sources: NASA SLS Reference Guides 2022 and 2025; NASA, “Space Launch System: Artemis I Results and the Path Forward”, SciTech 2024 (NTRS 20230017105); Eckman et al., “Trajectory Operations of the Artemis I Mission”, AAS 23-363 (NTRS 20230010480); Artemis I IAC 2023 paper (NTRS 20230012789); NASA, Orion by the Numbers and Orion fun facts; Borowski & Sefcik 2015 (NTRS 20150021287); NASA 1970 NERVA report (NTRS 19700004945); U.S. Standard Atmosphere 1976; Vallado, Fundamentals of Astrodynamics; Montenbruck & Gill, Satellite Orbits; Meeus, Astronomical Algorithms; Sutton & Graves 1971; Tauber & Sutton 1991. Event times from the Artemis I timeline on Wikipedia. Near the Earth the planet is MapLibre GL in globe projection over OpenFreeMap’s OpenStreetMap tiles (© OpenMapTiles, © OpenStreetMap contributors), the same engine as Bateleur’s Atlas.</p>
       </div>
 
       <div data-lang="es" hidden>
@@ -119,7 +120,7 @@ const image = new URL('/social-preview.png', Astro.site);
           <li>La sustentación/resistencia de Orion, su coeficiente de resistencia, su radio de nariz, el ángulo de entrada (−5,8°), las altitudes de despliegue de paracaídas y el punto de amerizaje cerca de isla Guadalupe.</li>
           <li>La masa del motor nuclear pequeño (2,5 t) y los tanques de hidrógeno de las etapas nucleares.</li>
         </ul>
-        <p class="sources">Fuentes: Guías de referencia del SLS de la NASA 2022 y 2025; NASA, “Space Launch System: Artemis I Results and the Path Forward”, SciTech 2024 (NTRS 20230017105); Eckman et al., “Trajectory Operations of the Artemis I Mission”, AAS 23-363 (NTRS 20230010480); paper de Artemis I en el IAC 2023 (NTRS 20230012789); NASA, Orion by the Numbers y Orion fun facts; Borowski y Sefcik 2015 (NTRS 20150021287); informe NERVA de la NASA de 1970 (NTRS 19700004945); Atmósfera Estándar de EE. UU. 1976; Vallado, Fundamentals of Astrodynamics; Montenbruck y Gill, Satellite Orbits; Meeus, Astronomical Algorithms; Sutton y Graves 1971; Tauber y Sutton 1991. Horas de los eventos de la cronología de Artemis I en Wikipedia.</p>
+        <p class="sources">Fuentes: Guías de referencia del SLS de la NASA 2022 y 2025; NASA, “Space Launch System: Artemis I Results and the Path Forward”, SciTech 2024 (NTRS 20230017105); Eckman et al., “Trajectory Operations of the Artemis I Mission”, AAS 23-363 (NTRS 20230010480); paper de Artemis I en el IAC 2023 (NTRS 20230012789); NASA, Orion by the Numbers y Orion fun facts; Borowski y Sefcik 2015 (NTRS 20150021287); informe NERVA de la NASA de 1970 (NTRS 19700004945); Atmósfera Estándar de EE. UU. 1976; Vallado, Fundamentals of Astrodynamics; Montenbruck y Gill, Satellite Orbits; Meeus, Astronomical Algorithms; Sutton y Graves 1971; Tauber y Sutton 1991. Horas de los eventos de la cronología de Artemis I en Wikipedia. Cerca de la Tierra el planeta es MapLibre GL en proyección de globo sobre los mosaicos de OpenStreetMap de OpenFreeMap (© OpenMapTiles, © colaboradores de OpenStreetMap), el mismo motor del Atlas de Bateleur.</p>
       </div>
     </dialog>
 

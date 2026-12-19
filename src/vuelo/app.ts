@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FlightScene, toScene, type TrackLine } from './scene.ts';
+import { Planet, groundOf } from './planet.ts';
 import { drawChart, type ChartSpec, type Mark } from './charts.ts';
 import { STRINGS, STAGE_NAMES, fill, type Lang, type Phase, type StringKey } from './i18n.ts';
 import type { FlightData, TrackPoint } from './worker.ts';
@@ -26,6 +27,9 @@ let time = 0;
 let playing = false;
 let last = 0;
 const scene = new FlightScene($<HTMLCanvasElement>('#scene'));
+// Near the Earth the planet is Bateleur's globe engine (MapLibre); out to the Moon it is the three.js scene.
+const planet = new Planet($('#planet'));
+const onPlanet = (p: Phase) => p === 'ascent' || p === 'orbit' || p === 'entry';
 const tracks = new Map<string, TrackPoint[]>();
 
 // ---------- formatting ----------
@@ -218,7 +222,7 @@ function readouts() {
   if (phase === 'ascent') cells.push([t('accel'), `${nf(p.a ?? 0, 2)} g`], [t('dynPressure'), `${nf((p.q ?? 0) / 1000, 1)} kPa`]);
   if (phase === 'orbit') cells.push([t('apogee'), km(p.apogee ?? 0)], [t('perigee'), km(p.perigee ?? 0)]);
   if (phase === 'coast') cells.push([t('toMoon'), km(p.moon ?? 0)]);
-  if (phase === 'entry') cells.push([t('accel'), `${nf(p.a ?? 0, 2)} g`], [t('temperature'), `${nf(p.temp ?? 0)} °C`]);
+  if (phase === 'entry') cells.push([t('accel'), `${nf(p.a ?? 0, 2)} g`], [t('temperature'), p.temp !== undefined && Number.isFinite(p.temp) ? `${nf(p.temp)} °C` : '—']);
   $('#readouts').innerHTML = cells.map(([k, v]) => `<div class="stat"><span class="eyebrow">${k}</span><span class="mono big">${v}</span></div>`).join('');
   const [t0, t1] = range(phase);
   $<HTMLInputElement>('#scrub').value = String((time - t0) / (t1 - t0));
@@ -252,20 +256,34 @@ function selectPhase(p: Phase) {
   setPlaying(true);
 }
 
+function framePlanet(p: Phase) {
+  const tr = tracks.get(p)!;
+  const epoch = epochOf(p);
+  const first = tr[0], mid = tr[Math.floor(tr.length / 2)];
+  if (p === 'ascent') planet.view(groundOf(first.p, epoch, first.t), 4.6, 60, data!.numbers.azimuth - 90, true);
+  // In orbit the globe turns to keep the stage under the camera, so the path just flown stays on the near side.
+  else if (p === 'orbit') planet.view(groundOf(first.p, epoch, first.t), 1.7, 35, data!.numbers.azimuth - 90, true);
+  else planet.view(groundOf(mid.p, epoch, mid.t), 3.1, 50, -32);
+}
+
+function showStage(p: Phase) {
+  const near = onPlanet(p);
+  $('#planet').hidden = !near;
+  $('#scene').hidden = near;
+  if (near) planet.resize();
+  else scene.resize();
+}
+
 function frameFor(p: Phase) {
-  const l = scene.lines.get(p === 'lab' ? 'coast' : p)!;
-  const pts = l.track.points;
-  const a = pts[0], b = pts[pts.length - 1], mid = pts[Math.floor(pts.length / 2)];
-  const radial = mid.clone().normalize();
-  const along = b.clone().sub(a).normalize();
-  const side = new THREE.Vector3().crossVectors(radial, along).normalize();
-  if (p === 'ascent') scene.frame(a.clone(), 2.4, side.clone().multiplyScalar(1).add(radial.clone().multiplyScalar(0.5)), true);
-  else if (p === 'orbit') scene.frame(new THREE.Vector3(), 34, side.clone().add(radial.multiplyScalar(0.3)), false);
-  else if (p === 'entry') scene.frame(mid.clone(), 9, side.clone().add(radial.multiplyScalar(0.8)), false);
-  else {
-    const moon = b.clone();
-    scene.frame(moon.clone().multiplyScalar(0.5), 620, new THREE.Vector3().crossVectors(moon, new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(0.3).add(new THREE.Vector3(0, 1, 0)), false);
+  showStage(p);
+  if (onPlanet(p)) {
+    framePlanet(p);
+    return;
   }
+  // To the Moon (and the lab): Earth and Moon together, seen from above the Moon's orbit.
+  const pts = scene.lines.get('coast')!.track.points;
+  const moon = pts[pts.length - 1].clone();
+  scene.frame(moon.clone().multiplyScalar(0.5), 620, new THREE.Vector3().crossVectors(moon, new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(0.3).add(new THREE.Vector3(0, 1, 0)), false);
 }
 
 function tick(now: number) {
@@ -276,11 +294,12 @@ function tick(now: number) {
       if (time >= t1) setPlaying(false);
     }
     last = now;
-    scene.setTime(epochOf(phase), phase, time, TRACK_ORDER);
+    if (onPlanet(phase)) planet.setTime(phase, time);
+    else scene.setTime(epochOf(phase), phase, time, TRACK_ORDER);
     readouts();
     drawCharts();
   }
-  scene.render();
+  if (!data || !onPlanet(phase)) scene.render();
   requestAnimationFrame(tick);
 }
 
@@ -347,7 +366,12 @@ worker.onmessage = (ev: MessageEvent<{ ok: boolean; data?: FlightData; error?: s
   add('orbit', data.orbit, data.liftoff);
   add('coast', data.coast, data.liftoff);
   add('entry', data.entry, data.entryEpoch);
-  document.body.dataset.ready = '';
-  selectPhase('ascent');
+  planet.ready.then(() => {
+    planet.addTrack('ascent', data!.ascent.map((p) => p.p), data!.ascent.map((p) => p.t), data!.liftoff, COLORS.ascent, false);
+    planet.addTrack('orbit', data!.orbit.map((p) => p.p), data!.orbit.map((p) => p.t), data!.liftoff, COLORS.orbit, true);
+    planet.addTrack('entry', data!.entry.map((p) => p.p), data!.entry.map((p) => p.t), data!.entryEpoch, COLORS.entry, false);
+    document.body.dataset.ready = '';
+    selectPhase('ascent');
+  });
 };
 worker.postMessage('run');

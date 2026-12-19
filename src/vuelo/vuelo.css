@@ -67,9 +67,13 @@ button { font: inherit; color: inherit; cursor: pointer; user-select: none; -web
 
 .stage { grid-column: 2; grid-row: 2; position: relative; min-height: 0; min-width: 0; margin: 0 16px 0 0; border: 1px solid var(--line); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* MapLibre's own stylesheet makes its container position: relative; the stage needs it to fill the frame. */
+.stage > .planet.maplibregl-map { position: absolute; inset: 0; }
+.planet canvas { position: static; }
+.planet .maplibregl-ctrl-attrib { font-size: 10px; }
 .status { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); padding: 8px 14px; background: var(--glass); border: 1px solid var(--line); font-family: var(--mono); font-size: 12px; pointer-events: none; }
 .status:empty { display: none; }
-.legend { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 12px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); pointer-events: none; }
+.legend { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 12px; padding: 4px 8px; background: var(--glass); border: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; color: var(--muted); pointer-events: none; z-index: 1; }
 .legend i { display: inline-block; width: 10px; height: 2px; margin-right: 5px; vertical-align: middle; }
 
 .charts { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; margin: 8px 16px 0 0; min-height: 0; overflow: hidden; }

@@ -165,3 +165,10 @@ belong in space, not on the pad.
 the Moon, reentry and the lab. The 3D scene (`scene.ts`) turns the Earth with sidereal time, lights it from the Sun's
 position at that moment and places the Moon from the same ephemeris; charts (`charts.ts`) mark simulated events as
 solid lines and the flight's as dashed ones. Every phase has its "simulation vs Artemis I" table. English and Spanish.
+
+Near the Earth (liftoff, orbit, reentry) the planet is Bateleur's Atlas engine (`planet.ts`): MapLibre GL 5.24 in globe
+projection over OpenFreeMap tiles with Bateleur's atmosphere. Trajectories are a three.js custom layer in MapLibre's
+globe space (unit sphere, north +Y). MapLibre's globe depth does not match a custom layer's, so the layer finds the eye
+from the projection matrix, drops what is behind the planet, and draws lines and the vehicle as clip-space quads at
+z = 0. Liftoff and reentry follow the ground (each point at its own time); the orbit is the inertial path at the
+current moment, so it turns over the map as the Earth does.
