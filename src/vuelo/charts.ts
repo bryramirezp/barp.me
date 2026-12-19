@@ -6,6 +6,8 @@ export interface Series {
   y: number[];
   color: string;
   label?: string;
+  /** Plot against its own scale on the right edge (a second quantity in other units). */
+  right?: boolean;
 }
 
 export interface Mark {
@@ -37,18 +39,26 @@ export function drawChart(canvas: HTMLCanvasElement, spec: ChartSpec, cursor: nu
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
   const pad = { l: 40, r: 10, t: 22, b: 18 };
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const s of spec.series) {
-    for (const v of s.x) (x0 = Math.min(x0, v)), (x1 = Math.max(x1, v));
-    for (const v of s.y) if (Number.isFinite(v)) (y0 = Math.min(y0, v)), (y1 = Math.max(y1, v));
-  }
+  const hasRight = spec.series.some((s) => s.right);
+  if (hasRight) pad.r = 40;
+  let x0 = Infinity, x1 = -Infinity;
+  for (const s of spec.series) for (const v of s.x) (x0 = Math.min(x0, v)), (x1 = Math.max(x1, v));
   if (!Number.isFinite(x0) || x1 <= x0) return;
-  if (y0 > 0 && y0 < (y1 - y0) * 0.6) y0 = 0;
-  if (y1 === y0) y1 = y0 + 1;
-  const span = y1 - y0;
-  y1 += span * 0.06;
+  // One vertical scale per side.
+  const scaleOf = (right: boolean) => {
+    let y0 = Infinity, y1 = -Infinity;
+    for (const s of spec.series) if (!!s.right === right) for (const v of s.y) if (Number.isFinite(v)) (y0 = Math.min(y0, v)), (y1 = Math.max(y1, v));
+    if (!Number.isFinite(y0)) return null;
+    if (y0 > 0 && y0 < (y1 - y0) * 0.6) y0 = 0;
+    if (y1 === y0) y1 = y0 + 1;
+    const top = y1, span = y1 - y0;
+    return { y0, y1: y1 + span * 0.06, top };
+  };
+  const L = scaleOf(false)!, R = scaleOf(true);
   const X = (v: number) => pad.l + ((v - x0) / (x1 - x0)) * (w - pad.l - pad.r);
-  const Y = (v: number) => h - pad.b - ((v - y0) / (y1 - y0)) * (h - pad.t - pad.b);
+  const Yof = (sc: { y0: number; y1: number }) => (v: number) => h - pad.b - ((v - sc.y0) / (sc.y1 - sc.y0)) * (h - pad.t - pad.b);
+  const Y = Yof(L);
+  const y0 = L.y0, span = L.top - L.y0, y1 = L.y1;
   const yf = spec.yFormat ?? ((v: number) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)));
 
   g.font = FONT;
@@ -65,6 +75,14 @@ export function drawChart(canvas: HTMLCanvasElement, spec: ChartSpec, cursor: nu
   g.textBaseline = 'middle';
   g.fillText(yf(y1 - span * 0.06), pad.l - 4, Y(y1 - span * 0.06));
   g.fillText(yf(y0), pad.l - 4, Y(y0));
+  if (R) {
+    const YR = Yof(R);
+    g.textAlign = 'left';
+    g.fillStyle = spec.series.find((s) => s.right)!.color;
+    g.fillText(yf(R.top), w - pad.r + 4, YR(R.top));
+    g.fillText(yf(R.y0), w - pad.r + 4, YR(R.y0));
+    g.fillStyle = '#6b7586';
+  }
   g.textAlign = 'left';
   g.textBaseline = 'top';
   g.fillText(spec.xFormat(x0), pad.l, h - pad.b + 4);
@@ -98,13 +116,14 @@ export function drawChart(canvas: HTMLCanvasElement, spec: ChartSpec, cursor: nu
   }
   // series
   for (const s of spec.series) {
+    const Ys = s.right && R ? Yof(R) : Y;
     g.strokeStyle = s.color;
     g.lineWidth = 1.6;
     g.beginPath();
     let started = false;
     for (let i = 0; i < s.x.length; i++) {
       if (!Number.isFinite(s.y[i])) continue;
-      const px = X(s.x[i]), py = Y(s.y[i]);
+      const px = X(s.x[i]), py = Ys(s.y[i]);
       if (!started) (g.moveTo(px, py), (started = true));
       else g.lineTo(px, py);
     }

@@ -66,57 +66,181 @@ function at(p: Phase, s: number): TrackPoint {
   const a = tr[lo], b = tr[hi];
   const k = (s - a.t) / (b.t - a.t);
   const mix = (u?: number, v?: number) => (u === undefined || v === undefined ? undefined : u + (v - u) * k);
-  return { t: s, p: a.p, alt: mix(a.alt, b.alt)!, speed: mix(a.speed, b.speed)!, a: mix(a.a, b.a), q: mix(a.q, b.q), mass: mix(a.mass, b.mass), temp: mix(a.temp, b.temp), moon: mix(a.moon, b.moon), apogee: mix(a.apogee, b.apogee), perigee: mix(a.perigee, b.perigee) };
+  return { t: s, p: a.p, alt: mix(a.alt, b.alt)!, speed: mix(a.speed, b.speed)!, a: mix(a.a, b.a), q: mix(a.q, b.q), mass: mix(a.mass, b.mass), temp: mix(a.temp, b.temp), moon: mix(a.moon, b.moon), moonSpeed: mix(a.moonSpeed, b.moonSpeed), apogee: mix(a.apogee, b.apogee), perigee: mix(a.perigee, b.perigee) };
 }
 
 const epochOf = (p: Phase) => (p === 'entry' ? data!.entryEpoch : data!.liftoff);
 
 // ---------- left panel ----------
 
-type Row = [string, string, string];
+/**
+ * A row of the "simulation vs Artemis I" table. Only 'check' rows test the model: the simulation predicts them. The
+ * others come from the flight: a 'target' the solvers aim at, an 'input' set from the timeline, or a 'fit' (a value
+ * chosen so the model matches). They are listed apart so they do not pass for evidence.
+ */
+type Kind = 'check' | 'target' | 'input' | 'fit';
+interface Row {
+  label: string;
+  sim: string;
+  real: string;
+  kind: Kind;
+}
 
 function rows(): Row[] {
   const n = data!.numbers, e = data!.events;
   const np = t('notPublished');
+  const r = (label: string, sim: string, real: string, kind: Kind): Row => ({ label, sim, real, kind });
   switch (phase) {
     case 'ascent':
       return [
-        [t('rowSrb'), `T+${clock(e.srbsep)}`, `T+${clock(REAL.srbsep)}`],
-        [t('rowMeco'), `T+${clock(n.mecoT)}`, `T+${clock(REAL.meco)}`],
-        [t('rowInsSpeed'), `${nf(n.mecoSpeed)} m/s`, `${nf(REAL.insSpeed)} m/s`],
-        [t('rowOrbit'), `${km(n.apogee)} × ${km(n.perigee, 1)}`, `${km(REAL.apogee)} × ${km(REAL.perigee, 1)} (${t('target')})`],
-        [t('rowPeakG'), `${nf(n.peakG, 2)} g`, `~${nf(REAL.peakG, 2)} g`],
-        [t('rowMaxQ'), `${nf(n.maxQ / 1000, 1)} kPa · T+${clock(n.maxQT)}`, np],
+        r(t('rowMeco'), `T+${clock(n.mecoT)}`, `T+${clock(REAL.meco)}`, 'check'),
+        r(t('rowInsSpeed'), `${nf(n.mecoSpeed)} m/s`, `${nf(REAL.insSpeed)} m/s`, 'check'),
+        r(t('rowMaxQ'), `${nf(n.maxQ / 1000, 1)} kPa · T+${clock(n.maxQT)}`, np, 'check'),
+        r(t('rowOrbit'), `${km(n.apogee)} × ${km(n.perigee, 1)}`, `${km(REAL.apogee)} × ${km(REAL.perigee, 1)}`, 'target'),
+        r(t('rowSrb'), `T+${clock(e.srbsep)}`, `T+${clock(REAL.srbsep)}`, 'input'),
+        r(t('rowPeakG'), `${nf(n.peakG, 2)} g`, `~${nf(REAL.peakG, 2)} g`, 'fit'),
       ];
     case 'orbit':
       return [
-        [t('rowPrm'), `${nf(n.prmDur, 1)} s → ${km(n.prmPerigee)}`, `22 s → ~185 km`],
-        [t('rowTliShift'), `${utcShort(data!.liftoff + e.tliStart * 1000)}`, `${utcShort(data!.liftoff + REAL.tliStart * 1000)}`],
-        [t('rowTli'), `${nf(n.tliDur / 60, 1)} ${t('min')}`, `18–20 ${t('min')}`],
-        [t('rowTliSpeed'), `${nf(n.tliSpeed * 3.6)} km/h`, `${nf(REAL.tliSpeed * 3.6)} km/h`],
+        r(t('rowPrm'), `${nf(n.prmDur, 1)} s`, '22 s', 'check'),
+        r(t('rowTli'), `${nf(n.tliDur / 60, 1)} ${t('min')}`, `18–20 ${t('min')}`, 'check'),
+        r(t('rowTliSpeed'), `${nf(n.tliSpeed * 3.6)} km/h`, `${nf(REAL.tliSpeed * 3.6)} km/h`, 'check'),
+        r(t('perigee'), km(n.prmPerigee), '~185 km', 'target'),
+        r(t('rowInjectionShift'), utcShort(data!.liftoff + e.tliStart * 1000), utcShort(data!.liftoff + REAL.tliStart * 1000), 'fit'),
       ];
-    case 'coast':
+    case 'coast': {
+      const atFlyby = at('coast', e.flyby);
       return [
-        [t('rowFlyby'), `${km(n.flybyAlt)} · ${utc(data!.liftoff + n.flybyT * 1000).slice(5, 16)}`, `~130 km · 11-21 12:57 (${t('target')})`],
-        [t('rowTliShift'), t('shiftNote'), ''],
+        r(t('rowFlybySpeed'), `${nf((atFlyby.moonSpeed ?? NaN) / 1000, 2)} km/s`, np, 'check'),
+        r(t('rowIcpsLeft'), `${nf(n.icpsLeft)} kg`, t('someLeft'), 'check'),
+        r(t('rowFlyby'), `${km(n.flybyAlt)} · ${utc(data!.liftoff + n.flybyT * 1000).slice(5, 16)}`, '~130 km · 11-21 12:57', 'target'),
+        r(t('rowInjectionShift'), t('shiftNote'), '', 'fit'),
       ];
+    }
     case 'entry':
       return [
-        [t('rowSkip'), `${km(n.skipDipAlt, 1)} → ${km(n.skipApexAlt, 1)}`, 'skip entry'],
-        [t('rowEntryG'), `${nf(n.entryPeakG, 2)} g`, np],
-        [t('rowTemp'), `${nf(n.entryPeakTemp)} °C`, `~${nf(REAL.temp)} °C`],
-        [t('rowDrogue'), `${nf(data!.events.drogue ? at('entry', data!.events.drogue).speed : n.drogueSpeed)} m/s`, `~${REAL.drogueSpeed} m/s`],
-        [t('rowSplash'), `${utcShort(data!.entryEpoch + n.splashT * 1000)} · ${nf(n.splashSpeed, 1)} m/s`, `17:40:13 · ${nf(REAL.splashSpeed, 1)} m/s`],
+        r(t('rowSkip'), `${km(n.skipDipAlt, 1)} → ${km(n.skipApexAlt, 1)}`, 'skip entry', 'check'),
+        r(t('rowEntryG'), `${nf(n.entryPeakG, 2)} g`, np, 'check'),
+        r(t('rowTemp'), `${nf(n.entryPeakTemp)} °C`, `~${nf(REAL.temp)} °C`, 'check'),
+        r(t('rowDrogue'), `${nf(data!.events.drogue ? at('entry', data!.events.drogue).speed : n.drogueSpeed)} m/s`, `~${REAL.drogueSpeed} m/s`, 'check'),
+        r(t('rowSplashSpeed'), `${nf(n.splashSpeed, 1)} m/s`, `${nf(REAL.splashSpeed, 1)} m/s`, 'check'),
+        r(t('rowDrogueTime'), utcShort(data!.entryEpoch + e.drogue * 1000), '17:36', 'target'),
+        r(t('rowSplashTime'), utcShort(data!.entryEpoch + n.splashT * 1000), '17:40:13', 'fit'),
       ];
     default:
       return [];
   }
 }
 
+const KIND_LABEL: Record<Exclude<Kind, 'check'>, StringKey> = { target: 'kindTarget', input: 'kindInput', fit: 'kindFit' };
+
+function renderTable() {
+  const all = rows();
+  const tr = (x: Row) =>
+    `<tr class="${x.kind}"><th scope="row">${x.label}${x.kind !== 'check' ? ` <span class="kind">${t(KIND_LABEL[x.kind])}</span>` : ''}</th><td class="mono">${x.sim}</td><td class="mono real">${x.real}</td></tr>`;
+  const checks = all.filter((x) => x.kind === 'check');
+  const set = all.filter((x) => x.kind !== 'check');
+  $('#compare').innerHTML =
+    `<caption class="eyebrow">${t('simVsReal')}</caption><thead><tr><td></td><th class="eyebrow">${t('colSim')}</th><th class="eyebrow">${t('colReal')}</th></tr></thead>` +
+    `<tbody><tr class="group"><td colspan="3" class="eyebrow">${t('groupChecks')}</td></tr>${checks.map(tr).join('')}</tbody>` +
+    (set.length ? `<tbody class="set"><tr class="group"><td colspan="3" class="eyebrow">${t('groupSet')}</td></tr>${set.map(tr).join('')}</tbody>` : '');
+}
+
+// ---------- the lab ----------
+
+// The presets and limits mirror lab.ts (kept here so the page does not load the flight code on the main thread).
+interface Design {
+  isp: number;
+  thrust: number;
+  engineMass: number;
+  prop: number;
+  hydrogenOnly: boolean;
+}
+const PRESETS: Record<'icps' | 'snre' | 'nerva', Design> = {
+  icps: { isp: 465.5, thrust: 110_000, engineMass: 300, prop: 29_000, hydrogenOnly: false },
+  snre: { isp: 875, thrust: 73_000, engineMass: 2_500, prop: 17_000, hydrogenOnly: true },
+  nerva: { isp: 825, thrust: 333_600, engineMass: 10_430, prop: 17_000, hydrogenOnly: true },
+};
+const MAX_PROP = { hydrolox: 29_000, hydrogen: 17_000 };
+let design: Design = { ...PRESETS.icps };
+let labRequest = 0;
+let labTimer = 0;
+let labResult: { payload: number; tli: number; tw: number; dry: number } | null = null;
+
+function renderLab() {
+  const maxProp = design.hydrogenOnly ? MAX_PROP.hydrogen : MAX_PROP.hydrolox;
+  const slider = (key: keyof Design, label: StringKey, min: number, max: number, step: number, value: number, shown: string) =>
+    `<label class="knob"><span class="eyebrow">${t(label)}</span><input type="range" data-knob="${key}" min="${min}" max="${max}" step="${step}" value="${value}" /><span class="mono knob-value" data-value="${key}">${shown}</span></label>`;
+  $('#lab').innerHTML = `
+    <h3 class="eyebrow">${t('labDesign')}</h3>
+    <div class="lab-row"><span class="eyebrow">${t('labPresets')}</span>
+      <div class="seg">${(['icps', 'snre', 'nerva'] as const).map((k) => `<button type="button" data-preset="${k}">${STAGE_NAMES[k][lang].replace(/\s*\(.*\)$/, '').replace(/, (as flown|la que voló)$/, '')}</button>`).join('')}</div>
+    </div>
+    <div class="lab-row"><span class="eyebrow">${t('labPropellant')}</span>
+      <div class="seg"><button type="button" data-fuel="hydrolox" aria-pressed="${!design.hydrogenOnly}">${t('labHydrolox')}</button><button type="button" data-fuel="hydrogen" aria-pressed="${design.hydrogenOnly}">${t('labHydrogen')}</button></div>
+    </div>
+    ${slider('isp', 'labIsp', 250, 1000, 5, design.isp, `${nf(design.isp)} s`)}
+    ${slider('thrust', 'labThrust', 20_000, 500_000, 1_000, design.thrust, `${nf(design.thrust / 1000)} kN`)}
+    ${slider('engineMass', 'labEngineMass', 100, 15_000, 50, design.engineMass, `${nf(design.engineMass / 1000, 2)} t`)}
+    ${slider('prop', 'labProp', 1_000, maxProp, 500, Math.min(design.prop, maxProp), `${nf(Math.min(design.prop, maxProp) / 1000, 1)} t`)}
+    <div id="lab-result" class="lab-result" aria-live="polite"></div>
+    <p class="lab-how">${t('labHow')}</p>
+    <h3 class="eyebrow liftoff-title">${t('labLiftoff')}</h3><p class="liftoff">${fill(t('labLiftoffText'), { tw: nf(data!.tw.withBoosters, 2), core: nf(data!.tw.coreOnly, 2), rs25: nf(data!.tw.rs25) })}</p>`;
+  renderLabResult();
+}
+
+function renderLabResult() {
+  const box = document.querySelector<HTMLElement>('#lab-result');
+  if (!box || !data) return;
+  if (!labResult) {
+    box.innerHTML = `<p class="mono">${t('labComputing')}</p>`;
+    return;
+  }
+  const icps = data.lab.find((x) => x.key === 'icps')!.payload;
+  const reach = labResult.payload > 0;
+  const diff = reach ? `${labResult.payload >= icps ? '+' : '−'}${nf((Math.abs(labResult.payload - icps) / icps) * 100)} %` : '';
+  const width = Math.min(100, (100 * labResult.payload) / (icps * 1.6));
+  box.innerHTML = `
+    <p class="result-main">${reach ? `${t('labPayload')}: <b class="mono">${nf(labResult.payload / 1000, 1)} t</b> <span class="mono muted">${fill(t('labVsIcps'), { d: diff })}</span>` : `<b>${t('labNoReach')}</b>`}</p>
+    <div class="bar-track"><span class="fill" style="width:${width}%"></span><span class="mark" style="left:${(100 * icps) / (icps * 1.6)}%" title="ICPS"></span></div>
+    <p class="mono stage-nums"><span>${t('labBurn')}: ${reach ? `${nf(labResult.tli / 60, 1)} ${t('min')}` : '—'}</span><span>${t('labEmpty')}: ${nf(labResult.dry / 1000, 1)} t</span><span>${t('labTw')}: ${nf(labResult.tw, 1)}</span></p>`;
+}
+
+function askLab() {
+  clearTimeout(labTimer);
+  labResult = null;
+  renderLabResult();
+  labTimer = window.setTimeout(() => worker.postMessage({ type: 'lab', id: ++labRequest, design }), 220);
+}
+
+function onLabInput(ev: Event) {
+  const el = ev.target as HTMLElement;
+  if (el instanceof HTMLInputElement && el.dataset.knob) {
+    const key = el.dataset.knob as keyof Design;
+    (design as unknown as Record<string, number>)[key] = Number(el.value);
+    const v = Number(el.value);
+    const shown = key === 'isp' ? `${nf(v)} s` : key === 'thrust' ? `${nf(v / 1000)} kN` : key === 'engineMass' ? `${nf(v / 1000, 2)} t` : `${nf(v / 1000, 1)} t`;
+    document.querySelector(`[data-value="${key}"]`)!.textContent = shown;
+    askLab();
+  }
+}
+
+function onLabClick(ev: Event) {
+  const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button');
+  if (!b) return;
+  if (b.dataset.preset) design = { ...PRESETS[b.dataset.preset as keyof typeof PRESETS] };
+  else if (b.dataset.fuel) {
+    design.hydrogenOnly = b.dataset.fuel === 'hydrogen';
+    design.prop = Math.min(design.prop, design.hydrogenOnly ? MAX_PROP.hydrogen : MAX_PROP.hydrolox);
+  } else return;
+  renderLab();
+  askLab();
+}
+
 function renderPanel() {
   const lead: Record<Phase, StringKey> = { ascent: 'leadAscent', orbit: 'leadOrbit', coast: 'leadCoast', entry: 'leadEntry', lab: 'leadLab' };
   $('#lead').textContent = t(lead[phase]);
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-phase]')) b.setAttribute('aria-pressed', String(b.dataset.phase === phase));
+  for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-phase]')) b.setAttribute('aria-pressed', String(b.dataset.phase === phase));
   const table = $('#compare');
   const lab = $('#lab');
   if (!data) {
@@ -126,23 +250,8 @@ function renderPanel() {
   }
   table.hidden = phase === 'lab';
   lab.hidden = phase !== 'lab';
-  if (phase !== 'lab') {
-    const body = rows()
-      .map(([a, b, c]) => `<tr><th scope="row">${a}</th><td class="mono">${b}</td><td class="mono real">${c}</td></tr>`)
-      .join('');
-    table.innerHTML = `<caption class="eyebrow">${t('simVsReal')}</caption><thead><tr><td></td><th class="eyebrow">${t('colSim')}</th><th class="eyebrow">${t('colReal')}</th></tr></thead><tbody>${body}</tbody>`;
-  } else {
-    const max = Math.max(...data.lab.map((s) => s.payload));
-    lab.innerHTML =
-      data.lab
-        .map(
-          (s) => `<div class="stage-row"><p class="stage-name">${STAGE_NAMES[s.key][lang]}</p>
-          <div class="bar-track"><span class="fill" style="width:${(100 * s.payload) / max}%"></span></div>
-          <p class="mono stage-nums"><span>${t('labPayload')}: <b>${nf(s.payload / 1000, 1)} t</b></span><span>${t('labBurn')}: ${nf(s.tli / 60, 1)} ${t('min')}</span><span>${t('labTw')}: ${nf(s.tw, 1)}</span></p></div>`,
-        )
-        .join('') +
-      `<h3 class="eyebrow liftoff-title">${t('labLiftoff')}</h3><p class="liftoff">${fill(t('labLiftoffText'), { tw: nf(data.tw.withBoosters, 2), core: nf(data.tw.coreOnly, 2), rs25: nf(data.tw.rs25) })}</p>`;
-  }
+  if (phase !== 'lab') renderTable();
+  else renderLab();
 }
 
 // ---------- charts ----------
@@ -159,7 +268,15 @@ function charts(): ChartSpec[] {
       const xf = (v: number) => `T+${clock(v)}`;
       return [
         { title: t('chartAlt'), series: [{ x, y: tr.map((p) => p.alt / 1000), color: COLORS.ascent }], marks, xFormat: xf },
-        { title: t('chartG'), series: [{ x, y: tr.map((p) => p.a ?? 0), color: '#ffb46b' }], marks, xFormat: xf },
+        {
+          title: t('chartGQ'),
+          series: [
+            { x, y: tr.map((p) => p.a ?? 0), color: '#ffb46b', label: 'g' },
+            { x, y: tr.map((p) => (p.q ?? 0) / 1000), color: '#7fd1ff', label: 'kPa', right: true },
+          ],
+          marks,
+          xFormat: xf,
+        },
       ];
     }
     case 'orbit': {
@@ -184,7 +301,15 @@ function charts(): ChartSpec[] {
           marks,
           xFormat: xf,
         },
-        { title: t('chartSpeed'), series: [{ x, y: tr.map((p) => p.speed / 1000), color: '#ffffff' }], marks, xFormat: xf },
+        {
+          title: t('chartSpeed'),
+          series: [
+            { x, y: tr.map((p) => p.speed / 1000), color: '#7fd1ff', label: t('chartEarth') },
+            { x, y: tr.map((p) => (p.moonSpeed ?? NaN) / 1000), color: '#b9b4aa', label: t('chartMoon') },
+          ],
+          marks,
+          xFormat: xf,
+        },
       ];
     }
     case 'entry': {
@@ -218,8 +343,11 @@ function readouts() {
   if (phase === 'entry') cells.push(['UTC', utcShort(data.entryEpoch + time * 1000)]);
   else if (phase === 'coast') cells.push([t('tPlus'), days(time)]);
   else cells.push([t('tPlus'), clock(time)]);
-  cells.push([t('altitude'), km(p.alt, p.alt < 1e6 ? 1 : 0)], [t('speed'), `${nf(p.speed / 1000, 2)} km/s`]);
-  if (phase === 'ascent') cells.push([t('accel'), `${nf(p.a ?? 0, 2)} g`], [t('dynPressure'), `${nf((p.q ?? 0) / 1000, 1)} kPa`]);
+  cells.push([t('altitude'), km(p.alt, p.alt < 1e6 ? 1 : 0)]);
+  // On the way to the Moon both speeds matter: against the Earth it slows to almost nothing, against the Moon it rises.
+  if (phase === 'coast') cells.push([t('speedEarth'), `${nf(p.speed / 1000, 2)} km/s`], [t('speedMoon'), `${nf((p.moonSpeed ?? NaN) / 1000, 2)} km/s`]);
+  else cells.push([t('speed'), `${nf(p.speed / 1000, 2)} km/s`]);
+  if (phase === 'ascent') cells.push([t('accel'), `${nf(p.a ?? 0, 2)} g`], [t('mass'), `${nf((p.mass ?? 0) / 1000)} t`]);
   if (phase === 'orbit') cells.push([t('apogee'), km(p.apogee ?? 0)], [t('perigee'), km(p.perigee ?? 0)]);
   if (phase === 'coast') cells.push([t('toMoon'), km(p.moon ?? 0)]);
   if (phase === 'entry') cells.push([t('accel'), `${nf(p.a ?? 0, 2)} g`], [t('temperature'), p.temp !== undefined && Number.isFinite(p.temp) ? `${nf(p.temp)} °C` : '—']);
@@ -327,6 +455,12 @@ $('#play').addEventListener('click', () => {
   if (!playing && time >= t1) time = t0;
   setPlaying(!playing);
 });
+// Back to the phase's framing without touching the time (a drag can carry the vehicle off screen).
+$('#recenter').addEventListener('click', () => {
+  if (data && phase !== 'lab') frameFor(phase);
+});
+$('#lab').addEventListener('input', onLabInput);
+$('#lab').addEventListener('click', onLabClick);
 $<HTMLInputElement>('#scrub').addEventListener('input', (e) => {
   if (!data) return;
   const [t0, t1] = range(phase);
@@ -350,7 +484,14 @@ $('#status').textContent = t('computing');
 requestAnimationFrame(tick);
 
 const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-worker.onmessage = (ev: MessageEvent<{ ok: boolean; data?: FlightData; error?: string }>) => {
+worker.onmessage = (ev: MessageEvent<{ ok?: boolean; data?: FlightData; error?: string; type?: string; id?: number; payload?: number; tli?: number; tw?: number; dry?: number }>) => {
+  if (ev.data.type === 'lab') {
+    if (ev.data.id === labRequest) {
+      labResult = { payload: ev.data.payload!, tli: ev.data.tli!, tw: ev.data.tw!, dry: ev.data.dry! };
+      renderLabResult();
+    }
+    return;
+  }
   if (!ev.data.ok || !ev.data.data) {
     $('#status').textContent = `${t('failed')} ${ev.data.error ?? ''}`;
     return;

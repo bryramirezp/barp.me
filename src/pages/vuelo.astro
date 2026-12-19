@@ -47,7 +47,7 @@ const image = new URL('/social-preview.png', Astro.site);
           <button type="button" data-phase="orbit" aria-pressed="false" data-i18n="orbit">Orbit</button>
           <button type="button" data-phase="coast" aria-pressed="false" data-i18n="coast">To the Moon</button>
           <button type="button" data-phase="entry" aria-pressed="false" data-i18n="entry">Reentry</button>
-          <button type="button" data-phase="lab" aria-pressed="false" data-i18n="lab">What if</button>
+          <!-- "What if" is being redesigned as an open simulation bench; its code stays in app.ts and worker.ts. -->
         </div>
         <p id="lead" class="lead"></p>
         <table id="compare" class="compare" hidden></table>
@@ -58,7 +58,7 @@ const image = new URL('/social-preview.png', Astro.site);
         <canvas id="scene" role="img" aria-label="Earth, the Moon and the simulated trajectory"></canvas>
         <div id="planet" class="planet" role="img" aria-label="Earth and the simulated trajectory"></div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
-        <p class="legend" aria-hidden="true"><span><i style="background:#ff7a3d"></i>SLS</span><span><i style="background:#ffffff"></i>ICPS</span><span><i style="background:#7fd1ff"></i>Orion</span><span><i style="background:#ff4d4d"></i>Orion · 11-12</span></p>
+        <p class="legend" aria-hidden="true"><span><i style="background:#ff7a3d"></i>SLS</span><span><i style="background:#ffffff"></i>ICPS</span><span><i style="background:#7fd1ff"></i>Orion</span><span><i style="background:#ff4d4d"></i><span data-i18n="legendEntry">Orion · 11 Dec</span></span></p>
       </div>
 
       <div id="charts" class="charts">
@@ -69,6 +69,7 @@ const image = new URL('/social-preview.png', Astro.site);
       <section id="bar" class="bar" hidden>
         <button id="play" class="go" type="button" data-i18n="play">Play</button>
         <input id="scrub" class="scrub" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Time" />
+        <button id="recenter" class="ghost" type="button" data-i18n="recenter">Reset view</button>
         <div id="readouts" class="readouts"></div>
       </section>
     </div>

@@ -4,9 +4,9 @@
 import { simulateAscent } from './ascent.ts';
 import { simulateMission, DEFAULT_MISSION } from './upper.ts';
 import { simulateEntry, DEFAULT_ENTRY, EI_UTC } from './reentry.ts';
-import { STAGES, payloadToTli, liftoffThrustToWeight, RS25_THRUST_TO_WEIGHT } from './lab.ts';
+import { STAGES, payloadToTli, liftoffThrustToWeight, stageFrom, RS25_THRUST_TO_WEIGHT, type StageDesign } from './lab.ts';
 import { altitude, elements } from './frames.ts';
-import { moonPosition } from './ephem.ts';
+import { moonPosition, moonVelocity } from './ephem.ts';
 import { julian } from './frames.ts';
 import { norm, sub } from './vec.ts';
 
@@ -20,6 +20,7 @@ export interface TrackPoint {
   mass?: number;
   temp?: number; // °C
   moon?: number; // distance to the Moon, m
+  moonSpeed?: number; // speed relative to the Moon, m/s
   apogee?: number;
   perigee?: number;
 }
@@ -50,7 +51,8 @@ function run(): FlightData {
       .filter((x) => x.t > from && x.t <= to)
       .map((x) => {
         const el = elements(x.r, x.v);
-        return { t: x.t, p: x.r, alt: altitude(x.r), speed: norm(x.v), moon: norm(sub(x.r, moonPosition(jd0 + x.t / 86400))), apogee: el.apogee, perigee: el.perigee };
+        const jd = jd0 + x.t / 86400;
+        return { t: x.t, p: x.r, alt: altitude(x.r), speed: norm(x.v), moon: norm(sub(x.r, moonPosition(jd))), moonSpeed: norm(sub(x.v, moonVelocity(jd))), apogee: el.apogee, perigee: el.perigee };
       });
   const tliEnd = mis.tli.end;
   const orbit = after(asc.final.t - 1, tliEnd);
@@ -117,8 +119,14 @@ function run(): FlightData {
   };
 }
 
-self.onmessage = () => {
+self.onmessage = (ev: MessageEvent<{ type?: string; id?: number; design?: StageDesign }>) => {
   try {
+    if (ev.data?.type === 'lab' && ev.data.design) {
+      // One stage from the lab's sliders: the same bisection as the presets.
+      const r = payloadToTli(stageFrom(ev.data.design));
+      (self as unknown as Worker).postMessage({ type: 'lab', id: ev.data.id, payload: r.payload, tli: r.tliDuration, tw: r.thrustToWeight, dry: r.stage.dry });
+      return;
+    }
     (self as unknown as Worker).postMessage({ ok: true, data: run() });
   } catch (e) {
     (self as unknown as Worker).postMessage({ ok: false, error: String(e) });

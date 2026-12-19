@@ -77,6 +77,39 @@ export const STAGES: UpperStage[] = [
   },
 ];
 
+/** A stage built from the lab's sliders. */
+export interface StageDesign {
+  isp: number; // s
+  thrust: number; // N
+  engineMass: number; // kg
+  prop: number; // kg loaded
+  hydrogenOnly: boolean; // nuclear thermal stages burn hydrogen alone
+}
+
+// Tanks and structure as a function of the propellant: hydrogen and oxygen at 11.72 % of the load, which with a 300 kg
+// RL10 gives the ICPS's 3.7 t empty for its 29 t; hydrogen alone needs bulkier tanks, 15 % plus 1 t (as above).
+// The ICPS envelope holds at most 29 t of hydrogen and oxygen or 17 t of hydrogen.
+export const MAX_PROP = { hydrolox: S.ICPS_PROP, hydrogen: 17_000 };
+export const tankMass = (prop: number, hydrogenOnly: boolean) => (hydrogenOnly ? 0.15 * prop + 1_000 : 0.1172 * prop);
+
+export function stageFrom(d: StageDesign): UpperStage {
+  return {
+    key: 'custom',
+    name: { en: 'Your stage', es: 'Tu etapa' },
+    engine: { thrust: d.thrust, isp: d.isp },
+    engineMass: d.engineMass,
+    dry: d.engineMass + tankMass(d.prop, d.hydrogenOnly),
+    maxProp: d.prop,
+    note: { en: '', es: '' },
+  };
+}
+
+export const PRESETS: Record<'icps' | 'snre' | 'nerva', StageDesign> = {
+  icps: { isp: S.RL10_ISP, thrust: S.RL10_F, engineMass: 300, prop: S.ICPS_PROP, hydrogenOnly: false },
+  snre: { isp: 875, thrust: 73_000, engineMass: 2_500, prop: 17_000, hydrogenOnly: true },
+  nerva: { isp: 825, thrust: 333_600, engineMass: 10_430, prop: 17_000, hydrogenOnly: true },
+};
+
 export interface LabResult {
   stage: UpperStage;
   payload: number; // kg to the Artemis I TLI energy

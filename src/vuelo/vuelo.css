@@ -109,3 +109,28 @@ button { font: inherit; color: inherit; cursor: pointer; user-select: none; -web
   .topbar { padding: 0 10px; }
   .crumb > span:last-child, .crumb-sep, .crumb-current { display: none; }
 }
+
+/* Tables: what the model predicts, apart from what it takes from the flight. */
+.compare tr.group td { padding-top: 12px; border-top: 0; color: var(--muted); }
+.compare tbody.set th, .compare tbody.set td { color: var(--faint); }
+.compare tbody.set .real { color: rgba(255, 180, 107, 0.55); }
+.compare .kind { margin-left: 4px; padding: 0 4px; border: 1px solid var(--line); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--faint); white-space: nowrap; }
+
+/* The lab's controls. */
+.lab h3 { margin-top: 4px; }
+.lab-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lab-row > .eyebrow { min-width: 88px; }
+.lab .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); }
+.lab .seg button { padding: 5px 9px; background: transparent; border: 0; border-right: 1px solid var(--line); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+.lab .seg button:last-child { border-right: 0; }
+.lab .seg button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
+.lab .seg button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.knob { display: grid; grid-template-columns: 120px minmax(0, 1fr) 72px; align-items: center; gap: 10px; }
+.knob input { width: 100%; accent-color: var(--accent); }
+.knob-value { text-align: right; font-size: 12.5px; }
+.lab-result { padding: 12px 14px; background: rgba(255, 255, 255, 0.04); border-left: 2px solid var(--accent); min-height: 86px; }
+.lab-result .result-main { font-size: 15px; }
+.lab-result .muted { color: var(--muted); font-size: 12px; }
+.lab-result .bar-track { position: relative; margin-top: 8px; }
+.lab-result .mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.lab-how { color: var(--muted); font-size: 12.5px; }
