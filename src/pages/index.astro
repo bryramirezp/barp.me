@@ -20,6 +20,8 @@ import bateleurScreenshot from '../assets/bateleur-screenshot.png';
 import caminosScreenshot from '../assets/caminos-screenshot.jpg';
 // Vuelo at /vuelo/: the reentry view at 17:29 UTC on 11 December 2022 over the MapLibre globe, at the top of the skip, captured in English.
 import vueloScreenshot from '../assets/vuelo-screenshot.jpg';
+// Empuje at /empuje/: the hydrogen two-stage rocket to a 200 km orbit, with the formula, the Δv account, every source compared and the exhaust-speed sweep, captured in English at 1280×800.
+import empujeScreenshot from '../assets/empuje-screenshot.jpg';
 
 const year = new Date().getFullYear();
 const github = 'https://github.com/bryramirezp';
@@ -324,6 +326,34 @@ const experience = [
                     format="webp"
                   />
                   <figcaption>Every trajectory is computed in your browser.</figcaption>
+                </div>
+              </figure>
+            </article>
+            <article class="project" aria-labelledby="empuje-heading" data-card data-number="10" data-name="Empuje" hidden>
+              <div class="project-copy">
+                <p class="eyebrow project-category">Simulation bench</p>
+                <h3 id="empuje-heading">Empuje</h3>
+                <p class="project-tagline">What does it take to leave the Earth?</p>
+                <p class="project-description">Pick where the energy comes from, from kerosene and hydrogen to fission and fusion, shape a rocket and fly it from the ground with real gravity and air. The bench finds the most it can carry, shows the rocket equation with your numbers and where every km/s went, compares every source on the same rocket and sweeps one variable to find the best. In English and Spanish.</p>
+                <div class="project-links">
+                  <a class="text-link" href="/empuje/" aria-label="Open Empuje, the bench for leaving Earth">Open bench <Arrow /></a>
+                </div>
+              </div>
+              <figure class="project-visual">
+                <div class="screenshot-stage">
+                  <div class="visual-label eyebrow"><span>Empuje</span><span>Rocket equation</span></div>
+                  <Image
+                    src={empujeScreenshot}
+                    alt="Empuje: energy sources and sliders on the left; a hydrogen rocket reaching a 200 km orbit with 39 tonnes, the rocket equation filled in stage by stage, a bar showing 9.11 km/s split into speed gained, gravity, drag and steering, the climb drawn over the ground, bars comparing payload for every energy source, and a sweep of exhaust speed with a payload peak."
+                    width={800}
+                    height={500}
+                    class="app-screenshot wide"
+                    data-three-bend
+                    loading="lazy"
+                    decoding="async"
+                    format="webp"
+                  />
+                  <figcaption>Every flight is computed in your browser.</figcaption>
                 </div>
               </figure>
             </article>
