@@ -262,6 +262,8 @@ function fit(canvas: HTMLCanvasElement) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
   g.font = '10px "IBM Plex Mono", ui-monospace, monospace';
+  g.textAlign = 'left'; // the context keeps its state between draws
+  g.textBaseline = 'alphabetic';
   return { g, w, h };
 }
 
@@ -343,7 +345,7 @@ function drawTrajectory() {
 function drawCompare() {
   const canvas = $<HTMLCanvasElement>('compare');
   const { g, w, h } = fit(canvas);
-  const pad = { l: 150, r: 64, t: 22, b: 6 };
+  const pad = { l: 150, r: 96, t: 22, b: 6 };
   g.fillStyle = '#9aa4b4';
   g.textBaseline = 'alphabetic';
   g.fillText(T('compare').toUpperCase(), 8, 12);
@@ -364,7 +366,7 @@ function drawCompare() {
     g.fillRect(pad.l, y + rowH * 0.22, Math.max(bw, 1), rowH * 0.56);
     g.textAlign = 'left';
     g.fillStyle = v.payload > 0 ? '#eef1f6' : '#6b7586';
-    g.fillText(v.payload > 0 ? `${t1(v.payload)} t · ${clock(v.time)}` : T('cannot'), pad.l + bw + 6, mid);
+    g.fillText(v.payload > 0 ? `${t1(v.payload)} t · ${Math.floor(v.time / 60)}:${String(Math.round(v.time % 60)).padStart(2, '0')}` : T('cannot'), pad.l + bw + 6, mid);
   });
 }
 
