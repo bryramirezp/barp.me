@@ -26,7 +26,12 @@ export const PRM_TARGET_PERIGEE = 185_200; // 100 nmi (IAC 2023)
 export const FLYBY_ALTITUDE = 130_000; // m above the Moon (Wikipedia)
 export const FLYBY_UTC = new Date(Date.UTC(2022, 10, 21, 12, 57)); // closest approach (Wikipedia)
 
-const MDOT_RL10 = S.RL10_F / (S.RL10_ISP * G0);
+/** An upper-stage engine: vacuum thrust (N) and specific impulse (s). */
+export interface Engine {
+  thrust: number;
+  isp: number;
+}
+export const RL10B2: Engine = { thrust: S.RL10_F, isp: S.RL10_ISP };
 
 export interface Point {
   t: number; // s after liftoff
@@ -60,7 +65,7 @@ function accel(t: number, r: V3, liftoffJd: number): V3 {
   return [g[0] + m[0] + s[0], g[1] + m[1] + s[1], g[2] + m[2] + s[2]];
 }
 
-function coast(t0: number, y0: number[], t1: number, jd0: number, path: Point[], every: number, stop?: (t: number, y: number[]) => boolean) {
+export function coast(t0: number, y0: number[], t1: number, jd0: number, path: Point[], every: number, stop?: (t: number, y: number[]) => boolean) {
   let next = t0 + every;
   const f = (t: number, y: number[]) => {
     const a = accel(t, [y[0], y[1], y[2]], jd0);
@@ -81,7 +86,9 @@ function coast(t0: number, y0: number[], t1: number, jd0: number, path: Point[],
 }
 
 /** Prograde RL10 burn with RK4 until done(y) turns true; interpolates the cutoff inside the last step. */
-function burn(t0: number, y0: number[], jd0: number, path: Point[], done: (y: number[]) => number, pitch = 0) {
+/** Burn until done(y) ≥ 0, or until the mass falls to minMass (propellant exhausted: the result says so). */
+export function burn(t0: number, y0: number[], jd0: number, path: Point[], done: (y: number[]) => number, pitch = 0, engine: Engine = RL10B2, minMass = 0) {
+  const mdot = engine.thrust / (engine.isp * G0);
   const f = (t: number, y: number[]) => {
     const r: V3 = [y[0], y[1], y[2]];
     const v: V3 = [y[3], y[4], y[5]];
@@ -90,15 +97,22 @@ function burn(t0: number, y0: number[], jd0: number, path: Point[], done: (y: nu
     const pv = unit(v);
     const up = unit(r);
     const u = pitch === 0 ? pv : unit([pv[0] * Math.cos(pitch) + up[0] * Math.sin(pitch), pv[1] * Math.cos(pitch) + up[1] * Math.sin(pitch), pv[2] * Math.cos(pitch) + up[2] * Math.sin(pitch)]);
-    const k = S.RL10_F / y[6];
-    return [v[0], v[1], v[2], a[0] + u[0] * k, a[1] + u[1] * k, a[2] + u[2] * k, -MDOT_RL10];
+    const k = engine.thrust / y[6];
+    return [v[0], v[1], v[2], a[0] + u[0] * k, a[1] + u[1] * k, a[2] + u[2] * k, -mdot];
   };
   const dt = 0.5;
   let t = t0;
   let y = y0.slice();
   let d0 = done(y);
+  let exhausted = false;
   for (let i = 0; i < 20000; i++) {
     const yn = rk4(f, t, y, dt);
+    if (yn[6] <= minMass) {
+      exhausted = true;
+      y = yn;
+      t += dt;
+      break;
+    }
     const d1 = done(yn);
     if (d1 >= 0) {
       const k = d0 === d1 ? 1 : Math.min(1, Math.max(0, -d0 / (d1 - d0)));
@@ -112,7 +126,7 @@ function burn(t0: number, y0: number[], jd0: number, path: Point[], done: (y: nu
     if (i % 20 === 0) path.push({ t, r: [y[0], y[1], y[2]], v: [y[3], y[4], y[5]] });
   }
   path.push({ t, r: [y[0], y[1], y[2]], v: [y[3], y[4], y[5]] });
-  return { t, y };
+  return { t, y, exhausted };
 }
 
 export function simulateMission(p: MissionParams, ascent?: AscentResult): UpperResult {

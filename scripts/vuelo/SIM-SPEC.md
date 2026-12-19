@@ -142,6 +142,18 @@ shield surface of 2,503 °C (published ~2,760 °C, −9 %; without radiative hea
 
 ## What-if lab (phase 5)
 
-Payload to the TLI energy Artemis I reached, recomputed for: the real ICPS; a nuclear thermal upper stage
-(NERVA-class: Isp ~850–900 s, heavier dry mass from the reactor and LH2-only tanks, values from the NERVA
-programme reports, **assumption** where not published); no boosters; an RL10C-3 or more RS-25 throttle.
+The core stage takes up to 60.7 t of upper stack to the insertion orbit (what Artemis I flew, with the 10 t residual
+still in the core). For each upper stage, the largest payload that reaches Artemis I's TLI energy is found by
+bisection, flying the same perigee raise and TLI as phase 3 with that stage's engine.
+
+| Stage | Engine | Payload to TLI | Sources |
+|---|---|---|---|
+| ICPS as flown | RL10B-2, 110 kN, 465.5 s | 27.8 t (NASA: > 27 t) | Reference Guide 2022 |
+| Small nuclear stage | SNRE, 73 kN, 875 s, 2.5 t engine (**assumption**) | 33.8 t | Borowski & Sefcik 2015, NTRS 20150021287 |
+| NERVA-class | 334 kN, 825 s, 10.4 t engine (1960s goal) | 25.3 t | NASA 1970, NTRS 19700004945; DTIC AD0731963 |
+| Imaginary ICPS at 875 s | — | 38.8 t | ceiling: the Isp alone |
+
+LH2-only stages fit 17 t of hydrogen in the ICPS envelope; tanks and structure 15 % of that plus 1 t (**assumption**).
+Liftoff thrust-to-weight: 1.44 with the boosters (8.27 Mlbf / 5.74 Mlb, as published); 0.65 on the core alone, which
+cannot lift off. An RS-25 pushes 66 times its weight; a nuclear thermal engine about 3: that is why nuclear engines
+belong in space, not on the pad.
