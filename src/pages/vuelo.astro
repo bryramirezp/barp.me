@@ -1,0 +1,131 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+
+const title = 'Vuelo — Artemis I, simulated with real physics | barp.me';
+const description = 'NASA’s SLS and Orion flown from liftoff to splashdown with Newton’s laws in your browser: boosters, core stage, the upper stage’s burns, five days to the Moon and a skip reentry, each checked against what Artemis I really did. Plus a lab: what if the upper stage were nuclear?';
+const canonical = new URL('/vuelo/', Astro.site);
+const image = new URL('/social-preview.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="barp.me" />
+    <meta property="og:title" content="Vuelo — Artemis I, simulated with real physics" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-i18n="back">barp.me</span></a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">Vuelo</span>
+        <div class="topbar-actions">
+          <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
+          <button id="language" class="ghost" type="button">Español</button>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow accent-text" data-i18n="kicker">Artemis I, simulated</p>
+        <h1 id="title" data-i18n="title">Flying SLS to the Moon, with the physics</h1>
+        <p class="body" data-i18n="intro"></p>
+        <div class="phases" role="group" aria-label="Flight phases">
+          <button type="button" data-phase="ascent" aria-pressed="true" data-i18n="ascent">Liftoff</button>
+          <button type="button" data-phase="orbit" aria-pressed="false" data-i18n="orbit">Orbit</button>
+          <button type="button" data-phase="coast" aria-pressed="false" data-i18n="coast">To the Moon</button>
+          <button type="button" data-phase="entry" aria-pressed="false" data-i18n="entry">Reentry</button>
+          <button type="button" data-phase="lab" aria-pressed="false" data-i18n="lab">What if</button>
+        </div>
+        <p id="lead" class="lead"></p>
+        <table id="compare" class="compare" hidden></table>
+        <div id="lab" class="lab" hidden></div>
+      </section>
+
+      <div class="stage">
+        <canvas id="scene" role="img" aria-label="Earth, the Moon and the simulated trajectory"></canvas>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <p class="legend" aria-hidden="true"><span><i style="background:#ff7a3d"></i>SLS</span><span><i style="background:#ffffff"></i>ICPS</span><span><i style="background:#7fd1ff"></i>Orion</span><span><i style="background:#ff4d4d"></i>Orion · 11-12</span></p>
+      </div>
+
+      <div id="charts" class="charts">
+        <canvas id="chart-a" role="img" aria-label="Chart"></canvas>
+        <canvas id="chart-b" role="img" aria-label="Chart"></canvas>
+      </div>
+
+      <section id="bar" class="bar" hidden>
+        <button id="play" class="go" type="button" data-i18n="play">Play</button>
+        <input id="scrub" class="scrub" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Time" />
+        <div id="readouts" class="readouts"></div>
+      </section>
+    </div>
+
+    <dialog id="about" class="about" aria-labelledby="about-title">
+      <div class="about-head">
+        <h2 id="about-title" data-i18n="about">How it works</h2>
+        <button id="about-close" class="ghost" type="button" data-i18n="close">Close</button>
+      </div>
+
+      <div data-lang="en">
+        <p>Vuelo flies Artemis I, the uncrewed test flight of NASA’s Space Launch System and Orion (16 November to 11 December 2022), with engineering-level physics run in your browser in about a second. Nothing is animated by hand: positions come from integrating Newton’s second law with the forces below, starting from the published masses and thrusts, and every phase is checked against what NASA reported from the flight. Simulation and flight sit side by side in each table; flight events are the dashed lines on the charts.</p>
+        <h3>1 · The equations</h3>
+        <p class="eq">d²r/dt² = −μr/|r|³ (1 + J2 terms) + a<sub>Moon</sub> + a<sub>Sun</sub> + (T − D) / m · direction,   dm/dt = −T / (I<sub>sp</sub> g₀)</p>
+        <p>Earth’s gravity includes its flattening (J2); the Moon and the Sun pull as third bodies, at positions from analytic series (Montenbruck & Gill, after Brown’s lunar theory). Thrust drops with outside pressure (vacuum thrust minus nozzle exit area × air pressure). Drag uses the air relative to the turning Earth, from the U.S. Standard Atmosphere 1976 up to 86 km and an exponential table above. Powered flight is integrated with fourth-order Runge–Kutta; the five-day coast with an adaptive Dormand–Prince method.</p>
+        <h3>2 · Liftoff to orbit</h3>
+        <p>The boosters’ thrust curve is scaled so its area is exactly their propellant’s total impulse; they burn out and separate at T+2:12 as flown. The four RS-25s throttle back near the end to hold 3.25 g, the peak NASA reported. Guidance (not published) is a vertical rise, a pitch-over, a gravity turn and then linear-tangent steering; its three numbers are <em>solved</em> so the core cuts off on the 1,806 × 29.6 km insertion orbit, with 10 t of propellant left, at the point from which the apogee comes when Artemis I raised its perigee. Result: cutoff at T+8:06 (flight 8:03) at 7,780 m/s (7,797).</p>
+        <h3>3 · To the Moon</h3>
+        <p>The upper stage raises its perigee at apogee (22.8 s against 22 s flown) and burns prograde for the translunar injection (19.3 min; NASA papers say 18 and 20 min). The launch azimuth (65°) and the injection’s energy are solved so Orion passes 130 km above the Moon at 12:57 UTC on 21 November, as it did. <strong>Discrepancy:</strong> to manage that, the model’s injection must start 3 min 12 s before the published time. With a purely prograde burn at the published time the departure points 12° east of where the Moon will be, and the encounter slips a day; the real burn is guided and the insertion geometry is only published as apogee, perigee and speed. Orion’s own small correction burns are not simulated.</p>
+        <h3>4 · Reentry</h3>
+        <p>On 11 December the crew module meets the air at 121.9 km and 10.99 km/s. It flies on its lift (lift-to-drag 0.27, assumed) and steers by rolling: the bank angle of the first dive is solved so the drogues open at 17:36 UTC. It dips to 58 km, skips up to 95 km and comes down again. Heating at the shield’s centre adds Sutton–Graves convection and Tauber–Sutton radiation from the glowing shock layer, which alone lifts the surface from about 1,950 to 2,500 °C (NASA: about 2,760 °C). Under the three mains it splashes down at 7.9 m/s (17 mph = 7.6) at 17:40:35 (17:40:13).</p>
+        <h3>5 · The lab</h3>
+        <p>Each upper stage flies the same perigee raise and injection inside the 60.7 t the core stage carried on Artemis I, and a bisection finds the heaviest payload that still reaches the injection energy. With the real ICPS it gives 27.8 t; NASA quotes more than 27 t. A small nuclear thermal stage (875 s) adds about a fifth; a NERVA-class one, with a 10 t reactor, delivers less than the ICPS despite twice the specific impulse.</p>
+        <h3>6 · What is assumed</h3>
+        <ul>
+          <li>The boosters’ thrust-curve shape, the drag curve, the guidance law, the 10 t residual and the 3.25 g throttle limit.</li>
+          <li>Orion’s lift-to-drag, drag coefficient, nose radius, entry angle (−5.8°), parachute deployment altitudes and the splashdown point near Guadalupe Island.</li>
+          <li>The small nuclear engine’s mass (2.5 t) and the hydrogen tanks of the nuclear stages.</li>
+        </ul>
+        <p class="sources">Sources: NASA SLS Reference Guides 2022 and 2025; NASA, “Space Launch System: Artemis I Results and the Path Forward”, SciTech 2024 (NTRS 20230017105); Eckman et al., “Trajectory Operations of the Artemis I Mission”, AAS 23-363 (NTRS 20230010480); Artemis I IAC 2023 paper (NTRS 20230012789); NASA, Orion by the Numbers and Orion fun facts; Borowski & Sefcik 2015 (NTRS 20150021287); NASA 1970 NERVA report (NTRS 19700004945); U.S. Standard Atmosphere 1976; Vallado, Fundamentals of Astrodynamics; Montenbruck & Gill, Satellite Orbits; Meeus, Astronomical Algorithms; Sutton & Graves 1971; Tauber & Sutton 1991. Event times from the Artemis I timeline on Wikipedia.</p>
+      </div>
+
+      <div data-lang="es" hidden>
+        <p>Vuelo vuela Artemis I, el vuelo de prueba sin tripulación del Space Launch System y Orion de la NASA (16 de noviembre al 11 de diciembre de 2022), con física de ingeniería calculada en tu navegador en cerca de un segundo. Nada está animado a mano: las posiciones salen de integrar la segunda ley de Newton con las fuerzas de abajo, partiendo de las masas y los empujes publicados, y cada fase se compara con lo que la NASA informó del vuelo. Simulación y vuelo van lado a lado en cada tabla; los eventos del vuelo son las líneas punteadas de los gráficos.</p>
+        <h3>1 · Las ecuaciones</h3>
+        <p class="eq">d²r/dt² = −μr/|r|³ (1 + términos J2) + a<sub>Luna</sub> + a<sub>Sol</sub> + (T − D) / m · dirección,   dm/dt = −T / (I<sub>sp</sub> g₀)</p>
+        <p>La gravedad de la Tierra incluye su achatamiento (J2); la Luna y el Sol tiran como terceros cuerpos, en posiciones de series analíticas (Montenbruck y Gill, según la teoría lunar de Brown). El empuje baja con la presión exterior (empuje en vacío menos el área de salida de la tobera × la presión del aire). La resistencia usa el aire relativo a la Tierra que gira, de la Atmósfera Estándar de EE. UU. de 1976 hasta 86 km y una tabla exponencial por encima. El vuelo propulsado se integra con Runge–Kutta de cuarto orden; los cinco días de planeo, con el método adaptativo de Dormand–Prince.</p>
+        <h3>2 · Del despegue a la órbita</h3>
+        <p>La curva de empuje de los propulsores se escala para que su área sea exactamente el impulso total de su propelente; se apagan y se sueltan a los T+2:12, como en el vuelo. Los cuatro RS-25 bajan la potencia al final para mantener 3,25 g, el máximo que informó la NASA. El guiado (no publicado) es un ascenso vertical, un giro inicial, un giro gravitacional y luego guiado de tangente lineal; sus tres números se <em>resuelven</em> para que la etapa central se apague en la órbita de inserción de 1806 × 29,6 km, con 10 t de propelente sobrante, en el punto desde el que el apogeo llega cuando Artemis I elevó su perigeo. Resultado: apagado a los T+8:06 (vuelo 8:03) a 7780 m/s (7797).</p>
+        <h3>3 · Hacia la Luna</h3>
+        <p>La etapa superior eleva su perigeo en el apogeo (22,8 s frente a 22 s en el vuelo) y enciende en dirección de la velocidad para la inyección translunar (19,3 min; los papers de la NASA dicen 18 y 20 min). El azimut de lanzamiento (65°) y la energía de la inyección se resuelven para que Orion pase a 130 km sobre la Luna a las 12:57 UTC del 21 de noviembre, como pasó. <strong>Discrepancia:</strong> para lograrlo, la inyección del modelo tiene que empezar 3 min 12 s antes de la hora publicada. Con un encendido puramente en la dirección de la velocidad a la hora publicada, la salida apunta 12° al este de donde estará la Luna y el encuentro se atrasa un día; el encendido real es guiado y la geometría de la inserción solo se publica como apogeo, perigeo y velocidad. Las pequeñas correcciones de Orion no se simulan.</p>
+        <h3>4 · Reentrada</h3>
+        <p>El 11 de diciembre el módulo de tripulación entra al aire a 121,9 km y 10,99 km/s. Vuela con su sustentación (relación sustentación/resistencia 0,27, supuesta) y se dirige girando sobre sí mismo: el ángulo de alabeo de la primera inmersión se resuelve para que los paracaídas de frenado se abran a las 17:36 UTC. Baja a 58 km, rebota hasta 95 km y vuelve a bajar. El calor en el centro del escudo suma la convección de Sutton–Graves y la radiación de la capa de choque incandescente según Tauber–Sutton, que por sí sola sube la superficie de unos 1950 a 2500 °C (NASA: unos 2760 °C). Bajo los tres principales amariza a 7,9 m/s (17 mph = 7,6) a las 17:40:35 (17:40:13).</p>
+        <h3>5 · El laboratorio</h3>
+        <p>Cada etapa superior vuela la misma elevación del perigeo y la misma inyección dentro de las 60,7 t que la etapa central llevó en Artemis I, y una bisección busca la carga más pesada que aún llega a la energía de la inyección. Con la ICPS real da 27,8 t; la NASA da más de 27 t. Una etapa nuclear térmica pequeña (875 s) suma cerca de un quinto; una tipo NERVA, con un reactor de 10 t, entrega menos que la ICPS pese a tener el doble de impulso específico.</p>
+        <h3>6 · Lo que se supone</h3>
+        <ul>
+          <li>La forma de la curva de empuje de los propulsores, la curva de resistencia, la ley de guiado, el sobrante de 10 t y el límite de 3,25 g.</li>
+          <li>La sustentación/resistencia de Orion, su coeficiente de resistencia, su radio de nariz, el ángulo de entrada (−5,8°), las altitudes de despliegue de paracaídas y el punto de amerizaje cerca de isla Guadalupe.</li>
+          <li>La masa del motor nuclear pequeño (2,5 t) y los tanques de hidrógeno de las etapas nucleares.</li>
+        </ul>
+        <p class="sources">Fuentes: Guías de referencia del SLS de la NASA 2022 y 2025; NASA, “Space Launch System: Artemis I Results and the Path Forward”, SciTech 2024 (NTRS 20230017105); Eckman et al., “Trajectory Operations of the Artemis I Mission”, AAS 23-363 (NTRS 20230010480); paper de Artemis I en el IAC 2023 (NTRS 20230012789); NASA, Orion by the Numbers y Orion fun facts; Borowski y Sefcik 2015 (NTRS 20150021287); informe NERVA de la NASA de 1970 (NTRS 19700004945); Atmósfera Estándar de EE. UU. 1976; Vallado, Fundamentals of Astrodynamics; Montenbruck y Gill, Satellite Orbits; Meeus, Astronomical Algorithms; Sutton y Graves 1971; Tauber y Sutton 1991. Horas de los eventos de la cronología de Artemis I en Wikipedia.</p>
+      </div>
+    </dialog>
+
+    <script>
+      import '../vuelo/vuelo.css';
+      import '../vuelo/app.ts';
+    </script>
+  </body>
+</html>

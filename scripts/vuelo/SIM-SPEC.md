@@ -157,3 +157,11 @@ LH2-only stages fit 17 t of hydrogen in the ICPS envelope; tanks and structure 1
 Liftoff thrust-to-weight: 1.44 with the boosters (8.27 Mlbf / 5.74 Mlb, as published); 0.65 on the core alone, which
 cannot lift off. An RS-25 pushes 66 times its weight; a nuclear thermal engine about 3: that is why nuclear engines
 belong in space, not on the pad.
+
+## Flight page (phase 6)
+
+`/vuelo/` runs the whole flight in a Web Worker (`src/vuelo/worker.ts`, about a second) with the stored solutions
+(`DEFAULT_MISSION`, `DEFAULT_ENTRY`), so the page shows exactly what the tests check. Five views: liftoff, orbit, to
+the Moon, reentry and the lab. The 3D scene (`scene.ts`) turns the Earth with sidereal time, lights it from the Sun's
+position at that moment and places the Moon from the same ephemeris; charts (`charts.ts`) mark simulated events as
+solid lines and the flight's as dashed ones. Every phase has its "simulation vs Artemis I" table. English and Spanish.
