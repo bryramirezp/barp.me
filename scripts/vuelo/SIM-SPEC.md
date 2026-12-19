@@ -119,7 +119,19 @@ the coast passes 130 km above the Moon at 12:57 UTC on 21 November; the azimuth 
 | Heat shield diameter | 5.0 m | NASA |
 | Hypersonic Cd, L/D | ~1.3 and ~0.27 | **assumption** (Apollo-like capsule) |
 | Nose radius for heating | ~6 m | **assumption** |
-| Stagnation heating | Sutton–Graves, k = 1.7415e-4 (SI) | Sutton & Graves 1971 |
+| Stagnation heating | Sutton–Graves convective, k = 1.7415e-4 (SI), plus Tauber–Sutton radiative | Sutton & Graves 1971; Tauber & Sutton, J. Spacecraft Rockets 28(1), 1991 |
+| Entry flight path angle | −5.8° | **assumption** (typical lunar return) |
+| Parachutes | 2 drogues 23 ft, 3 mains 116 ft; 17 mph at splashdown; ~325 mph before the parachutes | NASA, Orion fun facts |
+| Drogue / main deployment | 7.6 km / 1.5 km | **assumption**; the main altitude fitted to the flown ~4 min from drogues to splashdown |
+| Splashdown site | 29.0° N, 118.3° W (near Guadalupe Island) | **assumption**: Wikipedia names the area, no coordinates |
+
+## Phase 4 result
+
+Bank angle of the first dive (71.0°) and the entry interface's position (13.9° N, 171.5° W; heading 57.9° assumed) are
+solved so the drogues open at 17:36 UTC and Orion lands at the site. Out of the physics: the capsule dips to 58.4 km,
+skips back up to 94.5 km, peaks at 4.83 g, sees 286 W/cm² at the stagnation point (convective + radiative) for a
+shield surface of 2,503 °C (published ~2,760 °C, −9 %; without radiative heating it would be 1,944 °C), slows to
+118 m/s before the drogues (published ~145 m/s) and splashes down at 17:40:35 (flight 17:40:13) at 7.9 m/s (17 mph).
 
 ## Exact cases (phase 1)
 
