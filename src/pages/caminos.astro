@@ -1,0 +1,134 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+
+const title = 'Caminos — How many random paths make an answer? | barp.me';
+const description = 'The Feynman–Kac formula, run in your browser: send random walks from any point and watch their average close in on the exact solution of the heat equation, a potential problem and a Black–Scholes option price, with the error shrinking as 1/√N.';
+const canonical = new URL('/caminos/', Astro.site);
+const image = new URL('/social-preview.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="barp.me" />
+    <meta property="og:title" content="Caminos — How many random paths make an answer?" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-i18n="back">barp.me</span></a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">Caminos</span>
+        <div class="topbar-actions">
+          <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
+          <button id="language" class="ghost" type="button">Español</button>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="question">
+        <p class="eyebrow accent-text" data-i18n="kicker">The Feynman–Kac formula</p>
+        <h1 id="question" data-i18n="question">How many random paths make an answer?</h1>
+        <div class="scenes" role="group" aria-label="Scenes">
+          <button type="button" data-scene="heat" aria-pressed="true" data-i18n="sceneHeat">Heat</button>
+          <button type="button" data-scene="potential" aria-pressed="false" data-i18n="scenePotential">A potential</button>
+          <button type="button" data-scene="option" aria-pressed="false" data-i18n="sceneOption">Wall Street</button>
+        </div>
+        <p id="instruction" class="instruction"></p>
+        <ol id="steps" class="steps"></ol>
+        <div id="equation" class="equation" aria-label="Equation"></div>
+        <p class="eq-note" data-i18n="equationNote">Feynman–Kac says the average of the paths is the exact solution of this equation.</p>
+        <label id="sigma-wrap" class="slider" hidden>
+          <span data-i18n="sigma">How much it moves (σ)</span>
+          <input id="sigma" type="range" min="0.1" max="0.6" step="0.01" value="0.25" />
+          <span id="sigma-value" class="mono">25%</span>
+        </label>
+      </section>
+
+      <div id="stage" class="stage">
+        <canvas id="plot" tabindex="0" role="img" aria-label="Simulation"></canvas>
+        <p id="idle" class="idle"></p>
+      </div>
+
+      <section id="bar" class="bar" aria-label="Result" data-phase="idle">
+        <div class="stat"><span class="eyebrow" data-i18n="paths">Paths</span><span id="n" class="mono big">0</span></div>
+        <div class="stat"><span class="eyebrow" data-i18n="average">Average of the paths</span><span id="est" class="mono big">—</span><span id="ci" class="mono small"></span></div>
+        <div class="stat"><span id="exact-label" class="eyebrow">Exact</span><span id="exact" class="mono big">—</span></div>
+        <div class="stat"><span class="eyebrow" data-i18n="error">Error</span><span id="err" class="mono big">—</span></div>
+        <figure class="conv">
+          <canvas id="conv" aria-hidden="true"></canvas>
+          <figcaption class="eyebrow" data-i18n="convCaption">Error against paths · the dashed line is 1/√N</figcaption>
+        </figure>
+        <button id="toggle" class="toggle" type="button" hidden>Pause</button>
+      </section>
+    </div>
+
+    <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+    <dialog id="about" class="about" aria-labelledby="about-title">
+      <div class="about-head">
+        <h2 id="about-title" data-i18n="about">How it works</h2>
+        <button id="about-close" class="ghost" type="button" data-i18n="close">Close</button>
+      </div>
+
+      <div data-lang="en">
+        <p>Some equations are hard to solve on a grid but easy to answer one point at a time: let many random walkers loose and average what they find. The Feynman–Kac formula says exactly when, and what to average. Every number on this page is computed in your browser while you watch.</p>
+        <h3>1 · Feynman’s idea</h3>
+        <p>In 1948 Richard Feynman reformulated quantum mechanics as a sum over histories: the amplitude for a particle to go from A to B adds up a contribution e<sup>iS/ħ</sup> from every possible path between them, where S is the path’s action. It works beautifully, but those oscillating weights do not define a measure over paths, so mathematicians could not make the “sum over every path” rigorous.</p>
+        <h3>2 · Kac’s version</h3>
+        <p>Mark Kac, who heard Feynman explain the idea at Cornell, noticed that in imaginary time the oscillating weight becomes a decaying one, e<sup>−∫V</sup>, and the sum over paths becomes an average over Brownian motion, for which Norbert Wiener had built a rigorous measure. His 1949 result: the solution of</p>
+        <p class="eq">∂u/∂t = ½ ∂²u/∂x² − V(x) u,  u(x, 0) = ψ(x)</p>
+        <p>is the average, over Brownian paths W started at x, of</p>
+        <p class="eq">u(x, t) = E[ exp(−∫₀ᵗ V(x + W<sub>s</sub>) ds) · ψ(x + W<sub>t</sub>) ]</p>
+        <p>Walk randomly for a time t, read the starting value where you land, and discount it by how much potential you crossed on the way.</p>
+        <h3>3 · The three scenes</h3>
+        <p><strong>Heat</strong> has no potential (V = 0): u is how heat spreads from the starting temperature you draw. Paths are x + W<sub>t</sub>, drawn in 120 steps of Gaussian increments; the ones not drawn are sampled in one exact step. The exact value is the heat-kernel integral over the cells you drew, Σ ψ<sub>j</sub> [Φ((b<sub>j</sub> − x)/√t) − Φ((a<sub>j</sub> − x)/√t)].</p>
+        <p><strong>A potential</strong> adds V(x) = 3 exp(−(x − 0.5)² / (2 · 0.3²)), a band that removes heat. Each path takes 300 Gaussian steps and integrates V along the way with the trapezoidal rule. The reference is an explicit finite-difference solution of the same equation on [−7, 7] with Δx = 0.02 and Δt = 0.4 Δx². The faint colour behind both scenes is that finite-difference solution over the whole plane.</p>
+        <p><strong>Wall Street</strong> prices a European call option: the right to buy a stock in one year at the strike K. By Feynman–Kac, the solution of the Black–Scholes equation is the discounted average payoff over paths of dS = rS dt + σS dW, with the risk-free rate r = 5 % and the stock at $100 today. The reference is the Black–Scholes formula, C = S Φ(d₁) − K e<sup>−rT</sup> Φ(d₂). It is the same mathematics: the discount e<sup>−rT</sup> is the potential V = r.</p>
+        <h3>4 · Why the error falls as 1/√N</h3>
+        <p>The average of N independent samples has a standard deviation of s/√N, where s is the spread of one sample: a hundred times more paths make the error ten times smaller. The ± beside the average is a 95 % interval, 1.96 s/√N. In the small chart, the orange line is the actual error and the dashed line is s/√N. That rate does not depend on the number of dimensions, which is why Monte Carlo is used for problems with many variables, such as options on many assets, where a grid would be impossible.</p>
+        <h3>5 · What it leaves out</h3>
+        <p>Everything is one-dimensional. The potential scene integrates V over 300 time steps, a small bias that a fine enough reference would show; the finite-difference reference has its own error, around 10<sup>−4</sup>. Black–Scholes assumes constant volatility, a constant interest rate and prices that follow a lognormal random walk; real markets do not. <strong>This is a picture of the mathematics, not financial advice.</strong> Random numbers come from the mulberry32 generator, turned into Gaussian samples with the Box–Muller transform.</p>
+        <p class="sources">References: R. P. Feynman, “Space-time approach to non-relativistic quantum mechanics”, Reviews of Modern Physics 20 (1948). M. Kac, “On distributions of certain Wiener functionals”, Transactions of the American Mathematical Society 65 (1949). F. Black and M. Scholes, “The pricing of options and corporate liabilities”, Journal of Political Economy 81 (1973).</p>
+      </div>
+
+      <div data-lang="es" hidden>
+        <p>Algunas ecuaciones son difíciles de resolver en una grilla, pero fáciles de responder punto por punto: suelta muchos caminantes al azar y promedia lo que encuentran. La fórmula de Feynman–Kac dice exactamente cuándo y qué promediar. Todos los números de esta página se calculan en tu navegador mientras miras.</p>
+        <h3>1 · La idea de Feynman</h3>
+        <p>En 1948 Richard Feynman reformuló la mecánica cuántica como una suma sobre historias: la amplitud de que una partícula vaya de A a B suma una contribución e<sup>iS/ħ</sup> de cada camino posible entre ellos, donde S es la acción del camino. Funciona de maravilla, pero esos pesos que oscilan no definen una medida sobre los caminos, así que los matemáticos no podían hacer rigurosa la “suma sobre todos los caminos”.</p>
+        <h3>2 · La versión de Kac</h3>
+        <p>Mark Kac, que escuchó a Feynman explicar la idea en Cornell, notó que en tiempo imaginario el peso que oscila se vuelve uno que decae, e<sup>−∫V</sup>, y la suma sobre caminos se vuelve un promedio sobre el movimiento browniano, para el cual Norbert Wiener había construido una medida rigurosa. Su resultado de 1949: la solución de</p>
+        <p class="eq">∂u/∂t = ½ ∂²u/∂x² − V(x) u,  u(x, 0) = ψ(x)</p>
+        <p>es el promedio, sobre caminos brownianos W que parten en x, de</p>
+        <p class="eq">u(x, t) = E[ exp(−∫₀ᵗ V(x + W<sub>s</sub>) ds) · ψ(x + W<sub>t</sub>) ]</p>
+        <p>Camina al azar durante un tiempo t, lee el valor inicial donde caes y descuéntalo según cuánto potencial cruzaste en el camino.</p>
+        <h3>3 · Las tres escenas</h3>
+        <p><strong>Calor</strong> no tiene potencial (V = 0): u es cómo se reparte el calor desde la temperatura inicial que dibujas. Los caminos son x + W<sub>t</sub>, dibujados en 120 pasos de incrementos gaussianos; los que no se dibujan se muestrean en un solo paso exacto. El valor exacto es la integral del núcleo del calor sobre las celdas que dibujaste, Σ ψ<sub>j</sub> [Φ((b<sub>j</sub> − x)/√t) − Φ((a<sub>j</sub> − x)/√t)].</p>
+        <p><strong>Un potencial</strong> agrega V(x) = 3 exp(−(x − 0,5)² / (2 · 0,3²)), una banda que quita calor. Cada camino da 300 pasos gaussianos e integra V en el trayecto con la regla del trapecio. La referencia es una solución por diferencias finitas explícitas de la misma ecuación en [−7, 7], con Δx = 0,02 y Δt = 0,4 Δx². El color tenue detrás de ambas escenas es esa solución por diferencias finitas en todo el plano.</p>
+        <p><strong>Wall Street</strong> valoriza una opción de compra europea: el derecho a comprar una acción en un año al precio de ejercicio (strike) K. Por Feynman–Kac, la solución de la ecuación de Black–Scholes es el pago promedio descontado sobre caminos de dS = rS dt + σS dW, con la tasa libre de riesgo r = 5 % y la acción a $100 hoy. La referencia es la fórmula de Black–Scholes, C = S Φ(d₁) − K e<sup>−rT</sup> Φ(d₂). Es la misma matemática: el descuento e<sup>−rT</sup> es el potencial V = r.</p>
+        <h3>4 · Por qué el error baja como 1/√N</h3>
+        <p>El promedio de N muestras independientes tiene una desviación estándar de s/√N, donde s es la dispersión de una muestra: cien veces más caminos dan un error diez veces menor. El ± junto al promedio es un intervalo del 95 %, 1,96 s/√N. En el gráfico pequeño, la línea naranja es el error real y la punteada es s/√N. Esa tasa no depende del número de dimensiones, y por eso Monte Carlo se usa en problemas con muchas variables, como opciones sobre muchos activos, donde una grilla sería imposible.</p>
+        <h3>5 · Lo que deja fuera</h3>
+        <p>Todo es unidimensional. La escena del potencial integra V en 300 pasos de tiempo, un sesgo pequeño que una referencia suficientemente fina mostraría; la referencia por diferencias finitas tiene su propio error, cerca de 10<sup>−4</sup>. Black–Scholes supone volatilidad constante, tasa de interés constante y precios que siguen una caminata aleatoria lognormal; los mercados reales no. <strong>Esto es una imagen de la matemática, no asesoría financiera.</strong> Los números aleatorios salen del generador mulberry32, convertidos en muestras gaussianas con la transformación de Box–Muller.</p>
+        <p class="sources">Referencias: R. P. Feynman, “Space-time approach to non-relativistic quantum mechanics”, Reviews of Modern Physics 20 (1948). M. Kac, “On distributions of certain Wiener functionals”, Transactions of the American Mathematical Society 65 (1949). F. Black y M. Scholes, “The pricing of options and corporate liabilities”, Journal of Political Economy 81 (1973).</p>
+      </div>
+    </dialog>
+
+    <script>
+      import '../caminos/caminos.css';
+      import '../caminos/app.ts';
+    </script>
+  </body>
+</html>
