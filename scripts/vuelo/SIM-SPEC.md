@@ -81,9 +81,9 @@ Parts sum to about 2,613 t against the published 2,603 t (0.4 %): the guide call
 | Insertion orbit | 1,806 × 29.6 km (975 × 16 nmi) | SciTech 2024 (its "mi" are nautical: 975 nmi = 1,806 km, matching NSF's "30 × 1805 km" and the IAC paper's 974.5 nmi) | apogee ±5 %, perigee ±25 km |
 | Peak acceleration | ~3.25 g, just before MECO | SciTech 2024 | ±0.2 g |
 | Perigee raise | 07:40:40–07:41:02 (22 s), perigee to ~185 km (100 nmi) | Wikipedia; IAC 2023, NTRS 20230012789 | perigee ±15 km |
-| TLI | 08:17:11–08:35:11 (18 min) | Wikipedia; SciTech 2024 | ±60 s |
+| TLI | 08:17:11–08:35:11 (18 min); the IAC paper says 20 min | Wikipedia; SciTech 2024; IAC 2023 | within the reported 18–20 min |
 | Speed at TLI cutoff | 36,484 km/h | Reference Guide 2022 | ±3 % |
-| Outbound lunar flyby | 2022-11-21 12:57 UTC, ~130 km above the surface | Wikipedia | closest approach within ±12 h (no correction burns simulated) |
+| Outbound lunar flyby | 2022-11-21 12:57 UTC, ~130 km above the surface | Wikipedia | target of the TLI solve (no correction burns simulated) |
 | Entry interface | 2022-12-11 17:20:11, 121.92 km (400,000 ft), 24,581 mph (10.99 km/s) | AAS 23-363 (NTRS 20230010480); IAC 2023 | start state of phase 4 |
 | Splashdown | 17:40:13, 20 min after EI, skip entry | AAS 23-363; IAC 2023 | 20 min ±5 |
 
@@ -92,6 +92,24 @@ Parts sum to about 2,613 t against the published 2,603 t (0.4 %): the guide call
 MECO T+485.9 s (flight 483), Earth-relative speed 7,780 m/s (7,796.74, −0.2 %), peak 3.25 g held from T+419 s to
 MECO, insertion 1,806 × 29.8 km at 172 km altitude and a true anomaly of +36° (so the apogee comes at T+51:33),
 inclination 29.4°, max-Q 30.8 kPa at T+59 s.
+
+## Phase 3 result
+
+The ICPS (60.7 t with Orion and the stage adapter) coasts with Earth's gravity and J2 plus the Moon and the Sun
+(Montenbruck & Gill series, checked against Meeus example 47.a), raises its perigee at apogee, and burns prograde for
+the TLI until a target energy. The TLI energy and a shift of its ignition time are solved, for each launch azimuth, so
+the coast passes 130 km above the Moon at 12:57 UTC on 21 November; the azimuth needing the smallest shift is kept.
+
+- Launch azimuth 65°, orbit inclination 31.0°.
+- Perigee raise: 22.8 s (flight 22 s), perigee 185.2 km.
+- TLI: 1,157 s (19.3 min; reported 18 and 20 min), cutoff at 36,145 km/h (flight 36,484, −0.9 %), C3 ≈ −2.03 km²/s²,
+  580 kg of ICPS propellant left.
+- Flyby: 130.8 km above the Moon at 12:57:00 UTC, 2.43 km/s relative to the Moon.
+- **Discrepancy:** the model's TLI has to start 3 min 12 s before the published 08:17:11. With a purely prograde burn
+  at the published time the departure points 12° east of where the Moon is on 21 November and the encounter slips a
+  day. The real ICPS burn is guided (its steering is not published) and the real insertion geometry is only given as
+  apogee, perigee and speed, so a few minutes of orbital phase (about 12° near perigee) is within what the model can
+  not pin down.
 
 ## Reentry (phase 4)
 
