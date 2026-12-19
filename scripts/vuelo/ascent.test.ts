@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { solveAscent } from '../../src/vuelo/ascent.ts';
+import { timeToApogee } from '../../src/vuelo/frames.ts';
 import * as S from '../../src/vuelo/sls.ts';
 
 const { result: r, converged } = solveAscent();
@@ -41,4 +42,9 @@ test('peak acceleration within ±0.2 g of 3.25 g, just before MECO', () => {
 
 test('the propellant closes: the core reaches orbit with its residual still in the tanks', () => {
   assert.ok(m.coreProp > 0, `${m.coreProp}`);
+});
+
+test('MECO comes just after perigee, so the apogee falls at the perigee raise burn (T+51:22 to 51:44)', () => {
+  const apo = m.t + timeToApogee(m.r, m.v);
+  assert.ok(apo > 3082 && apo < 3104, `apogee at ${apo} s`);
 });

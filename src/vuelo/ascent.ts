@@ -15,7 +15,8 @@ import { G0, DEG } from './consts.ts';
 import { atmosphere } from './atmosphere.ts';
 import { earthGravity } from './gravity.ts';
 import { rk4 } from './integrate.ts';
-import { altitude, ecef, ecefToEci, earthSpin, elements, gmst, julian, relativeVelocity, flightPathAngle } from './frames.ts';
+import { altitude, ecef, ecefToEci, earthSpin, elements, gmst, julian, relativeVelocity, flightPathAngle, timeToApogee } from './frames.ts';
+import { newton } from './solve.ts';
 import { add, addScaled, cross, dot, norm, scale, unit, type V3 } from './vec.ts';
 import * as S from './sls.ts';
 
@@ -30,20 +31,22 @@ export interface AscentParams {
   targetApogee: number; // m
   targetPerigee: number; // m
   reserve: number; // kg of core propellant left at MECO
+  targetApogeeTime: number; // s after liftoff
   liftoff: Date;
 }
 
 export const DEFAULT_ASCENT: AscentParams = {
   azimuth: 90,
   tVertical: 8,
-  kick: 3.2, // ASSUMPTION, calibrated
+  kick: 3.335, // solved with A and B
   kickDuration: 10,
-  A: 0.6826, // solved by solveAscent for the defaults below
-  B: 0.0026116,
+  A: 0.3175, // solved by solveAscent (ascending-insertion branch)
+  B: 0.0002289,
   gLimit: 3.25, // ASSUMPTION: from the reported ~3.25 g peak
   targetApogee: 1_806_000, // 975 nmi
   targetPerigee: 29_600, // 16 nmi
   reserve: 10_000, // ASSUMPTION: unusable residuals plus margin; sets the mass, hence the g, at MECO
+  targetApogeeTime: 3093, // T+51:33, middle of the perigee raise burn (07:40:40-07:41:02), done at apogee
   liftoff: S.LIFTOFF_UTC,
 };
 
@@ -230,40 +233,23 @@ export function simulateAscent(p: AscentParams, opts: { dt?: number; record?: bo
 }
 
 /**
- * Solve the linear-tangent coefficients so MECO lands on the target perigee with the set propellant reserve
- * (the apogee is the cutoff condition). Damped Newton iteration with finite differences.
+ * Solve the guidance so MECO lands on the insertion orbit's perigee (the apogee is the cutoff condition), with the
+ * set propellant reserve, and at the point of the orbit from which the apogee comes at the time Artemis I raised its
+ * perigee there (T+51:33). Unknowns: the linear-tangent coefficients A and B and the pitch-over angle.
  */
-export function solveAscent(p0: AscentParams = DEFAULT_ASCENT, iterations = 25): { params: AscentParams; result: AscentResult; converged: boolean } {
-  let p = { ...p0 };
-  const residual = (q: AscentParams): [number, number, AscentResult] => {
+export function solveAscent(p0: AscentParams = DEFAULT_ASCENT, iterations = 30): { params: AscentParams; result: AscentResult; converged: boolean } {
+  const withX = (x: number[]): AscentParams => ({ ...p0, A: x[0], B: x[1], kick: x[2] });
+  const residual = (x: number[]) => {
+    const q = withX(x);
     const res = simulateAscent(q, { record: false, dt: 0.2 });
     if (!res.meco) {
       const el = elements(res.final.r, res.final.v);
-      return [el.perigee / 1000 - q.targetPerigee / 1000, (el.apogee - q.targetApogee) / 1000, res];
+      return [(el.perigee - q.targetPerigee) / 1000, (el.apogee - q.targetApogee) / 1000, 100];
     }
-    return [(res.meco.perigee - q.targetPerigee) / 1000, (res.meco.coreProp - q.reserve) / 1000, res];
+    const apoT = res.meco.t + timeToApogee(res.meco.r, res.meco.v);
+    return [(res.meco.perigee - q.targetPerigee) / 1000, (res.meco.coreProp - q.reserve) / 1000, (apoT - q.targetApogeeTime) / 10];
   };
-  let converged = false;
-  for (let i = 0; i < iterations; i++) {
-    const [f1, f2] = residual(p);
-    if (Math.abs(f1) < 0.5 && Math.abs(f2) < 0.05) {
-      converged = true;
-      break;
-    }
-    const dA = 0.002, dB = 0.00001;
-    const [a1, a2] = residual({ ...p, A: p.A + dA });
-    const [b1, b2] = residual({ ...p, B: p.B + dB });
-    const J = [[(a1 - f1) / dA, (b1 - f1) / dB], [(a2 - f2) / dA, (b2 - f2) / dB]];
-    const det = J[0][0] * J[1][1] - J[0][1] * J[1][0];
-    if (!Number.isFinite(det) || Math.abs(det) < 1e-12) break;
-    let sA = (-f1 * J[1][1] + f2 * J[0][1]) / det;
-    let sB = (-f2 * J[0][0] + f1 * J[1][0]) / det;
-    const lim = 0.3;
-    const big = Math.max(Math.abs(sA) / lim, Math.abs(sB) / (lim / 100), 1);
-    sA /= big;
-    sB /= big;
-    p = { ...p, A: p.A + sA, B: p.B + sB };
-  }
-  return { params: p, result: simulateAscent(p), converged };
+  const sol = newton(residual, [p0.A, p0.B, p0.kick], { steps: [0.002, 0.00001, 0.02], maxStep: [0.3, 0.003, 1], tol: [0.5, 0.05, 1], iterations });
+  const params = withX(sol.x);
+  return { params, result: simulateAscent(params), converged: sol.converged };
 }
-

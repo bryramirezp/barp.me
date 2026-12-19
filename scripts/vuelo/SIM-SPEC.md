@@ -64,8 +64,9 @@ TypeScript run directly). Page: `src/pages/vuelo.astro`.
 | Orion after TLI | 26,536 kg | NASA, Orion by the Numbers |
 | Drag coefficient vs Mach | Saturn-V-like curve, peak near Mach 1.2 | **assumption**, calibrated |
 | Reference area | core + two boosters, 77 m² | from the diameters above |
-| Acceleration limit | RS-25s throttle back so the stack stays near 3.25 g | inferred from the reported 3.25 g peak (**assumption**) |
-| Guidance | vertical rise, pitch kick, gravity turn while boosters burn, then linear-tangent steering solved to hit the insertion orbit | **assumption** (SLS uses open-loop tables then PEG; not published) |
+| Acceleration limit | RS-25s throttle back so the stack stays at 3.25 g, down to their 67 % floor | inferred from the reported 3.25 g peak (**assumption**) |
+| Guidance | vertical rise, pitch kick, gravity turn while boosters burn, then linear-tangent steering; kick angle and the two linear-tangent coefficients are solved so MECO lands on the insertion orbit's perigee, with the core residual below, at the point from which the apogee comes at T+51:33 (the perigee raise burn) | **assumption** for the law (SLS uses open-loop tables then PEG; not published); its three numbers are solved, not tuned |
+| Core residual at MECO | 10 t (unusable plus margin): with the engines at their 67 % floor this mass gives the reported 3.25 g | **assumption**, calibrated |
 
 Parts sum to about 2,613 t against the published 2,603 t (0.4 %): the guide calls its data approximate.
 
@@ -85,6 +86,12 @@ Parts sum to about 2,613 t against the published 2,603 t (0.4 %): the guide call
 | Outbound lunar flyby | 2022-11-21 12:57 UTC, ~130 km above the surface | Wikipedia | closest approach within ±12 h (no correction burns simulated) |
 | Entry interface | 2022-12-11 17:20:11, 121.92 km (400,000 ft), 24,581 mph (10.99 km/s) | AAS 23-363 (NTRS 20230010480); IAC 2023 | start state of phase 4 |
 | Splashdown | 17:40:13, 20 min after EI, skip entry | AAS 23-363; IAC 2023 | 20 min ±5 |
+
+## Phase 2 result
+
+MECO T+485.9 s (flight 483), Earth-relative speed 7,780 m/s (7,796.74, −0.2 %), peak 3.25 g held from T+419 s to
+MECO, insertion 1,806 × 29.8 km at 172 km altitude and a true anomaly of +36° (so the apogee comes at T+51:33),
+inclination 29.4°, max-Q 30.8 kPa at T+59 s.
 
 ## Reentry (phase 4)
 

@@ -66,3 +66,16 @@ export function elements(r: V3, v: V3, mu = MU_EARTH): Elements {
 
 /** Flight path angle (rad): angle of v above the local horizontal. */
 export const flightPathAngle = (r: V3, v: V3) => Math.asin(dot(r, v) / (norm(r) * norm(v)));
+
+/** Seconds from this state until the next apogee (two-body Kepler motion). */
+export function timeToApogee(r: V3, v: V3, mu = MU_EARTH): number {
+  const el = elements(r, v, mu);
+  const rn = norm(r);
+  const cosnu = Math.max(-1, Math.min(1, (el.a * (1 - el.e * el.e) / rn - 1) / el.e));
+  let nu = Math.acos(cosnu);
+  if (dot(r, v) < 0) nu = -nu;
+  const E = 2 * Math.atan(Math.sqrt((1 - el.e) / (1 + el.e)) * Math.tan(nu / 2));
+  const M = E - el.e * Math.sin(E);
+  const n = Math.sqrt(mu / el.a ** 3);
+  return ((((Math.PI - M) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / n;
+}
