@@ -5,7 +5,9 @@ import { STRINGS, fill, type Lang, type StringKey } from './i18n.ts';
 import type { Best, Reply, Request } from './worker.ts';
 import { G0, MU_EARTH, R_EARTH } from '../vuelo/consts.ts';
 
-let lang: Lang = navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+// Afuera's two sections share the language chosen in either.
+const saved = (() => { try { return localStorage.getItem('afuera-lang'); } catch { return null; } })();
+let lang: Lang = saved === 'es' || saved === 'en' ? saved : navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
 const T = (k: StringKey, vars?: Record<string, string | number>) => (vars ? fill(STRINGS[lang][k], vars) : STRINGS[lang][k]);
 const nf = (v: number, d = 0) => v.toLocaleString(lang === 'es' ? 'es-CL' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const km = (m: number, d = 2) => nf(m / 1000, d);
@@ -414,6 +416,9 @@ function applyLanguage() {
 
 $('language').addEventListener('click', () => {
   lang = lang === 'en' ? 'es' : 'en';
+  try {
+    localStorage.setItem('afuera-lang', lang);
+  } catch {}
   applyLanguage();
 });
 $('about-open').addEventListener('click', () => $<HTMLDialogElement>('about').showModal());

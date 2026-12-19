@@ -112,3 +112,11 @@ button, select { font: inherit; color: inherit; cursor: pointer; }
   .topbar { padding: 0 10px; }
   .crumb > span:last-child, .crumb-sep, .crumb-current { display: none; }
 }
+
+/* Afuera's two sections, side by side in the top bar. */
+.tabs { display: inline-flex; margin-left: 10px; border: 1px solid var(--line); }
+.tabs a { padding: 5px 10px; color: var(--muted); text-decoration: none; font-size: 11px; }
+.tabs a + a { border-left: 1px solid var(--line); }
+.tabs a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
+.tabs a[aria-current='page'] { background: var(--accent); color: #fff; }
+@media (max-width: 900px) { .tabs { margin-left: 4px; } .topbar .crumb-current { display: none; } }

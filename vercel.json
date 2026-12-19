@@ -3,5 +3,11 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/vuelo", "destination": "/afuera/artemis/", "permanent": true },
+    { "source": "/vuelo/", "destination": "/afuera/artemis/", "permanent": true },
+    { "source": "/empuje", "destination": "/afuera/", "permanent": true },
+    { "source": "/empuje/", "destination": "/afuera/", "permanent": true }
+  ]
 }

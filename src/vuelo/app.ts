@@ -6,7 +6,9 @@ import { STRINGS, STAGE_NAMES, fill, type Lang, type Phase, type StringKey } fro
 import type { FlightData, TrackPoint } from './worker.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
-let lang: Lang = navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+// Afuera's two sections share the language chosen in either.
+const saved = (() => { try { return localStorage.getItem('afuera-lang'); } catch { return null; } })();
+let lang: Lang = saved === 'es' || saved === 'en' ? saved : navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
 const t = (k: StringKey) => STRINGS[lang][k];
 
 const TRACK_ORDER = ['ascent', 'orbit', 'coast', 'entry'];
@@ -446,6 +448,9 @@ function applyLanguage() {
 
 $('#language').addEventListener('click', () => {
   lang = lang === 'en' ? 'es' : 'en';
+  try {
+    localStorage.setItem('afuera-lang', lang);
+  } catch {}
   applyLanguage();
 });
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-phase]')) b.addEventListener('click', () => selectPhase(b.dataset.phase as Phase));

@@ -2,9 +2,9 @@
 import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 
-const title = 'Vuelo — Artemis I, simulated with real physics | barp.me';
-const description = 'NASA’s SLS and Orion flown from liftoff to splashdown with Newton’s laws in your browser: boosters, core stage, the upper stage’s burns, five days to the Moon and a skip reentry, each checked against what Artemis I really did. Plus a lab: what if the upper stage were nuclear?';
-const canonical = new URL('/vuelo/', Astro.site);
+const title = 'Afuera — Artemis I, simulated with real physics | barp.me';
+const description = 'NASA’s SLS and Orion flown from liftoff to splashdown with Newton’s laws in your browser: boosters, core stage, the upper stage’s burns, five days to the Moon and a skip reentry, each checked against what Artemis I really did. Part of Afuera, a bench for leaving Earth.';
+const canonical = new URL('/afuera/artemis/', Astro.site);
 const image = new URL('/social-preview.png', Astro.site);
 ---
 
@@ -19,7 +19,7 @@ const image = new URL('/social-preview.png', Astro.site);
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="barp.me" />
-    <meta property="og:title" content="Vuelo — Artemis I, simulated with real physics" />
+    <meta property="og:title" content="Afuera — Artemis I, simulated with real physics" />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
@@ -31,7 +31,11 @@ const image = new URL('/social-preview.png', Astro.site);
       <header class="topbar">
         <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-i18n="back">barp.me</span></a>
         <span class="crumb-sep" aria-hidden="true">/</span>
-        <span class="crumb-current">Vuelo</span>
+        <span class="crumb-current">Afuera</span>
+        <nav class="tabs" aria-label="Afuera">
+          <a href="/afuera/" data-i18n="tabBench">Bench</a>
+          <a href="/afuera/artemis/" aria-current="page">Artemis I</a>
+        </nav>
         <div class="topbar-actions">
           <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
           <button id="language" class="ghost" type="button">Español</button>
@@ -81,7 +85,7 @@ const image = new URL('/social-preview.png', Astro.site);
       </div>
 
       <div data-lang="en">
-        <p>Vuelo flies Artemis I, the uncrewed test flight of NASA’s Space Launch System and Orion (16 November to 11 December 2022), with engineering-level physics run in your browser in about a second. Nothing is animated by hand: positions come from integrating Newton’s second law with the forces below, starting from the published masses and thrusts, and every phase is checked against what NASA reported from the flight. Simulation and flight sit side by side in each table; flight events are the dashed lines on the charts.</p>
+        <p>This section of Afuera flies Artemis I, the uncrewed test flight of NASA’s Space Launch System and Orion (16 November to 11 December 2022), with engineering-level physics run in your browser in about a second. Nothing is animated by hand: positions come from integrating Newton’s second law with the forces below, starting from the published masses and thrusts, and every phase is checked against what NASA reported from the flight. Simulation and flight sit side by side in each table; flight events are the dashed lines on the charts.</p>
         <h3>1 · The equations</h3>
         <p class="eq">d²r/dt² = −μr/|r|³ (1 + J2 terms) + a<sub>Moon</sub> + a<sub>Sun</sub> + (T − D) / m · direction,   dm/dt = −T / (I<sub>sp</sub> g₀)</p>
         <p>Earth’s gravity includes its flattening (J2); the Moon and the Sun pull as third bodies, at positions from analytic series (Montenbruck & Gill, after Brown’s lunar theory). Thrust drops with outside pressure (vacuum thrust minus nozzle exit area × air pressure). Drag uses the air relative to the turning Earth, from the U.S. Standard Atmosphere 1976 up to 86 km and an exponential table above. Powered flight is integrated with fourth-order Runge–Kutta; the five-day coast with an adaptive Dormand–Prince method.</p>
@@ -103,7 +107,7 @@ const image = new URL('/social-preview.png', Astro.site);
       </div>
 
       <div data-lang="es" hidden>
-        <p>Vuelo vuela Artemis I, el vuelo de prueba sin tripulación del Space Launch System y Orion de la NASA (16 de noviembre al 11 de diciembre de 2022), con física de ingeniería calculada en tu navegador en cerca de un segundo. Nada está animado a mano: las posiciones salen de integrar la segunda ley de Newton con las fuerzas de abajo, partiendo de las masas y los empujes publicados, y cada fase se compara con lo que la NASA informó del vuelo. Simulación y vuelo van lado a lado en cada tabla; los eventos del vuelo son las líneas punteadas de los gráficos.</p>
+        <p>Esta sección de Afuera vuela Artemis I, el vuelo de prueba sin tripulación del Space Launch System y Orion de la NASA (16 de noviembre al 11 de diciembre de 2022), con física de ingeniería calculada en tu navegador en cerca de un segundo. Nada está animado a mano: las posiciones salen de integrar la segunda ley de Newton con las fuerzas de abajo, partiendo de las masas y los empujes publicados, y cada fase se compara con lo que la NASA informó del vuelo. Simulación y vuelo van lado a lado en cada tabla; los eventos del vuelo son las líneas punteadas de los gráficos.</p>
         <h3>1 · Las ecuaciones</h3>
         <p class="eq">d²r/dt² = −μr/|r|³ (1 + términos J2) + a<sub>Luna</sub> + a<sub>Sol</sub> + (T − D) / m · dirección,   dm/dt = −T / (I<sub>sp</sub> g₀)</p>
         <p>La gravedad de la Tierra incluye su achatamiento (J2); la Luna y el Sol tiran como terceros cuerpos, en posiciones de series analíticas (Montenbruck y Gill, según la teoría lunar de Brown). El empuje baja con la presión exterior (empuje en vacío menos el área de salida de la tobera × la presión del aire). La resistencia usa el aire relativo a la Tierra que gira, de la Atmósfera Estándar de EE. UU. de 1976 hasta 86 km y una tabla exponencial por encima. El vuelo propulsado se integra con Runge–Kutta de cuarto orden; los cinco días de planeo, con el método adaptativo de Dormand–Prince.</p>
@@ -126,8 +130,8 @@ const image = new URL('/social-preview.png', Astro.site);
     </dialog>
 
     <script>
-      import '../vuelo/vuelo.css';
-      import '../vuelo/app.ts';
+      import '../../vuelo/vuelo.css';
+      import '../../vuelo/app.ts';
     </script>
   </body>
 </html>

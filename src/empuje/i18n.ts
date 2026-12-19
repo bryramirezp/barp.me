@@ -4,6 +4,7 @@ export type Lang = 'en' | 'es';
 
 const en = {
   back: 'barp.me',
+  tabBench: 'Bench',
   about: 'How it works',
   close: 'Close',
   language: 'Español',
@@ -65,6 +66,7 @@ export type StringKey = keyof typeof en;
 
 const es: Record<StringKey, string> = {
   back: 'barp.me',
+  tabBench: 'Banco',
   about: 'Cómo funciona',
   close: 'Cerrar',
   language: 'English',
