@@ -16,7 +16,7 @@ import kesslerScreenshot from '../assets/kessler-screenshot.jpg';
 import sonamiScreenshot from '../assets/sonami-screenshot.jpg';
 // Atlas view of https://bateleur.caracara-plancus.workers.dev/, captured on 2026-12-13.
 import bateleurScreenshot from '../assets/bateleur-screenshot.png';
-// Caminos at /caminos/: the heat scene mid-run, 6,798 paths from x = −1, t = 0.94, with one path labelled, captured in English.
+// Caminos at /caminos/: the heat scene after a full run of 1,000,000 paths, the five told paths numbered, captured in English.
 import caminosScreenshot from '../assets/caminos-screenshot.jpg';
 
 const year = new Date().getFullYear();
@@ -274,7 +274,7 @@ const experience = [
                 <p class="eyebrow project-category">Interactive explainer</p>
                 <h3 id="caminos-heading">Caminos</h3>
                 <p class="project-tagline">How many random paths make an answer?</p>
-                <p class="project-description">The Feynman–Kac formula, run while you watch. Click a point and random paths walk back to the start; their average closes in on the exact answer as 1/√N. Three scenes: heat spreading along a bar, a band that cools it, and a stock option priced against Black–Scholes. In English and Spanish.</p>
+                <p class="project-description">The Feynman–Kac formula, run while you watch. Press one button and random paths walk back to the start: the first five are told one by one, where each went and what it is worth, then a million more close in on the exact answer. Three scenes: heat spreading along a bar, a band that cools it, and a stock option priced against Black–Scholes. In English and Spanish.</p>
                 <div class="project-links">
                   <a class="text-link" href="/caminos/" aria-label="Open Caminos, the Feynman–Kac explainer">Open explainer <Arrow /></a>
                 </div>
@@ -284,7 +284,7 @@ const experience = [
                   <div class="visual-label eyebrow"><span>Caminos</span><span>Feynman–Kac</span></div>
                   <Image
                     src={caminosScreenshot}
-                    alt="Caminos: random paths fanning down from a point on a purple and orange heat map to the starting temperature drawn at the bottom, one path highlighted and labelled with where it landed, and the average of 6,798 paths at 0.5399 against the exact 0.5411."
+                    alt="Caminos: a cloud of random paths fanning down from an orange point to a bar coloured by its starting temperature, five of them drawn in white and numbered where they landed, and the average of a million paths at 0.3475 against the exact 0.3470, with the list of what each path did below."
                     width={800}
                     height={500}
                     class="app-screenshot wide"

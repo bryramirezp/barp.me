@@ -27,8 +27,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .accent-text { color: var(--accent); }
 
-/* Page grid: the story on the left, the simulation on the right, the numbers below it. */
-.page { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: 48px 1fr auto; height: 100vh; height: 100dvh; }
+/* Page grid: the explanation on the left; on the right the simulation, the button and numbers, then what each path did. */
+.page { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: 48px 1fr auto auto; height: 100vh; height: 100dvh; }
 
 .topbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
 .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
@@ -39,42 +39,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ghost { background: rgba(9, 12, 20, 0.6); border: 1px solid var(--line); padding: 6px 12px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
 .ghost:hover { border-color: rgba(255, 255, 255, 0.3); }
 
-.intro { grid-row: 2 / 4; padding: 24px 24px 24px 24px; overflow-y: auto; }
+.intro { grid-row: 2 / 5; padding: 24px 24px 24px 24px; overflow-y: auto; }
 .intro h1 { margin-top: 8px; font-size: 32px; line-height: 1.08; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
 .scenes { margin-top: 20px; display: flex; gap: 0; border: 1px solid var(--line); width: fit-content; }
 .scenes button { padding: 7px 10px; white-space: nowrap; background: transparent; border: 0; border-right: 1px solid var(--line); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .scenes button:last-child { border-right: 0; }
 .scenes button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
 .scenes button[aria-pressed='true'] { background: var(--accent); color: #fff; }
-.instruction { margin-top: 18px; font-size: 16px; }
-.steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 8px; }
-.steps li { counter-increment: step; position: relative; padding-left: 28px; color: var(--muted); font-size: 13px; }
-.steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: 10.5px; }
+.lead { margin-top: 18px; font-size: 16px; }
+.body { margin-top: 10px; color: var(--muted); font-size: 13.5px; }
 .eq-note { margin-top: 6px; color: var(--muted); font-size: 12px; }
 .equation { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: rgba(255, 255, 255, 0.04); border-left: 2px solid var(--accent); font-family: var(--mono); font-size: 12.5px; overflow-x: auto; }
 .equation span { white-space: nowrap; }
 .equation sub, .equation sup { font-size: 0.75em; line-height: 0; }
-.slider { margin-top: 18px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
-.slider input { accent-color: var(--accent); width: 100%; }
-.slider .mono { color: var(--ink); min-width: 3em; text-align: right; }
 
-.stage { position: relative; min-height: 0; min-width: 0; margin: 8px 16px 0 0; }
+.stage { grid-column: 2; grid-row: 2; position: relative; min-height: 0; min-width: 0; margin: 8px 16px 0 0; }
 .stage canvas { position: absolute; inset: 0; display: block; touch-action: none; }
 .stage canvas:focus-visible { outline-offset: -2px; }
 .idle { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 8px 14px; background: var(--glass); border: 1px solid var(--line); color: var(--ink); font-size: 14px; pointer-events: none; white-space: nowrap; }
 
-.bar { grid-column: 2; display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; min-width: 0; margin: 12px 16px 16px 0; background: var(--glass); border: 1px solid var(--line); }
-.stat { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 14px; border-right: 1px solid var(--line); min-width: 0; }
+.bar { grid-column: 2; grid-row: 3; display: flex; flex-wrap: wrap; align-items: stretch; min-width: 0; margin: 12px 16px 0 0; background: var(--glass); border: 1px solid var(--line); }
+.go { margin: 10px 16px 10px 12px; align-self: center; padding: 10px 22px; background: var(--accent); border: 1px solid var(--accent); color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.go:hover { filter: brightness(1.08); }
+.stat { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 16px; border-left: 1px solid var(--line); min-width: 0; }
 .stat .big { font-size: 18px; white-space: nowrap; }
-.stat .small { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .stat .eyebrow { font-size: 10px; white-space: nowrap; }
 .bar[data-phase='running'] #est { color: var(--warm); }
-.conv { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; }
-.conv canvas { display: block; width: 100%; height: 44px; }
-.conv figcaption { font-size: 9.5px; }
-.toggle { margin: 10px 12px 10px 0; align-self: center; padding: 6px 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
-.toggle:hover { background: rgba(255, 255, 255, 0.14); }
-.bar[data-phase='done'] .toggle { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* What each path did */
+.story { grid-column: 2; grid-row: 4; min-width: 0; margin: 12px 16px 16px 0; }
+.story-list { margin-top: 8px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; height: 150px; overflow-y: auto; }
+.story-list li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: baseline; font-size: 13.5px; color: var(--ink); }
+.story-list .num { display: grid; place-items: center; width: 22px; height: 20px; background: rgba(255, 255, 255, 0.08); font-family: var(--mono); font-size: 11px; color: var(--ink); }
+.story-list .sum { display: block; margin-top: 2px; font-family: var(--mono); font-size: 12px; color: var(--warm); }
+.story-list .fast { grid-column: 2; color: var(--muted); }
+.story-list .final { grid-column: 2; color: var(--ink); font-weight: 600; }
+.story-list .empty { grid-column: 1 / -1; color: var(--muted); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* How it works */
@@ -89,20 +89,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (max-width: 860px) {
   body { overflow: auto; }
-  .page { grid-template-columns: 1fr; grid-template-rows: 48px auto minmax(380px, 62vh) auto; height: auto; min-height: 100dvh; }
+  .page { grid-template-columns: 1fr; grid-template-rows: 48px auto minmax(380px, 62vh) auto auto; height: auto; min-height: 100dvh; }
   .topbar { padding: 0 8px; gap: 6px; }
   .topbar .ghost { padding: 5px 8px; font-size: 10px; }
   .intro { grid-row: 2; padding: 8px 16px 4px; overflow: visible; }
   .intro h1 { font-size: 25px; }
   .scenes { margin-top: 14px; }
-  .instruction { margin-top: 12px; font-size: 15px; }
+  .lead { margin-top: 12px; font-size: 15px; }
   .equation { margin-top: 12px; font-size: 11.5px; }
-  .steps { margin-top: 10px; }
-  .stage { grid-row: 3; margin: 8px 4px 0 0; }
-  .bar { grid-column: 1; grid-row: 4; margin: 8px; flex-wrap: wrap; }
-  .stat { padding: 8px 12px; flex: 1 1 40%; border-bottom: 1px solid var(--line); }
+  .stage { grid-column: 1; grid-row: 3; margin: 8px 4px 0 0; }
+  .bar { grid-column: 1; grid-row: 4; margin: 8px 8px 0; }
+  .go { flex: 1 1 100%; margin: 10px; }
+  .stat { padding: 8px 12px; flex: 1 1 30%; border-left: 0; border-top: 1px solid var(--line); }
   .stat .big { font-size: 16px; }
-  .conv { flex-basis: 100%; }
-  .toggle { margin: 8px auto 10px; }
+  .stat .eyebrow { white-space: normal; }
+  .story { grid-column: 1; grid-row: 5; margin: 12px 12px 24px; }
+  .story-list { height: auto; max-height: none; }
   .idle { white-space: normal; width: max-content; max-width: 80%; text-align: center; }
 }

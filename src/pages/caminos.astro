@@ -43,18 +43,13 @@ const image = new URL('/social-preview.png', Astro.site);
         <h1 id="question" data-i18n="question">How many random paths make an answer?</h1>
         <div class="scenes" role="group" aria-label="Scenes">
           <button type="button" data-scene="heat" aria-pressed="true" data-i18n="sceneHeat">Heat</button>
-          <button type="button" data-scene="potential" aria-pressed="false" data-i18n="scenePotential">A potential</button>
+          <button type="button" data-scene="potential" aria-pressed="false" data-i18n="scenePotential">A cold band</button>
           <button type="button" data-scene="option" aria-pressed="false" data-i18n="sceneOption">Wall Street</button>
         </div>
-        <p id="instruction" class="instruction"></p>
-        <ol id="steps" class="steps"></ol>
+        <p id="lead" class="lead"></p>
+        <p id="body" class="body"></p>
         <div id="equation" class="equation" aria-label="Equation"></div>
-        <p class="eq-note" data-i18n="equationNote">Feynman–Kac says the average of the paths is the exact solution of this equation.</p>
-        <label id="sigma-wrap" class="slider" hidden>
-          <span data-i18n="sigma">How much it moves (σ)</span>
-          <input id="sigma" type="range" min="0.1" max="0.6" step="0.01" value="0.25" />
-          <span id="sigma-value" class="mono">25%</span>
-        </label>
+        <p class="eq-note" data-i18n="equationNote">Feynman–Kac says that this average is the exact solution of the equation.</p>
       </section>
 
       <div id="stage" class="stage">
@@ -62,16 +57,16 @@ const image = new URL('/social-preview.png', Astro.site);
         <p id="idle" class="idle"></p>
       </div>
 
+      <section class="story" aria-labelledby="story-title">
+        <h2 id="story-title" class="eyebrow" data-i18n="storyTitle">What each path did</h2>
+        <ol id="story" class="story-list" aria-live="polite"></ol>
+      </section>
+
       <section id="bar" class="bar" aria-label="Result" data-phase="idle">
+        <button id="go" class="go" type="button">Send paths</button>
         <div class="stat"><span class="eyebrow" data-i18n="paths">Paths</span><span id="n" class="mono big">0</span></div>
-        <div class="stat"><span class="eyebrow" data-i18n="average">Average of the paths</span><span id="est" class="mono big">—</span><span id="ci" class="mono small"></span></div>
-        <div class="stat"><span id="exact-label" class="eyebrow">Exact</span><span id="exact" class="mono big">—</span></div>
-        <div class="stat"><span class="eyebrow" data-i18n="error">Error</span><span id="err" class="mono big">—</span></div>
-        <figure class="conv">
-          <canvas id="conv" aria-hidden="true"></canvas>
-          <figcaption class="eyebrow" data-i18n="convCaption">Error against paths · the dashed line is 1/√N</figcaption>
-        </figure>
-        <button id="toggle" class="toggle" type="button" hidden>Pause</button>
+        <div class="stat"><span class="eyebrow" data-i18n="average">Average of the paths</span><span id="est" class="mono big">—</span></div>
+        <div class="stat"><span id="exact-label" class="eyebrow">Exact answer</span><span id="exact" class="mono big">—</span></div>
       </section>
     </div>
 
@@ -94,11 +89,11 @@ const image = new URL('/social-preview.png', Astro.site);
         <p class="eq">u(x, t) = E[ exp(−∫₀ᵗ V(x + W<sub>s</sub>) ds) · ψ(x + W<sub>t</sub>) ]</p>
         <p>Walk randomly for a time t, read the starting value where you land, and discount it by how much potential you crossed on the way.</p>
         <h3>3 · The three scenes</h3>
-        <p><strong>Heat</strong> has no potential (V = 0): u is how heat spreads from the starting temperature you draw. Paths are x + W<sub>t</sub>, drawn in 120 steps of Gaussian increments; the ones not drawn are sampled in one exact step. The exact value is the heat-kernel integral over the cells you drew, Σ ψ<sub>j</sub> [Φ((b<sub>j</sub> − x)/√t) − Φ((a<sub>j</sub> − x)/√t)].</p>
-        <p><strong>A potential</strong> adds V(x) = 3 exp(−(x − 0.5)² / (2 · 0.3²)), a band that removes heat. Each path takes 300 Gaussian steps and integrates V along the way with the trapezoidal rule. The reference is an explicit finite-difference solution of the same equation on [−7, 7] with Δx = 0.02 and Δt = 0.4 Δx². The faint colour behind both scenes is that finite-difference solution over the whole plane.</p>
-        <p><strong>Wall Street</strong> prices a European call option: the right to buy a stock in one year at the strike K. By Feynman–Kac, the solution of the Black–Scholes equation is the discounted average payoff over paths of dS = rS dt + σS dW, with the risk-free rate r = 5 % and the stock at $100 today. The reference is the Black–Scholes formula, C = S Φ(d₁) − K e<sup>−rT</sup> Φ(d₂). It is the same mathematics: the discount e<sup>−rT</sup> is the potential V = r.</p>
+        <p><strong>Heat</strong> has no potential (V = 0): u is how heat spreads from the starting temperature shown along the bottom. Paths are x + W<sub>t</sub>, drawn in 120 steps of Gaussian increments; the ones not drawn are sampled in one exact step. The exact value is the heat-kernel integral over the cells of that starting temperature, Σ ψ<sub>j</sub> [Φ((b<sub>j</sub> − x)/√t) − Φ((a<sub>j</sub> − x)/√t)].</p>
+        <p><strong>A cold band</strong> adds V(x) = 3 exp(−(x − 0.5)² / (2 · 0.3²)), a band that removes heat. Each path takes 300 Gaussian steps and integrates V along the way with the trapezoidal rule. The reference is an explicit finite-difference solution of the same equation on [−7, 7] with Δx = 0.02 and Δt = 0.4 Δx².</p>
+        <p><strong>Wall Street</strong> prices a European call option: the right to buy a stock in one year at the strike K. By Feynman–Kac, the solution of the Black–Scholes equation is the discounted average payoff over paths of dS = rS dt + σS dW, with the risk-free rate r = 5 %, the stock at $100 today, the strike K = $110 and the volatility σ = 25 %. The reference is the Black–Scholes formula, C = S Φ(d₁) − K e<sup>−rT</sup> Φ(d₂). It is the same mathematics: the discount e<sup>−rT</sup> is the potential V = r.</p>
         <h3>4 · Why the error falls as 1/√N</h3>
-        <p>The average of N independent samples has a standard deviation of s/√N, where s is the spread of one sample: a hundred times more paths make the error ten times smaller. The ± beside the average is a 95 % interval, 1.96 s/√N. In the small chart, the orange line is the actual error and the dashed line is s/√N. That rate does not depend on the number of dimensions, which is why Monte Carlo is used for problems with many variables, such as options on many assets, where a grid would be impossible.</p>
+        <p>The average of N independent samples has a standard deviation of s/√N, where s is the spread of one sample: a hundred times more paths make the error ten times smaller. That rate does not depend on the number of dimensions, which is why Monte Carlo is used for problems with many variables, such as options on many assets, where a grid would be impossible.</p>
         <h3>5 · What it leaves out</h3>
         <p>Everything is one-dimensional. The potential scene integrates V over 300 time steps, a small bias that a fine enough reference would show; the finite-difference reference has its own error, around 10<sup>−4</sup>. Black–Scholes assumes constant volatility, a constant interest rate and prices that follow a lognormal random walk; real markets do not. <strong>This is a picture of the mathematics, not financial advice.</strong> Random numbers come from the mulberry32 generator, turned into Gaussian samples with the Box–Muller transform.</p>
         <p class="sources">References: R. P. Feynman, “Space-time approach to non-relativistic quantum mechanics”, Reviews of Modern Physics 20 (1948). M. Kac, “On distributions of certain Wiener functionals”, Transactions of the American Mathematical Society 65 (1949). F. Black and M. Scholes, “The pricing of options and corporate liabilities”, Journal of Political Economy 81 (1973).</p>
@@ -115,11 +110,11 @@ const image = new URL('/social-preview.png', Astro.site);
         <p class="eq">u(x, t) = E[ exp(−∫₀ᵗ V(x + W<sub>s</sub>) ds) · ψ(x + W<sub>t</sub>) ]</p>
         <p>Camina al azar durante un tiempo t, lee el valor inicial donde caes y descuéntalo según cuánto potencial cruzaste en el camino.</p>
         <h3>3 · Las tres escenas</h3>
-        <p><strong>Calor</strong> no tiene potencial (V = 0): u es cómo se reparte el calor desde la temperatura inicial que dibujas. Los caminos son x + W<sub>t</sub>, dibujados en 120 pasos de incrementos gaussianos; los que no se dibujan se muestrean en un solo paso exacto. El valor exacto es la integral del núcleo del calor sobre las celdas que dibujaste, Σ ψ<sub>j</sub> [Φ((b<sub>j</sub> − x)/√t) − Φ((a<sub>j</sub> − x)/√t)].</p>
-        <p><strong>Un potencial</strong> agrega V(x) = 3 exp(−(x − 0,5)² / (2 · 0,3²)), una banda que quita calor. Cada camino da 300 pasos gaussianos e integra V en el trayecto con la regla del trapecio. La referencia es una solución por diferencias finitas explícitas de la misma ecuación en [−7, 7], con Δx = 0,02 y Δt = 0,4 Δx². El color tenue detrás de ambas escenas es esa solución por diferencias finitas en todo el plano.</p>
-        <p><strong>Wall Street</strong> valoriza una opción de compra europea: el derecho a comprar una acción en un año al precio de ejercicio (strike) K. Por Feynman–Kac, la solución de la ecuación de Black–Scholes es el pago promedio descontado sobre caminos de dS = rS dt + σS dW, con la tasa libre de riesgo r = 5 % y la acción a $100 hoy. La referencia es la fórmula de Black–Scholes, C = S Φ(d₁) − K e<sup>−rT</sup> Φ(d₂). Es la misma matemática: el descuento e<sup>−rT</sup> es el potencial V = r.</p>
+        <p><strong>Calor</strong> no tiene potencial (V = 0): u es cómo se reparte el calor desde la temperatura inicial que se ve abajo. Los caminos son x + W<sub>t</sub>, dibujados en 120 pasos de incrementos gaussianos; los que no se dibujan se muestrean en un solo paso exacto. El valor exacto es la integral del núcleo del calor sobre las celdas de esa temperatura inicial, Σ ψ<sub>j</sub> [Φ((b<sub>j</sub> − x)/√t) − Φ((a<sub>j</sub> − x)/√t)].</p>
+        <p><strong>Una banda fría</strong> agrega V(x) = 3 exp(−(x − 0,5)² / (2 · 0,3²)), una banda que quita calor. Cada camino da 300 pasos gaussianos e integra V en el trayecto con la regla del trapecio. La referencia es una solución por diferencias finitas explícitas de la misma ecuación en [−7, 7], con Δx = 0,02 y Δt = 0,4 Δx².</p>
+        <p><strong>Wall Street</strong> valoriza una opción de compra europea: el derecho a comprar una acción en un año al precio de ejercicio (strike) K. Por Feynman–Kac, la solución de la ecuación de Black–Scholes es el pago promedio descontado sobre caminos de dS = rS dt + σS dW, con la tasa libre de riesgo r = 5 %, la acción a $100 hoy, el precio de ejercicio K = $110 y la volatilidad σ = 25 %. La referencia es la fórmula de Black–Scholes, C = S Φ(d₁) − K e<sup>−rT</sup> Φ(d₂). Es la misma matemática: el descuento e<sup>−rT</sup> es el potencial V = r.</p>
         <h3>4 · Por qué el error baja como 1/√N</h3>
-        <p>El promedio de N muestras independientes tiene una desviación estándar de s/√N, donde s es la dispersión de una muestra: cien veces más caminos dan un error diez veces menor. El ± junto al promedio es un intervalo del 95 %, 1,96 s/√N. En el gráfico pequeño, la línea naranja es el error real y la punteada es s/√N. Esa tasa no depende del número de dimensiones, y por eso Monte Carlo se usa en problemas con muchas variables, como opciones sobre muchos activos, donde una grilla sería imposible.</p>
+        <p>El promedio de N muestras independientes tiene una desviación estándar de s/√N, donde s es la dispersión de una muestra: cien veces más caminos dan un error diez veces menor. Esa tasa no depende del número de dimensiones, y por eso Monte Carlo se usa en problemas con muchas variables, como opciones sobre muchos activos, donde una grilla sería imposible.</p>
         <h3>5 · Lo que deja fuera</h3>
         <p>Todo es unidimensional. La escena del potencial integra V en 300 pasos de tiempo, un sesgo pequeño que una referencia suficientemente fina mostraría; la referencia por diferencias finitas tiene su propio error, cerca de 10<sup>−4</sup>. Black–Scholes supone volatilidad constante, tasa de interés constante y precios que siguen una caminata aleatoria lognormal; los mercados reales no. <strong>Esto es una imagen de la matemática, no asesoría financiera.</strong> Los números aleatorios salen del generador mulberry32, convertidos en muestras gaussianas con la transformación de Box–Muller.</p>
         <p class="sources">Referencias: R. P. Feynman, “Space-time approach to non-relativistic quantum mechanics”, Reviews of Modern Physics 20 (1948). M. Kac, “On distributions of certain Wiener functionals”, Transactions of the American Mathematical Society 65 (1949). F. Black y M. Scholes, “The pricing of options and corporate liabilities”, Journal of Political Economy 81 (1973).</p>
