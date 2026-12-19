@@ -199,6 +199,7 @@ export function simulateEntry(p: EntryParams, opts: { record?: boolean } = {}): 
     if (a.alt <= 0) {
       const gp = groundPoint(r, t);
       splash = { t, speed: a.V, lat: gp.lat, lon: gp.lon };
+      if (record) samples.push({ t, r, alt: 0, speed: a.V, g: gl, q: 0, temp, fpa: flightPathAngle(r, relativeVelocity(r, v)) / DEG, phase });
       break;
     }
     if (t > 3600 * 3) break; // skipped out for good
