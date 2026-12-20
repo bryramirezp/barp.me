@@ -80,6 +80,11 @@ const say = (k: Key | '', v?: Record<string, string>) => {
   note.hidden = !k;
 };
 
+
+/** The two ways a request can fail that the reader should be told apart. */
+const why = (e: unknown): Key =>
+  typeof e === 'string' && /daily row read limit|exceeded/i.test(e) ? 'overLimit' : 'offline';
+
 /* ---------- geometry ---------- */
 
 let w = 0, h = 0, dpr = 1;
@@ -342,8 +347,9 @@ async function open(id: number, remember = true) {
   say('opening');
   try {
     const r = await fetch(`${API}/around/${id}?cap=140`);
+    const next = (await r.json()) as Around & { error?: string };
+    if (next.error) { say(why(next.error)); return; }
     if (!r.ok) throw new Error(String(r.status));
-    const next = (await r.json()) as Around;
     if (remember && data) trail = [...trail, data.node].slice(-8);
     data = next;
     relFilter = null;
@@ -405,7 +411,10 @@ async function search(term: string, now = false) {
         `${API}/search?limit=25&q=${encodeURIComponent(q)}` +
         (kindFilter ? `&kind=${encodeURIComponent(kindFilter)}` : '');
       const r = await fetch(url);
-      const d = (await r.json()) as { results: Hit[]; kinds: { kind: string; n: number }[] };
+      const d = (await r.json()) as {
+        results: Hit[]; kinds: { kind: string; n: number }[]; error?: string;
+      };
+      if (d.error) { say(why(d.error)); return; }
       hits = d.results ?? [];
       facets = d.kinds ?? [];
       cursor = hits.length ? 0 : -1;

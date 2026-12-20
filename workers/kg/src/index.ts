@@ -136,7 +136,13 @@ export default {
         const [kinds, rels, totals] = await kg.batch([
           kg.prepare('SELECT id, name FROM kind ORDER BY id'),
           kg.prepare('SELECT id, name FROM rel ORDER BY id'),
-          kg.prepare('SELECT (SELECT count(*) FROM node) AS nodes, (SELECT count(*) FROM edge) AS edges'),
+          // Read from the stat table, never count. D1 bills by rows read, and
+          // `count(*) FROM edge` reads all 8,100,498 of them — one call to this
+          // endpoint would spend more than a day's free allowance.
+          kg.prepare(
+            `SELECT (SELECT v FROM stat WHERE k = 'nodes') AS nodes,
+                    (SELECT v FROM stat WHERE k = 'edges') AS edges`,
+          ),
         ]);
         return json({
           source: 'PrimeKG (Chandak, Huang & Zitnik 2023), CC0, doi:10.7910/DVN/IXA7BM',

@@ -541,8 +541,14 @@ async function open(id: number) {
   say('loading');
   try {
     const r = await fetch(`${API}/disease/${id}`);
+    const dis = (await r.json()) as Disease & { id: number; error?: string };
+    // A daily allowance reached is not a breakdown, and saying so keeps the
+    // page from looking broken when it is merely rationed.
+    if (dis.error) {
+      say(/daily row read limit|exceeded/i.test(dis.error) ? 'overLimit' : 'offline');
+      return;
+    }
     if (!r.ok) throw new Error(String(r.status));
-    const dis = (await r.json()) as Disease & { id: number };
     // parentDrugs is only in the shipped data; nothing reads it.
     DATA.diseases[k] = { ...dis, parentDrugs: {} };
     key = k;
