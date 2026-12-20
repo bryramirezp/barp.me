@@ -27,7 +27,7 @@ const km = (m: number) => `${nf(m / 1000, Math.abs(m) < 1e6 ? 1 : 0)} km`;
 const tons = (kg: number) => `${nf(kg / 1000, kg < 100_000 ? 1 : 0)} t`;
 const kms = (ms: number) => `${nf(ms / 1000, 2)} km/s`;
 /** A dose in mSv; small ones in µSv. */
-const sv = (msv: number) => (msv < 0.1 ? `${nf(msv * 1000)} µSv` : `${nf(msv, msv < 10 ? 2 : 1)} mSv`);
+const sv = (msv: number) => (msv < 0.1 ? `${nf(msv * 1000, msv < 0.001 ? 2 : 0)} µSv` : `${nf(msv, msv < 10 ? 2 : 1)} mSv`);
 const doseRate = (msvh: number) => `${sv(msvh)}/h`;
 const speed = (ms: number) => (Math.abs(ms) < 10_000 ? `${nf(ms)} m/s` : kms(ms));
 function clock(s: number) {
