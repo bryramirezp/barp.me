@@ -192,3 +192,9 @@ test('deep space: cosmic rays only, about 0.8 mSv a day (Artemis I)', () => {
   assert.equal(d.trapped, 0);
   assert.ok(Math.abs(d.rate * 24 - 0.8) < 0.05, `${(d.rate * 24).toFixed(2)} mSv/day`);
 });
+
+test('the air shields cosmic rays: about 0.03 µSv/h at sea level, a few at 11 km', () => {
+  const at = (h: number) => doseAt([0, 6378137 + h, 0]).rate * 1000; // over the equator, µSv/h
+  assert.ok(at(0) > 0.005 && at(0) < 0.08, `sea level ${at(0).toFixed(3)}`);
+  assert.ok(at(11_000) > 0.3 && at(11_000) < 6, `11 km ${at(11_000).toFixed(2)}`);
+});

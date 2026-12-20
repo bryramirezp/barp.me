@@ -17,6 +17,7 @@
 
 import { DEG, R_EARTH } from '../vuelo/consts.ts';
 import type { V3 } from '../vuelo/vec.ts';
+import { atmosphere } from '../vuelo/atmosphere.ts';
 
 const POLE: V3 = (() => {
   const la = 80.59 * DEG, lo = -72.68 * DEG;
@@ -80,7 +81,9 @@ export function doseAt(p: V3): Dose {
   const far = Math.hypot(p[0], p[1], p[2]) / R_EARTH;
   const cutoff = far > 12 ? 0 : 14.9 / L ** 2;
   const sky = (1 + Math.sqrt(Math.max(0, 1 - 1 / far ** 2))) / 2;
-  const cosmic = (GCR_DEEP * sky) / (1 + (cutoff / 4) ** 1.2);
+  // The air overhead stops most of them: about 0.03 µSv/h at sea level, a few µSv/h at airliner height.
+  const air = Math.exp(-5.3 * (atmosphere(Math.max(0, far * R_EARTH - R_EARTH)).p / 101_325));
+  const cosmic = ((GCR_DEEP * sky) / (1 + (cutoff / 4) ** 1.2)) * air;
   let zone: Dose['zone'] = null;
   if (trapped > 0.05) zone = inner >= outer ? (Math.hypot(p[0], p[1], p[2]) - R_EARTH < 1_500_000 ? 'saa' : 'inner') : 'outer';
   return { rate: trapped + cosmic, trapped, cosmic, L, mlat, zone };
