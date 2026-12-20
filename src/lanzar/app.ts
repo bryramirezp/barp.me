@@ -26,6 +26,9 @@ const nf = (v: number, d = 0) => v.toLocaleString(locale(), { minimumFractionDig
 const km = (m: number) => `${nf(m / 1000, Math.abs(m) < 1e6 ? 1 : 0)} km`;
 const tons = (kg: number) => `${nf(kg / 1000, kg < 100_000 ? 1 : 0)} t`;
 const kms = (ms: number) => `${nf(ms / 1000, 2)} km/s`;
+/** A dose in mSv; small ones in µSv. */
+const sv = (msv: number) => (msv < 0.1 ? `${nf(msv * 1000)} µSv` : `${nf(msv, msv < 10 ? 2 : 1)} mSv`);
+const doseRate = (msvh: number) => `${sv(msvh)}/h`;
 const speed = (ms: number) => (Math.abs(ms) < 10_000 ? `${nf(ms)} m/s` : kms(ms));
 function clock(s: number) {
   s = Math.max(0, Math.floor(s));
@@ -796,6 +799,10 @@ function eventText(e: Flight['events'][number]): string {
     case 'moonCrash': return fill(t('evMoonCrash'), { v: speed(e.value ?? 0) });
     case 'cutoff': return t('evCutoff');
     case 'relight': return t('evRelight');
+    case 'saa': return fill(t('evSaa'), { v: doseRate(e.value ?? 0) });
+    case 'innerBelt': return fill(t('evInnerBelt'), { v: doseRate(e.value ?? 0) });
+    case 'outerBelt': return fill(t('evOuterBelt'), { v: doseRate(e.value ?? 0) });
+    case 'beltsOut': return fill(t('evBeltsOut'), { v: sv(e.value ?? 0) });
   }
 }
 
@@ -814,6 +821,7 @@ function takeEvents() {
       globe.setRocket(f.rocket, f.stage, f.shroud);
     }
     if (['maxq', 'shroud', 'space', 'burnout'].includes(e.key)) toast(eventText(e));
+    if (['saa', 'innerBelt', 'outerBelt', 'beltsOut'].includes(e.key)) toast(eventText(e), 6000);
     if (e.key === 'burnout' || e.key === 'stage') updateControls();
   }
 }
@@ -857,12 +865,19 @@ function showResult(won: boolean) {
   }
   $('#g-result').dataset.won = String(won);
   $('#g-result-title').textContent = title;
+  // What the crew took, in things people know: a chest X-ray is 0.1 mSv, and the world's natural background
+  // about 2.4 mSv a year (UNSCEAR 2008).
+  if (f.dose > 0.01) {
+    text += ` ${fill(t('radText'), { d: sv(f.dose), x: nf(f.dose / 0.1, f.dose < 1 ? 1 : 0), days: nf(f.dose / (2.4 / 365.25)) })}`;
+    if (f.beltDose > 0.01) text += ` ${fill(t('radBelts'), { belts: sv(f.beltDose) })}`;
+  }
   $('#g-result-text').textContent = text;
   const stats: [Key, string][] = [
     ['statTime', clock(f.t)],
     ['statMaxQ', `${nf(f.maxQ / 1000, 1)} kPa`],
     ['statMaxG', `${nf(f.maxG, 2)} g`],
     ['statDv', dv],
+    ['statDose', sv(f.dose)],
   ];
   $('#g-result-stats').innerHTML = stats.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('');
   $('#g-next').hidden = !won || missionKey === 'moon';
@@ -1038,6 +1053,8 @@ function renderHud() {
     stat(t('accel'), `${nf(f.accel / G0, 2)} g`),
     stat(t('q'), `${nf(f.q / 1000, 1)} kPa`, warnQ || warnA ? 'g-hot' : ''),
     stat(t('mass'), tons(f.mass())),
+    stat(t('radiation'), f.rad ? doseRate(f.rad.rate) : '—', f.rad && f.rad.trapped > 0.05 ? 'g-hot' : ''),
+    stat(t('doseTotal'), sv(f.dose)),
   ];
   if (missionKey === 'moon') {
     const m = f.moon.at(f.t);

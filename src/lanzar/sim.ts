@@ -11,6 +11,7 @@ import { moonPosition } from '../vuelo/ephem.ts';
 import { dragCoefficient } from '../vuelo/sls.ts';
 import { add, addScaled, cross, dot, norm, scale, sub, unit, type V3 } from '../vuelo/vec.ts';
 import { flowOf, idealDeltaV, thrustOf, type Rocket } from './rockets.ts';
+import { doseAt, fixed, type Dose } from './radiation.ts';
 
 export interface Site {
   lat: number; // degrees
@@ -28,7 +29,7 @@ export interface Setup {
 export type EndKind = 'crash' | 'breakup' | 'moonCrash';
 export type EventKey =
   | 'ignition' | 'liftoff' | 'maxq' | 'stage' | 'burnout' | 'shroud' | 'space' | 'orbit' | 'escape' | 'moon' | 'crash'
-  | 'breakup' | 'moonCrash' | 'cutoff' | 'relight';
+  | 'breakup' | 'moonCrash' | 'cutoff' | 'relight' | 'saa' | 'innerBelt' | 'outerBelt' | 'beltsOut';
 export interface FlightEvent {
   t: number;
   key: EventKey;
@@ -142,6 +143,10 @@ export class Flight {
   maxG = 0;
   minMoon = Infinity; // closest distance to the Moon's surface so far, m
   minMoonT = 0;
+  /** Radiation where the rocket is now, and the crew's dose so far (mSv): all of it, and the belts' share. */
+  rad: Dose | null = null;
+  dose = 0;
+  beltDose = 0;
   private wasThrusting = false;
   /** Height of the pad in the altitude model (a few metres off zero on the ellipsoid): the ground for the crash check. */
   private ground = 0;
@@ -388,6 +393,7 @@ export class Flight {
       this.maxQT = this.t;
     }
     this.maxG = Math.max(this.maxG, this.accel / G0);
+    this.irradiate(h);
     this.checks();
   }
 
@@ -398,6 +404,18 @@ export class Flight {
       this.fuel[i] = 0;
       this.log('burnout', undefined, this.rocket.stages[i].key);
     }
+  }
+
+  /** Adds the step's dose (trapezoid on the rate) and notes the first time into each belt and out of them. */
+  private irradiate(h: number) {
+    const rad = doseAt(fixed(this.r, spinAngle(this.setup.epoch, this.t)));
+    const was = this.rad ?? rad;
+    this.dose += ((was.rate + rad.rate) / 2) * (h / 3600);
+    this.beltDose += ((was.trapped + rad.trapped) / 2) * (h / 3600);
+    this.rad = rad;
+    if (rad.zone) this.log(rad.zone === 'saa' ? 'saa' : rad.zone === 'inner' ? 'innerBelt' : 'outerBelt', rad.rate);
+    // Out past both belts (L over 7) after going through them.
+    if (rad.L > 7 && (this.has('innerBelt') || this.has('outerBelt'))) this.log('beltsOut', this.beltDose);
   }
 
   private checks() {
@@ -447,7 +465,7 @@ export class Flight {
 
   /** Records an event once (stages and burnouts once per stage). */
   log(key: EventKey, value?: number, name?: string) {
-    const once: EventKey[] = ['liftoff', 'maxq', 'shroud', 'space', 'orbit', 'escape', 'moon', 'ignition'];
+    const once: EventKey[] = ['liftoff', 'maxq', 'shroud', 'space', 'orbit', 'escape', 'moon', 'ignition', 'saa', 'innerBelt', 'outerBelt', 'beltsOut'];
     if (once.includes(key)) {
       if (this.flagged.has(key)) return;
       this.flagged.add(key);

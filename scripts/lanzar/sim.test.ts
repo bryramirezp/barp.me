@@ -6,6 +6,7 @@ import { Flight, guidePitch, predict, lunarWindow, padPosition } from '../../src
 import { ROCKETS, liftoffMass, idealDeltaV } from '../../src/lanzar/rockets.ts';
 import { advice, moonAdvice } from '../../src/lanzar/advice.ts';
 import { norm } from '../../src/vuelo/vec.ts';
+import { doseAt, fixed } from '../../src/lanzar/radiation.ts';
 
 const KSC = { lat: 28.6082, lon: -80.6041 };
 const EPOCH = Date.UTC(2026, 11, 21, 15, 0, 0);
@@ -111,6 +112,9 @@ for (const late of [0, 3]) test(`following the hints from the pad to the Moon ge
   }
   assert.equal(f.end, null, `ended: ${f.end?.kind}, hints ${[...said]}`);
   assert.ok(f.has('moon'), `no Moon pass by T+${(f.t / 86400).toFixed(1)} d, hints ${[...said]}`);
+  // Apollo crews took 1.8 to 11.4 mGy per mission, there and back, mostly in the belts: a few mSv one way.
+  assert.ok(f.has('innerBelt') && f.has('beltsOut'), 'the path crosses the belts');
+  assert.ok(f.beltDose > 1 && f.beltDose < 6, `belts ${f.beltDose.toFixed(2)} mSv`);
 });
 
 test('SLS liftoff mass is the published 2,603 t (±0.2 %)', () => {
@@ -161,4 +165,30 @@ test('a lunar window puts the Moon in the launch plane', () => {
   assert.ok(w!.epoch > EPOCH && w!.epoch < EPOCH + 2.5 * 86400_000);
   const r = padPosition(KSC, w!.epoch, 0);
   assert.ok(norm(r) > 6.3e6);
+});
+
+test('the ISS takes about 0.5 mSv a day, a little over half of it in the South Atlantic Anomaly', () => {
+  const RE = 6378137, MU = 3.986004418e14, OM = 7.2921159e-5;
+  const a = RE + 400e3, n = Math.sqrt(MU / a ** 3), inc = (51.6 * Math.PI) / 180;
+  let trapped = 0, cosmic = 0, peak = { v: 0, lat: 0, lon: 0 };
+  for (let t = 0; t < 86400; t += 10) {
+    const u = n * t;
+    const r: [number, number, number] = [a * Math.cos(u), a * Math.sin(u) * Math.cos(inc), a * Math.sin(u) * Math.sin(inc)];
+    const p = fixed(r, OM * t);
+    const d = doseAt(p);
+    trapped += (d.trapped * 10) / 3600;
+    cosmic += (d.cosmic * 10) / 3600;
+    if (d.trapped > peak.v) peak = { v: d.trapped, lat: (Math.asin(p[2] / a) * 180) / Math.PI, lon: (Math.atan2(p[1], p[0]) * 180) / Math.PI };
+  }
+  const total = trapped + cosmic;
+  assert.ok(total > 0.35 && total < 0.7, `${total.toFixed(2)} mSv/day`);
+  assert.ok(trapped / total > 0.4 && trapped / total < 0.7, `anomaly share ${(trapped / total).toFixed(2)}`);
+  // The worst of it over the South Atlantic and South America.
+  assert.ok(peak.lat > -50 && peak.lat < 0 && peak.lon > -90 && peak.lon < 10, `peak at ${peak.lat.toFixed(0)}, ${peak.lon.toFixed(0)}`);
+});
+
+test('deep space: cosmic rays only, about 0.8 mSv a day (Artemis I)', () => {
+  const d = doseAt([200e6, 0, 0]);
+  assert.equal(d.trapped, 0);
+  assert.ok(Math.abs(d.rate * 24 - 0.8) < 0.05, `${(d.rate * 24).toFixed(2)} mSv/day`);
 });

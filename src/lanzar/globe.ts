@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { addTerrain, syncTerrain } from './terrain.ts';
 import { buildRocket, plumeTexture, type Frame } from './view.ts';
 import type { Rocket } from './rockets.ts';
+import { fieldLine } from './radiation.ts';
 import type { V3 } from '../vuelo/vec.ts';
 
 export type GlobeMode = 'setup' | 'rocket' | 'earth';
@@ -175,10 +176,12 @@ class Track {
   n = 0;
   casing: Ribbon;
   line: Ribbon;
-  constructor(max: number, color: string, dash: number) {
+  hasCasing: boolean;
+  constructor(max: number, color: string, dash: number, width = 2.5, opacity = 1, casing = true) {
     this.pts = new Float64Array(max * 3);
-    this.casing = new Ribbon('#05070d', 0.55, 5.5, dash);
-    this.line = new Ribbon(color, 1, 2.5, dash);
+    this.hasCasing = casing;
+    this.casing = new Ribbon('#05070d', 0.55, width + 3, dash);
+    this.line = new Ribbon(color, opacity, width, dash);
     this.casing.mesh.renderOrder = 1;
     this.line.mesh.renderOrder = 2;
   }
@@ -230,6 +233,8 @@ export class Globe {
   private radius = 4;
   private trail = new Track(6000, '#ffffff', 0);
   private pred = new Track(3000, '#ff6a3d', 7);
+  /** The Van Allen belts as field lines, Earth-fixed: the inner (protons) warm, the outer (electrons) cool. */
+  private belts: Track[] = [];
   private predEci: V3[] = [];
   private frame: Frame | null = null;
   private ground = 0; // terrain height under the pad, m
@@ -380,6 +385,16 @@ export class Globe {
     this.marker.frustumCulled = false;
     this.marker.visible = false;
     this.lines.add(this.trail.casing.mesh, this.trail.line.mesh, this.pred.casing.mesh, this.pred.line.mesh, this.marker);
+    for (const [L, color] of [[1.5, '#ffa347'], [4.5, '#6cc6ff']] as const) {
+      for (let k = 0; k < 12; k++) {
+        const pts = fieldLine(L, k * 30);
+        const b = new Track(pts.length, color, 0, 1.5, 0.45, false);
+        pts.forEach((p, i) => globeOf(geoOfFixed(p[0], p[1], p[2]), b.pts, i * 3));
+        b.n = pts.length;
+        this.belts.push(b);
+        this.lines.add(b.line.mesh);
+      }
+    }
 
     new ResizeObserver(() => this.map.resize()).observe(container);
   }
@@ -606,6 +621,13 @@ export class Globe {
     renderer.getDrawingBufferSize(this.size);
     const dpr = Math.min(devicePixelRatio, 2);
 
+    // The belts: from the Earth view, and from the rocket once it is up among them.
+    const beltsOn = this.mode === 'earth' || (this.mode === 'rocket' && !!base && base.alt > 1_500_000);
+    for (const b of this.belts) {
+      if (beltsOn) this.drawTrack(b, b.pts, b.n, anchor, e, eye, earth, dpr);
+      else b.line.mesh.visible = false;
+    }
+
     // Trail and prediction.
     this.drawTrack(this.trail, this.trail.pts, this.trail.n, anchor, e, eye, earth, dpr);
     if (f && this.predEci.length) {
@@ -694,7 +716,7 @@ export class Globe {
       }
       along[i] = acc;
     }
-    t.casing.build(clip, seen, along, n, this.size, dpr);
+    if (t.hasCasing) t.casing.build(clip, seen, along, n, this.size, dpr);
     t.line.build(clip, seen, along, n, this.size, dpr);
   }
 }
