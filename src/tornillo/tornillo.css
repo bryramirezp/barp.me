@@ -151,3 +151,6 @@ button { user-select: none; -webkit-user-select: none; }
 .measure-label { z-index: 4; border-color: #ffb46b; color: var(--ink); }
 .measure-hint { margin: 0; color: var(--warm); }
 .scene.is-measuring { cursor: crosshair !important; }
+
+/* Inside the launch game: the game frames the viewer, so the page's own header links and intro step aside. */
+body[data-embed] .crumb, body[data-embed] .crumb-sep, body[data-embed] .crumb-current, body[data-embed] #language, body[data-embed] #link, body[data-embed] .intro { display: none; }

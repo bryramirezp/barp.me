@@ -2,6 +2,7 @@ export type Lang = 'en' | 'es';
 export type Phase = 'ascent' | 'orbit' | 'coast' | 'entry' | 'lab';
 
 const en = {
+  backToGame: '← Launch your own rocket',
   kicker: 'Artemis I, simulated',
   title: 'Flying SLS to the Moon, with the physics',
   intro: 'Every curve here comes out of Newton’s laws run in your browser: gravity, the air, the engines and the Moon’s pull, integrated step by step from the published masses and thrusts, then checked against what NASA reported from the real flight.',
@@ -112,6 +113,7 @@ const en = {
 };
 
 const es: typeof en = {
+  backToGame: '← Lanza tu propio cohete',
   kicker: 'Artemis I, simulada',
   title: 'Llevar el SLS a la Luna, con la física',
   intro: 'Cada curva de aquí sale de las leyes de Newton calculadas en tu navegador: la gravedad, el aire, los motores y el tirón de la Luna, integrados paso a paso desde las masas y empujes publicados, y luego comparados con lo que la NASA informó del vuelo real.',

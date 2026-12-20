@@ -17,6 +17,18 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 const coarse = matchMedia('(pointer: coarse)').matches;
 
 let lang: Lang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
+
+// Inside the launch game (/afuera/artemis/), clicking the rocket in flight opens this viewer with ?embed=1: the page's
+// own header and intro step aside, the language follows the game, and `gone` lists the groups or parts that have
+// already left the rocket (boosters after separation, the abort tower once jettisoned), which are not shown.
+const params = new URLSearchParams(location.search);
+const embed = params.get('embed') === '1';
+const askedLang = params.get('lang');
+if (askedLang === 'es' || askedLang === 'en') lang = askedLang;
+const gone = new Set((params.get('gone') ?? '').split(',').filter(Boolean));
+const present = (part: Part) => !gone.has(part.group) && !gone.has(part.id);
+const shownParts = PARTS.filter(present);
+if (embed) document.body.dataset.embed = '';
 const t = (key: StringKey) => STRINGS[lang][key];
 
 const ACCENT = new THREE.Color('#ed4e22');
@@ -148,11 +160,20 @@ addEventListener('resize', resize);
 resize();
 
 function homeView() {
-  // Fit the rocket's ~100 m in the viewport height.
-  const height = 100;
-  const fit = (height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * (camera.aspect < 0.8 ? 1.45 : 1.08);
+  // Fit the rocket's ~100 m in the viewport height; in flight, what is left of it.
+  let height = 100;
+  let middle = 47;
+  if (gone.size && model) {
+    const box = new THREE.Box3();
+    for (const p of pieces) box.expandByObject(p.mesh);
+    if (!box.isEmpty()) {
+      height = Math.max(10, box.max.y - box.min.y);
+      middle = (box.max.y + box.min.y) / 2;
+    }
+  }
+  const fit = (height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * (camera.aspect < 0.8 ? 1.45 : 1.08) * (embed ? 1.22 : 1);
   // On tall screens the title sits over the top of the rocket: aim higher so the rocket sits lower.
-  const target = new THREE.Vector3(0, 47 + (camera.aspect < 0.8 ? 5 : 0), 0);
+  const target = new THREE.Vector3(0, middle + (camera.aspect < 0.8 && !embed ? height * 0.05 : 0), 0);
   const position = target.clone().add(new THREE.Vector3(0.62, 0.12, 1).normalize().multiplyScalar(fit));
   return { target, position };
 }
@@ -196,6 +217,10 @@ loader.load(
       const [id, inst] = mesh.name.split('#');
       const part = PART_BY_ID.get(id);
       if (!part) return;
+      if (!present(part)) {
+        mesh.visible = false;
+        return;
+      }
       const mat = new THREE.MeshStandardMaterial({ ...FINISHES[part.finish], side: THREE.DoubleSide, emissive: '#000000' });
       mat.onBeforeCompile = hatchCut;
       mesh.material = mat;
@@ -212,6 +237,7 @@ loader.load(
     }
     scene.add(gltf.scene);
     model = gltf.scene;
+    model.updateMatrixWorld(true);
     const home = homeView();
     controls.target.copy(home.target);
     camera.position.copy(home.position);
@@ -321,8 +347,8 @@ function select(piece: Piece | null, focus = false) {
 }
 
 function step(delta: number) {
-  const i = selected ? partIndex(selected.part) : -1;
-  const next = PARTS[(i + delta + PARTS.length) % PARTS.length];
+  const at = selected ? shownParts.indexOf(selected.part) : -1;
+  const next = shownParts[(at + delta + shownParts.length) % shownParts.length];
   select(byPart.get(next.id)![0], true);
 }
 
@@ -644,8 +670,8 @@ const search = $<HTMLInputElement>('#parts-search');
 const panel = $('#parts');
 
 function renderList() {
-  $('#parts-open').textContent = fill(t('parts'), { n: PARTS.length });
-  const groups = Object.keys(GROUPS) as Group[];
+  $('#parts-open').textContent = fill(t('parts'), { n: shownParts.length });
+  const groups = (Object.keys(GROUPS) as Group[]).filter((g) => shownParts.some((p) => p.group === g));
   list.replaceChildren(
     ...groups.map((g) => {
       const section = document.createElement('li');
@@ -654,7 +680,7 @@ function renderList() {
       head.textContent = GROUPS[g][lang];
       const ol = document.createElement('ol');
       const subs = new Map((SUBGROUPS[g] ?? []).map((s) => [s.start, s.name]));
-      for (const part of PARTS.filter((p) => p.group === g)) {
+      for (const part of shownParts.filter((p) => p.group === g)) {
         const sub = subs.get(part.id);
         if (sub) {
           const h = document.createElement('li');

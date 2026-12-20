@@ -2,8 +2,8 @@
 import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 
-const title = 'Afuera — Artemis I, simulated with real physics | barp.me';
-const description = 'NASA’s SLS and Orion flown from liftoff to splashdown with Newton’s laws in your browser: boosters, core stage, the upper stage’s burns, five days to the Moon and a skip reentry, each checked against what Artemis I really did. Part of Afuera, a bench for leaving Earth.';
+const title = 'Afuera — launch a rocket from the Earth, with real physics | barp.me';
+const description = 'Fly SLS, Falcon 9 or Saturn V yourself from a real launch pad: throttle, pitch and staging live, with Newton’s laws, the real atmosphere and the Moon’s pull run in your browser, and the path ahead predicted as you burn. Missions to space, orbit, escape and the Moon, plus NASA’s Artemis I flight replayed. Part of Afuera, a bench for leaving Earth.';
 const canonical = new URL('/afuera/artemis/', Astro.site);
 const image = new URL('/social-preview.png', Astro.site);
 ---
@@ -19,7 +19,7 @@ const image = new URL('/social-preview.png', Astro.site);
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="barp.me" />
-    <meta property="og:title" content="Afuera — Artemis I, simulated with real physics" />
+    <meta property="og:title" content="Afuera — launch a rocket from the Earth, with real physics" />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
@@ -27,14 +27,214 @@ const image = new URL('/social-preview.png', Astro.site);
     <title>{title}</title>
   </head>
   <body>
-    <div class="page">
+    <div id="game" class="g" data-state="setup">
+      <header class="topbar">
+        <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-t="back">barp.me</span></a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">Afuera</span>
+        <nav class="tabs" aria-label="Afuera">
+          <a href="/afuera/" data-t="tabBench">Bench</a>
+          <a href="/afuera/artemis/" aria-current="page" data-t="tabLaunch">Artemis</a>
+        </nav>
+        <div class="topbar-actions">
+          <button id="g-about-open" class="ghost" type="button" data-t="about">How it works</button>
+          <button id="g-language" class="ghost" type="button">Español</button>
+        </div>
+      </header>
+
+      <aside class="g-panel">
+        <section id="g-setup" class="g-setup" aria-labelledby="g-title">
+          <p class="g-kicker" data-t="kicker">Afuera · Artemis</p>
+          <h1 id="g-title" data-t="title">Launch a rocket from the Earth</h1>
+          <p class="g-intro" data-t="intro"></p>
+
+          <h2 class="g-label" id="g-mission-label" data-t="mission">Mission</h2>
+          <div id="g-missions" class="g-missions" role="radiogroup" aria-labelledby="g-mission-label"></div>
+
+          <h2 class="g-label" id="g-rocket-label" data-t="rocket">Rocket</h2>
+          <div id="g-rockets" class="g-seg" role="radiogroup" aria-labelledby="g-rocket-label"></div>
+          <label class="g-knob"><span data-t="payload">Payload</span><input id="g-payload" type="range" min="0" max="1" step="0.001" /><output id="g-payload-out"></output></label>
+
+          <h2 class="g-label" id="g-site-label" data-t="site">Pad</h2>
+          <div id="g-sites" class="g-sites" role="radiogroup" aria-labelledby="g-site-label"></div>
+          <p class="g-hint" data-t="siteHint"></p>
+          <label class="g-knob"><span data-t="azimuth">Heading</span><input id="g-azimuth" type="range" min="0" max="359" step="1" value="90" /><output id="g-azimuth-out"></output></label>
+
+          <div id="g-derived" class="g-derived" aria-live="polite"></div>
+          <button id="g-topad" class="g-go" type="button" data-t="toPad">Go to the pad</button>
+        </section>
+
+      </aside>
+
+      <div id="g-stage" class="g-stage">
+        <div id="g-map" class="g-view" role="img" aria-label="The Earth and your rocket"></div>
+        <canvas id="g-scene" class="g-view" role="img" aria-label="The Moon, the Earth and your rocket" hidden></canvas>
+        <div id="g-next" class="g-next" role="status" aria-live="polite" hidden>
+          <span id="g-next-keys" class="g-next-keys"></span>
+          <span class="g-next-body"><span id="g-next-text"></span> <span id="g-next-auto" class="g-next-auto"></span></span>
+        </div>
+        <p id="g-toast" class="g-toast" role="status" aria-live="polite"></p>
+        <div class="g-left">
+          <section id="g-flight" class="g-flight g-card" hidden>
+            <p class="g-kicker" id="g-fmission"></p>
+            <p class="g-goal" id="g-fgoal"></p>
+            <div class="g-meter"><span id="g-fbar"></span></div>
+            <p class="g-hint" id="g-fhint"></p>
+            <h2 class="g-label g-sr" data-t="log">Flight log</h2>
+            <ol id="g-log" class="g-log"></ol>
+            <div class="g-panel-actions">
+              <button id="g-change" class="ghost" type="button" data-t="change">Change mission</button>
+              <button id="g-assist" class="ghost" type="button" aria-pressed="true">Autopilot: on</button>
+              <button id="g-keys-toggle" class="ghost" type="button" aria-expanded="false" aria-controls="g-keys" data-t="keys">Keys</button>
+              <button id="g-coach-again" class="ghost" type="button" data-t="coachAgain">Replay the guide</button>
+            </div>
+            <dl id="g-keys" class="g-keys" hidden>
+              <div><dt><kbd>Space</kbd></dt><dd data-t="kSpace"></dd></div>
+              <div><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd data-t="kThrottle"></dd></div>
+              <div><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd data-t="kPitch"></dd></div>
+              <div><dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd data-t="kFull"></dd></div>
+              <div><dt><kbd>F</kbd></dt><dd data-t="kPrograde"></dd></div>
+              <div><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd data-t="kWarp"></dd></div>
+              <div><dt><kbd>C</kbd></dt><dd data-t="kCam"></dd></div>
+              <div><dt><kbd>Esc</kbd></dt><dd data-t="kPause"></dd></div>
+              <div><dt data-t="clickRocket">Click the rocket</dt><dd data-t="kParts"></dd></div>
+            </dl>
+          </section>
+          <aside id="g-coach" class="g-coach" aria-live="polite" aria-labelledby="g-coach-title" hidden>
+            <p id="g-coach-n" class="g-coach-n"></p>
+            <p id="g-coach-keys" class="g-coach-keys"></p>
+            <h3 id="g-coach-title" class="g-coach-title"></h3>
+            <p id="g-coach-body" class="g-coach-body"></p>
+            <div class="g-coach-actions">
+              <button id="g-coach-skip" class="ghost" type="button" data-t="coachSkip">Skip step</button>
+              <button id="g-coach-off" class="ghost" type="button" data-t="coachOff">Close guide</button>
+            </div>
+          </aside>
+        </div>
+        <section id="g-parts" class="g-parts" aria-labelledby="g-parts-title" hidden>
+          <header class="g-parts-bar">
+            <div>
+              <h2 id="g-parts-title" class="g-kicker" data-t="partsTitle">Tornillo · the rocket part by part</h2>
+              <p id="g-parts-when" class="g-parts-when"></p>
+            </div>
+            <button id="g-parts-resume" class="g-go g-parts-resume" type="button"><span aria-hidden="true">▶</span> <span data-t="resume">Resume flight</span></button>
+          </header>
+          <iframe id="g-parts-frame" class="g-parts-frame" title="The rocket’s parts" data-t-title="partsLabel" loading="lazy"></iframe>
+          <p id="g-parts-none" class="g-parts-none" hidden></p>
+        </section>
+
+        <div id="g-hud" class="g-hud" hidden></div>
+
+        <div id="g-controls" class="g-controls" hidden>
+          <div class="g-ctl g-throttle">
+            <label for="g-throttle" data-t="throttle">Throttle</label>
+            <input id="g-throttle" type="range" min="0" max="1" step="0.01" value="1" />
+            <output id="g-throttle-out">100 %</output>
+          </div>
+          <div class="g-ctl g-attitude">
+            <canvas id="g-dial" width="150" height="150" role="img" aria-label="Pitch"></canvas>
+            <div class="g-row">
+              <button id="g-pitch-up" class="g-btn" type="button" aria-label="Pitch up">↑</button>
+              <output id="g-pitch-out">90°</output>
+              <button id="g-pitch-down" class="g-btn" type="button" aria-label="Pitch down">→</button>
+            </div>
+            <button id="g-prograde" class="g-btn g-wide" type="button" aria-pressed="false" data-t="prograde">Follow velocity</button>
+          </div>
+          <div class="g-ctl g-actions">
+            <button id="g-stagebtn" class="g-go" type="button" data-t="ignite">Ignite</button>
+            <div class="g-row" role="group" aria-label="Time">
+              <button id="g-slower" class="g-btn" type="button" aria-label="Slower">−</button>
+              <output id="g-warp-out">1×</output>
+              <button id="g-faster" class="g-btn" type="button" aria-label="Faster">+</button>
+            </div>
+            <div id="g-cams" class="g-seg g-cams" role="group" aria-label="Camera">
+              <button type="button" data-cam="rocket" data-t="camRocket" aria-pressed="true">Rocket</button>
+              <button type="button" data-cam="earth" data-t="camEarth" aria-pressed="false">Earth</button>
+              <button type="button" data-cam="moon" data-t="camMoon" aria-pressed="false">Moon</button>
+            </div>
+            <button id="g-pause" class="g-btn g-wide" type="button" data-t="pause">Pause</button>
+          </div>
+        </div>
+
+        <div id="g-result" class="g-result" role="dialog" aria-labelledby="g-result-title" hidden>
+          <h2 id="g-result-title"></h2>
+          <p id="g-result-text"></p>
+          <dl id="g-result-stats" class="g-stats"></dl>
+          <div class="g-row">
+            <button id="g-again" class="g-go" type="button" data-t="restart">Again</button>
+            <button id="g-next" class="ghost" type="button" data-t="next">Next mission</button>
+            <button id="g-keep" class="ghost" type="button" data-t="keep">Keep flying</button>
+            <button id="g-change2" class="ghost" type="button" data-t="change">Change mission</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="g-about" class="about" aria-labelledby="g-about-title">
+      <div class="about-head">
+        <h2 id="g-about-title" data-t="about">How it works</h2>
+        <button id="g-about-close" class="ghost" type="button" data-t="close">Close</button>
+      </div>
+      <div data-glang="es">
+        <p>El cohete vuela con las mismas ecuaciones que la repetición de Artemis I de esta página, calculadas en tu navegador mientras lo pilotas: unas 20 veces por segundo de vuelo, y más rápido cuando aceleras el tiempo.</p>
+        <h3>1 · Las ecuaciones</h3>
+        <p class="eq">d²r/dt² = −μr/|r|³ (1 + J2) + a<sub>Luna</sub> + (T − D) / m · nariz,   dm/dt = −T<sub>vacío</sub> / (I<sub>sp</sub> g₀),   T = T<sub>vacío</sub> − p · A<sub>salida</sub></p>
+        <p>La gravedad incluye el achatamiento de la Tierra (J2) y el tirón de la Luna, que está donde la pone su efeméride en la fecha del despegue. El aire es la Atmósfera Estándar de EE. UU. de 1976 y gira con la Tierra; la resistencia depende del número de Mach. El empuje baja cerca del suelo porque la presión del aire empuja contra la salida de las toberas. Se integra con Runge–Kutta de cuarto orden, con pasos de 0,05 s cuando hay motores o aire, y más largos en el vacío.</p>
+        <h3>2 · Lo que ves</h3>
+        <p>La línea punteada es la trayectoria que seguiría el cohete con los motores apagados, recalculada varias veces por segundo con las mismas fuerzas: una órbita cerrada, una parábola que vuelve al suelo o un camino que se curva al pasar junto a la Luna. El Δv que queda es la ecuación de Tsiolkovsky, Δv = I<sub>sp</sub> g₀ ln(m₀/m₁), etapa por etapa con lo que les queda de propelente. Apogeo y perigeo salen de la energía y el momento angular (vis-viva).</p>
+        <p>Cerca de la Tierra, el planeta es el mismo motor que el Atlas de Bateleur: MapLibre GL en proyección de globo sobre los mapas de OpenStreetMap de OpenFreeMap, con el relieve de Mapterhorn (datos Copernicus de 30 m) sombreado desde lejos y levantado a su altura real de cerca, así que la plataforma tiene sus edificios, su costa y sus colinas. El cohete, su estela y el camino previsto se dibujan dentro del mapa, a su altura real, en el marco local de la plataforma y en doble precisión. Lejos, hacia la Luna, la Tierra se dibuja trazando un rayo por cada píxel hasta la esfera, con dispersión de Rayleigh y costas de Natural Earth 1:50m.</p>
+        <h3>3 · Por qué se rompe un cohete</h3>
+        <p>La presión dinámica q = ½ρv² es el viento que enfrenta la estructura. Si la nariz no apunta hacia donde va el aire, ese viento empuja de lado: los cohetes reales limitan q × ángulo de ataque. Aquí se rompe pasando los 150 kPa·grado, o con más presión de la que aguanta cada cohete (55 a 60 kPa). Por eso se gira poco y temprano y después se deja que la gravedad incline la trayectoria: el giro gravitacional.</p>
+        <h3>4 · Los cohetes</h3>
+        <ul>
+          <li>SLS Block 1: los datos del modelo de Artemis I (guías de referencia del SLS de la NASA), con la curva de empuje de los propulsores sólidos.</li>
+          <li>Falcon 9 Block 5: cifras públicas redondeadas (guía de usuario de SpaceX y Wikipedia), versión desechable.</li>
+          <li>Saturn V: cifras redondeadas de la evaluación de vuelo del Apollo 11 de la NASA. Sus motores F-1 y J-2 no se podían regular: solo encendidos o apagados.</li>
+        </ul>
+        <h3>5 · Lo que se simplifica</h3>
+        <ul>
+          <li>La nariz apunta donde la mandas al instante; no hay rotación del cuerpo ni viento.</li>
+          <li>La cofia y la torre de escape se sueltan solas a 110 km. Las etapas se encienden en cuanto se suelta la anterior.</li>
+          <li>Ni el Sol ni la presión de su luz empujan al cohete; la Luna sí.</li>
+          <li>La ventana lunar busca el momento en que el plano de despegue contiene la posición de la Luna tres días y medio después.</li>
+        </ul>
+        <p class="sources">Fuentes: Atmósfera Estándar de EE. UU. 1976; Vallado, Fundamentals of Astrodynamics; Montenbruck y Gill, Satellite Orbits; guías de referencia del SLS de la NASA 2022 y 2025; Falcon User’s Guide de SpaceX; NASA, Saturn V Launch Vehicle Flight Evaluation Report AS-506; costas de Natural Earth (dominio público); mapas © OpenMapTiles y © colaboradores de OpenStreetMap vía OpenFreeMap; relieve © Mapterhorn, Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018.</p>
+      </div>
+      <div data-glang="en" hidden>
+        <p>The rocket flies on the same equations as this page’s Artemis I replay, worked out in your browser while you fly it: about twenty times per second of flight, and faster when you speed time up.</p>
+        <h3>1 · The equations</h3>
+        <p class="eq">d²r/dt² = −μr/|r|³ (1 + J2) + a<sub>Moon</sub> + (T − D) / m · nose,   dm/dt = −T<sub>vac</sub> / (I<sub>sp</sub> g₀),   T = T<sub>vac</sub> − p · A<sub>exit</sub></p>
+        <p>Gravity includes the Earth’s flattening (J2) and the Moon’s pull, with the Moon where its ephemeris puts it on the launch date. The air is the U.S. Standard Atmosphere 1976 and turns with the Earth; drag depends on the Mach number. Thrust is lower near the ground because the air pushes back on the nozzle exits. Integration is fourth-order Runge–Kutta, 0.05 s steps with engines or air and longer ones in vacuum.</p>
+        <h3>2 · What you see</h3>
+        <p>The dotted line is the path the rocket would follow with the engines off, recomputed several times a second with the same forces: a closed orbit, an arc back to the ground, or a path that bends as it passes the Moon. Δv left is Tsiolkovsky’s equation, Δv = I<sub>sp</sub> g₀ ln(m₀/m₁), stage by stage with the propellant they have left. Apogee and perigee come from the energy and angular momentum (vis-viva).</p>
+        <p>Near the Earth, the planet is the engine of Bateleur’s Atlas: MapLibre GL in globe projection over OpenFreeMap’s OpenStreetMap maps, with Mapterhorn’s elevation (Copernicus 30 m data) shaded from afar and raised to its real height close in, so the pad has its buildings, its coast and its hills. The rocket, its trail and the predicted path are drawn inside the map at their real height, in the pad’s local frame and in double precision. Far out, towards the Moon, the Earth is drawn by tracing a ray from every pixel to the sphere, with Rayleigh scattering and Natural Earth 1:50m coastlines.</p>
+        <h3>3 · Why a rocket breaks</h3>
+        <p>Dynamic pressure q = ½ρv² is the wind the structure faces. If the nose does not point where the air comes from, that wind pushes sideways: real rockets limit q × angle of attack. Here it breaks past 150 kPa·degree, or above the pressure each rocket takes (55 to 60 kPa). That is why rockets turn a little, early, and then let gravity bend the path: the gravity turn.</p>
+        <h3>4 · The rockets</h3>
+        <ul>
+          <li>SLS Block 1: the Artemis I model’s data (NASA SLS reference guides), with the solid boosters’ thrust curve.</li>
+          <li>Falcon 9 Block 5: rounded public figures (SpaceX user’s guide and Wikipedia), expendable.</li>
+          <li>Saturn V: rounded figures from NASA’s Apollo 11 flight evaluation. Its F-1 and J-2 engines could not be throttled: only on or off.</li>
+        </ul>
+        <h3>5 · What is simplified</h3>
+        <ul>
+          <li>The nose points where you send it at once; no body rotation, no wind.</li>
+          <li>The fairing and escape tower drop by themselves at 110 km. Each stage lights as soon as the one below is dropped.</li>
+          <li>Neither the Sun’s pull nor its light pushes the rocket; the Moon does.</li>
+          <li>The lunar window looks for the moment the launch plane holds where the Moon will be three and a half days later.</li>
+        </ul>
+        <p class="sources">Sources: U.S. Standard Atmosphere 1976; Vallado, Fundamentals of Astrodynamics; Montenbruck & Gill, Satellite Orbits; NASA SLS Reference Guides 2022 and 2025; SpaceX Falcon User’s Guide; NASA, Saturn V Launch Vehicle Flight Evaluation Report AS-506; Natural Earth coastlines (public domain); maps © OpenMapTiles and © OpenStreetMap contributors via OpenFreeMap; elevation © Mapterhorn, Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018.</p>
+      </div>
+    </dialog>
+
+    <div id="replay" class="page" hidden>
       <header class="topbar">
         <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-i18n="back">barp.me</span></a>
         <span class="crumb-sep" aria-hidden="true">/</span>
         <span class="crumb-current">Afuera</span>
         <nav class="tabs" aria-label="Afuera">
           <a href="/afuera/" data-i18n="tabBench">Bench</a>
-          <a href="/afuera/artemis/" aria-current="page">Artemis I</a>
+          <a href="/afuera/artemis/" aria-current="page">Artemis</a>
         </nav>
         <div class="topbar-actions">
           <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
@@ -43,6 +243,7 @@ const image = new URL('/social-preview.png', Astro.site);
       </header>
 
       <section class="intro" aria-labelledby="title">
+        <a class="back-game" href="/afuera/artemis/" data-i18n="backToGame">← Launch your own</a>
         <p class="eyebrow accent-text" data-i18n="kicker">Artemis I, simulated</p>
         <h1 id="title" data-i18n="title">Flying SLS to the Moon, with the physics</h1>
         <p class="body" data-i18n="intro"></p>
@@ -130,8 +331,8 @@ const image = new URL('/social-preview.png', Astro.site);
     </dialog>
 
     <script>
-      import '../../vuelo/vuelo.css';
-      import '../../vuelo/app.ts';
+      import '../../lanzar/lanzar.css';
+      import '../../lanzar/app.ts';
     </script>
   </body>
 </html>
