@@ -431,6 +431,13 @@ async function search(term: string, now = false) {
 /* ---------- events ---------- */
 
 box.addEventListener('input', () => void search(box.value));
+for (const b of document.querySelectorAll<HTMLButtonElement>('.eg')) {
+  b.addEventListener('click', () => {
+    box.value = b.dataset.q!;
+    box.focus();
+    void search(box.value, true);
+  });
+}
 box.addEventListener('keydown', (e) => {
   if (!hits.length) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

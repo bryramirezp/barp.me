@@ -46,6 +46,11 @@ const image = new URL('/social-preview.png', Astro.site);
         <div class="search">
           <label class="eyebrow" for="q" data-i18n="searchLabel">Search 129,375 nodes</label>
           <input id="q" type="search" autocomplete="off" spellcheck="false" />
+          <p class="hint">
+            <span data-i18n="tryThese">Try</span>
+            <button class="eg" type="button" data-q="sarcoma">sarcoma</button><button class="eg" type="button" data-q="EZH2">EZH2</button><button class="eg" type="button" data-q="tazemetostat">tazemetostat</button>
+            <span data-i18n="namesAreEnglish"></span>
+          </p>
           <div id="facets" class="facets"></div>
           <ul id="hits" class="hits"></ul>
         </div>
