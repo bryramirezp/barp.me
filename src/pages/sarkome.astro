@@ -1,0 +1,137 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+
+const title = 'Sarkome — What does the world know about one rare cancer? | barp.me';
+const description =
+  'Walk outward from alveolar soft part sarcoma in PrimeKG, Harvard’s knowledge graph of 8.1 million biomedical links. Seven links, two genes, no drug that touches either: watch a rare disease turn from a dead end into a list of candidates, two hops out, noise and all.';
+const canonical = new URL('/sarkome/', Astro.site);
+const image = new URL('/social-preview.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="barp.me" />
+    <meta property="og:title" content="Sarkome — What does the world know about one rare cancer?" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span data-i18n="back">barp.me</span></a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">Sarkome</span>
+        <div class="topbar-actions">
+          <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
+          <button id="language" class="ghost" type="button" data-i18n="language">Español</button>
+        </div>
+      </header>
+
+      <section class="side" aria-labelledby="question">
+        <p class="eyebrow accent-text" data-i18n="kicker">A rare disease in a knowledge graph</p>
+        <h1 id="question" data-i18n="question">What does the world know about one rare cancer?</h1>
+        <p class="intro" data-i18n="intro"></p>
+
+        <div class="picker">
+          <label class="eyebrow" for="disease" data-i18n="diseaseLabel">Disease</label>
+          <select id="disease"></select>
+        </div>
+
+        <div id="steps" class="steps" aria-live="polite"></div>
+        <div id="lists" class="lists"></div>
+
+        <p class="caution" data-i18n="caution"></p>
+      </section>
+
+      <div class="stage">
+        <canvas id="graph" role="img" aria-label="The disease and what the graph reaches from it"></canvas>
+        <div id="tip" class="tip" role="status" aria-live="polite"></div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background:#ed4e22"></i><span data-i18n="legendDisease">disease</span></span>
+          <span><i style="background:#eef1f6"></i><span data-i18n="legendGene">gene</span></span>
+          <span><i style="background:#6b7586"></i><span data-i18n="legendProtein">protein</span></span>
+          <span><i style="background:#9aa4b4"></i><span data-i18n="legendDrug">drug</span></span>
+          <span><i style="background:#ffb46b"></i><span data-i18n="legendHit">cancer drug</span></span>
+        </div>
+        <p id="cap" class="cap"></p>
+      </div>
+
+      <div class="bar">
+        <button id="go" class="go" type="button">Walk one step</button>
+        <div id="stats" style="display:flex;gap:22px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+
+    <dialog id="about" class="about" aria-labelledby="about-title">
+      <div class="about-head">
+        <h2 id="about-title" data-i18n="about">How it works</h2>
+        <button id="about-close" class="ghost" type="button" data-i18n="close">Close</button>
+      </div>
+
+      <div data-lang="en">
+        <p>Every number on this page is a count of rows in one file: <code>kg.csv</code>, the Precision Medicine Knowledge Graph published by Payal Chandak, Kexin Huang and Marinka Zitnik at Harvard. It holds 129,375 entities and 8,100,498 links assembled from twenty curated biomedical resources — diseases, genes and proteins, drugs, phenotypes, pathways, anatomy and side effects.</p>
+
+        <h3>Why this page exists</h3>
+        <p>Sarkome was a project I started after my brother Gerald died of alveolar soft part sarcoma. The idea was to ground a language model in this graph so it would propose drug candidates instead of plausible sentences. This page is the part of it that was actually true, extracted and left standing on its own.</p>
+
+        <h3>The walk</h3>
+        <p>Step 1 asks the graph what it holds about the disease directly: the genes marked <em>associated with</em> it, its phenotypes, its parents and children in the disease ontology. Step 2 asks the repurposing question — is there a drug with a <em>target</em> link to one of those genes? For alveolar soft part sarcoma the answer is zero, out of 7,957 drugs. Step 3 follows <em>protein–protein interaction</em> links out of those genes. Step 4 collects every drug targeting one of the proteins reached. Step 5 keeps only the drugs whose approved indications name a cancer.</p>
+
+        <h3>What the graph found</h3>
+        <p>Alveolar soft part sarcoma has seven links. Its two genes, ASPSCR1 and TFE3, are the two halves of the t(X;17) fusion that defines it. Nothing is pointed at either. One hop further out they touch 49 proteins; eighteen of those carry drugs, 71 in all. Three of the 71 are cancer drugs, and one of them is interesting: <strong>Tazemetostat</strong>, an EZH2 inhibitor approved for epithelioid sarcoma, reached through EZH2’s interaction with ASPSCR1. <strong>VCP</strong> also appears on the list — the protein the project’s whitepaper had argued was the target, found here by a graph that was never told about it.</p>
+
+        <h3>What this is not</h3>
+        <p>A path between two nodes means somebody once recorded both links, in different experiments, for different reasons. It does not mean the drug works. Most of what the second hop returns is chemical noise: glucose, ammonia, copper, aluminium — promiscuous molecules that appear next to everything. The graph is a way to generate questions cheaply; answering one still costs a laboratory years. <strong>Nothing here is medical advice.</strong></p>
+
+        <h3>Rare means poorly connected</h3>
+        <p>The disease selector makes the real point. Alveolar soft part sarcoma: 7 links. Synovial sarcoma: 14. Ewing sarcoma: 28. Leiomyosarcoma: 41. Breast cancer: 1,084. That ratio is not biology. It is how much of the world’s attention each disease has had, and it is the reason a graph is worth building: it lets a disease nobody studies borrow from the ones everybody does.</p>
+
+        <h3>How it was built</h3>
+        <p>kg.csv was read once, end to end, and the neighbourhood of each disease written out as a small JSON file the browser holds in memory. The drawing is plain canvas: concentric rings, one per hop, no physics. The original system behind it — PrimeKG loaded into Neo4j with vector indexes, a FastAPI service holding the Cypher for repurposing, targets, combinations and mechanism paths, and a LangGraph agent on Gemini that routed questions to it — is on <a href="https://github.com/bryramirezp/sarkome">GitHub</a>.</p>
+
+        <p class="sources">Sources: P. Chandak, K. Huang and M. Zitnik, “Building a knowledge graph to enable precision medicine”, Scientific Data 10, 67 (2023). Data: Harvard Dataverse, doi:10.7910/DVN/IXA7BM, file 6180620, read in full on 20 December 2026. Drug indications and targets in PrimeKG come from DrugBank and the Drug Repurposing Hub; disease–gene links from DisGeNET and the Human Phenotype Ontology.</p>
+      </div>
+
+      <div data-lang="es" hidden>
+        <p>Cada número de esta página es una cuenta de filas de un solo archivo: <code>kg.csv</code>, el Grafo de Conocimiento de Medicina de Precisión publicado por Payal Chandak, Kexin Huang y Marinka Zitnik en Harvard. Tiene 129.375 entidades y 8.100.498 vínculos armados a partir de veinte recursos biomédicos curados — enfermedades, genes y proteínas, fármacos, fenotipos, vías, anatomía y efectos adversos.</p>
+
+        <h3>Por qué existe esta página</h3>
+        <p>Sarkome fue un proyecto que empecé después de que mi hermano Gerald muriera de sarcoma alveolar de partes blandas. La idea era anclar un modelo de lenguaje en este grafo para que propusiera candidatos a fármaco en vez de frases plausibles. Esta página es la parte que de verdad era cierta, extraída y puesta a sostenerse sola.</p>
+
+        <h3>El recorrido</h3>
+        <p>El paso 1 le pregunta al grafo qué guarda directamente sobre la enfermedad: los genes marcados como <em>asociados</em> a ella, sus fenotipos, sus padres e hijos en la ontología. El paso 2 hace la pregunta del reposicionamiento — ¿hay algún fármaco con un vínculo de <em>diana</em> hacia uno de esos genes? Para el sarcoma alveolar de partes blandas la respuesta es cero, entre 7.957 fármacos. El paso 3 sigue los vínculos de <em>interacción proteína–proteína</em> que salen de esos genes. El paso 4 junta todos los fármacos que apuntan a alguna de las proteínas alcanzadas. El paso 5 se queda solo con los que tienen una indicación aprobada que nombra un cáncer.</p>
+
+        <h3>Lo que encontró el grafo</h3>
+        <p>El sarcoma alveolar de partes blandas tiene siete vínculos. Sus dos genes, ASPSCR1 y TFE3, son las dos mitades de la fusión t(X;17) que lo define. Nada apunta a ninguno de los dos. Un salto más afuera tocan 49 proteínas; dieciocho de ellas tienen fármacos, 71 en total. Tres de los 71 son oncológicos, y uno es interesante: <strong>Tazemetostat</strong>, un inhibidor de EZH2 aprobado para sarcoma epitelioide, alcanzado por la interacción de EZH2 con ASPSCR1. En la lista también aparece <strong>VCP</strong> — la proteína que el whitepaper del proyecto defendía como diana, encontrada aquí por un grafo al que nadie se lo dijo.</p>
+
+        <h3>Lo que esto no es</h3>
+        <p>Que haya un camino entre dos nodos significa que alguien registró ambos vínculos alguna vez, en experimentos distintos y por razones distintas. No significa que el fármaco funcione. Casi todo lo que devuelve el segundo salto es ruido químico: glucosa, amoníaco, cobre, aluminio — moléculas promiscuas que aparecen al lado de todo. El grafo sirve para generar preguntas barato; responder una sigue costándole años a un laboratorio. <strong>Nada de esto es consejo médico.</strong></p>
+
+        <h3>Raro quiere decir mal conectado</h3>
+        <p>El selector de enfermedad es donde está el punto. Sarcoma alveolar de partes blandas: 7 vínculos. Sarcoma sinovial: 14. Sarcoma de Ewing: 28. Leiomiosarcoma: 41. Cáncer de mama: 1.084. Esa proporción no es biología. Es cuánta atención le ha dado el mundo a cada enfermedad, y es la razón por la que vale la pena construir un grafo: le permite a una enfermedad que nadie estudia pedir prestado a las que estudia todo el mundo.</p>
+
+        <h3>Cómo está hecho</h3>
+        <p>kg.csv se leyó una vez, de principio a fin, y el vecindario de cada enfermedad se escribió como un JSON pequeño que el navegador tiene en memoria. El dibujo es canvas plano: anillos concéntricos, uno por salto, sin física. El sistema original que había detrás — PrimeKG cargado en Neo4j con índices vectoriales, un servicio FastAPI con el Cypher de reposicionamiento, dianas, combinaciones y caminos de mecanismo, y un agente LangGraph sobre Gemini que le enrutaba las preguntas — está en <a href="https://github.com/bryramirezp/sarkome">GitHub</a>.</p>
+
+        <p class="sources">Fuentes: P. Chandak, K. Huang y M. Zitnik, “Building a knowledge graph to enable precision medicine”, Scientific Data 10, 67 (2023). Datos: Harvard Dataverse, doi:10.7910/DVN/IXA7BM, archivo 6180620, leído completo el 20 de diciembre de 2026. Las indicaciones y dianas de fármacos en PrimeKG vienen de DrugBank y el Drug Repurposing Hub; los vínculos enfermedad–gen de DisGeNET y la Human Phenotype Ontology.</p>
+      </div>
+    </dialog>
+
+    <script>
+      import '../sarkome/sarkome.css';
+      import '../sarkome/app.ts';
+    </script>
+  </body>
+</html>

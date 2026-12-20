@@ -20,6 +20,8 @@ import bateleurScreenshot from '../assets/bateleur-screenshot.png';
 import caminosScreenshot from '../assets/caminos-screenshot.jpg';
 // Afuera at /afuera/: the bench with a hydrogen two-stage rocket reaching a 200 km orbit, the formula, the Δv account, every source compared and the exhaust-speed sweep, captured in English at 1280×800.
 import afueraScreenshot from '../assets/afuera-screenshot.jpg';
+// Sarkome at /sarkome/: alveolar soft part sarcoma walked to the last step, the three cancer drugs named, captured in English at 1280×800.
+import sarkomeScreenshot from '../assets/sarkome-screenshot.jpg';
 
 const year = new Date().getFullYear();
 const github = 'https://github.com/bryramirezp';
@@ -325,6 +327,34 @@ const experience = [
                     format="webp"
                   />
                   <figcaption>Every flight is computed in your browser.</figcaption>
+                </div>
+              </figure>
+            </article>
+            <article class="project" aria-labelledby="sarkome-heading" data-card data-number="10" data-name="Sarkome" hidden>
+              <div class="project-copy">
+                <p class="eyebrow project-category">Interactive explainer</p>
+                <h3 id="sarkome-heading">Sarkome</h3>
+                <p class="project-tagline">What does the world know about one rare cancer?</p>
+                <p class="project-description">Harvard’s PrimeKG holds 8.1 million links between diseases, genes, drugs and proteins. Walk outward from alveolar soft part sarcoma and the graph runs out almost at once: seven links, two genes, and no drug that touches either. One hop further it borrows a neighbour’s biology and turns that nothing into seventy-one candidates, noise and all. Every count read straight from the graph. In English and Spanish.</p>
+                <div class="project-links">
+                  <a class="text-link" href="/sarkome/" aria-label="Open Sarkome, the rare-disease knowledge-graph explainer">Open explainer <Arrow /></a>
+                </div>
+              </div>
+              <figure class="project-visual">
+                <div class="screenshot-stage">
+                  <div class="visual-label eyebrow"><span>Sarkome</span><span>7 links</span></div>
+                  <Image
+                    src={sarkomeScreenshot}
+                    alt="Sarkome: alveolar soft part sarcoma as an orange point at the centre, its two genes ASPSCR1 and TFE3 beside it, a ring of the forty-nine proteins they touch and an outer ring of the seventy-one drugs reached, with Tazemetostat, Lonidamine and Diazoxide picked out in orange as the three already used against cancer."
+                    width={800}
+                    height={500}
+                    class="app-screenshot wide"
+                    data-three-bend
+                    loading="lazy"
+                    decoding="async"
+                    format="webp"
+                  />
+                  <figcaption>Seven links, and what lies two hops out.</figcaption>
                 </div>
               </figure>
             </article>
