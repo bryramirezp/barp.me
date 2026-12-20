@@ -114,9 +114,12 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .g-flight > .ghost { margin-top: 24px; }
 
 .g-hud { position: absolute; left: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(4, minmax(104px, auto)); gap: 8px 20px; padding: 12px 16px; background: var(--over); border: 1px solid var(--line); pointer-events: none; }
-/* Too narrow for the readouts and the controls side by side: the readouts sit on top of the controls. */
+/* Narrower: the readouts fold into two columns beside the controls; narrower still, they sit on top of them. */
 @container stage (max-width: 1120px) {
-  .g-hud { left: auto; right: 12px; bottom: calc(20px + var(--g-controls-h, 258px)); }
+  .g-hud { grid-template-columns: repeat(2, minmax(96px, auto)); gap: 6px 16px; padding: 10px 14px; }
+}
+@container stage (max-width: 860px) {
+  .g-hud { left: auto; right: 12px; bottom: calc(20px + var(--g-controls-h, 258px)); grid-template-columns: repeat(4, minmax(96px, auto)); }
 }
 .g-stat { display: flex; flex-direction: column; gap: 2px; }
 .g-k { font-size: 11.5px; color: var(--faint); }
@@ -199,9 +202,9 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 }
 
 /* Inside the map, top left: the mission card, then the guide under it. */
-.g-left { position: absolute; z-index: 4; top: 12px; left: 12px; width: min(340px, calc(100% - 24px)); max-height: calc(100% - 24px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.g-left { position: absolute; z-index: 4; top: 12px; left: 12px; width: min(340px, calc(100% - 24px)); max-height: calc(100% - 24px - var(--g-hud-h, 0px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .g-left > * { pointer-events: auto; }
-.g-card { padding: 12px 14px; background: var(--over); border: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; }
+.g-card { flex: none; padding: 12px 14px; background: var(--over); border: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin; }
 .g-card .g-log { margin-top: 10px; max-height: none; gap: 2px; font-size: 12.5px; }
 .g-card .g-log li:nth-child(n + 4) { display: none; }
 .g-card .g-log li:first-child { color: var(--ink); }
@@ -212,7 +215,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .g-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 
 /* The guide: one key at a time, when the flight needs it. */
-.g-coach { padding: 14px 16px 12px; background: rgba(9, 12, 20, 0.92); border: 1px solid var(--line-strong); animation: g-fade 220ms var(--ease); }
+.g-coach { min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 14px 16px 12px; background: rgba(9, 12, 20, 0.92); border: 1px solid var(--line-strong); animation: g-fade 220ms var(--ease); }
 .g-coach[hidden] { display: none; }
 .g-coach-n { font-family: var(--mono); font-size: 11px; color: var(--accent); }
 .g-coach-keys { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }

@@ -1026,7 +1026,7 @@ function renderHud() {
     bar = isFinite(p) ? 1 - Math.max(0, p - MOON_GOAL) / 380_000_000 : 0;
     if (f.released && z > 140_000 && el.energy < 0 && el.apogee < 2_000_000) hint = t('moonHint');
   }
-  if (state === 'pad') hint = t('padHint');
+  if (state === 'pad' && !coachOn) hint = t('padHint');
   renderNext(f);
   $('#g-fgoal').textContent = goal;
   $('#g-fbar').style.transform = `scaleX(${Math.max(0, Math.min(1, bar))})`;
@@ -1135,6 +1135,10 @@ function frameFor(f: Flight): Frame {
 function coveredBottom() {
   const stage = $('#g-stage').getBoundingClientRect();
   $('#g-stage').style.setProperty('--g-controls-h', `${$('#g-controls').offsetHeight}px`);
+  // The readouts at the bottom left take room from the cards above them.
+  const hud = $('#g-hud');
+  const hudLeft = !hud.hidden && hud.getBoundingClientRect().left < stage.left + stage.width / 2;
+  $('#g-stage').style.setProperty('--g-hud-h', hudLeft ? `${hud.offsetHeight + 8}px` : '0px');
   let top = stage.bottom;
   for (const id of ['#g-hud', '#g-controls']) {
     const el = $(id);
