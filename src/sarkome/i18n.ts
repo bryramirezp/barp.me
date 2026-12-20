@@ -68,6 +68,21 @@ const en = {
     'There is nothing to sift. The graph runs out before it reaches a drug. That is the ordinary case for a rare disease, and it is the whole argument for making the graph bigger.',
   capped: 'Too connected to walk whole: this follows {shown} of its {total} genes.',
 
+  // the explorer
+  graphCrumb: 'Graph',
+  theWalk: 'The walk',
+  exploreAll: 'Walk the whole graph',
+  searchLabel: 'Search 129,375 nodes',
+  searchPlaceholder: 'a disease, a gene, a drug, a pathway…',
+  linksHere: '{n} links',
+  drawingOf: 'drawing {n} of {m}',
+  viaRel: 'via {r}',
+  opening: 'Opening…',
+  partial: 'Too many links to draw whole — every relation gets an equal share.',
+  legendPheno: 'phenotype',
+  legendPathway: 'pathway',
+  legendAnatomy: 'anatomy',
+
   hitsTitle: 'Reached, and already used against cancer',
   noiseTitle: 'And the noise it came with',
   via: 'via',
@@ -152,6 +167,21 @@ const es: typeof en = {
   s5BodyNone:
     'No hay nada que filtrar. El grafo se acaba antes de llegar a un fármaco. Es el caso corriente de una enfermedad rara, y es todo el argumento para hacer el grafo más grande.',
   capped: 'Demasiado conectada para recorrerla entera: esto sigue {shown} de sus {total} genes.',
+
+  // el explorador
+  graphCrumb: 'Grafo',
+  theWalk: 'El recorrido',
+  exploreAll: 'Recorrer el grafo entero',
+  searchLabel: 'Buscar en 129.375 nodos',
+  searchPlaceholder: 'una enfermedad, un gen, un fármaco, una ruta…',
+  linksHere: '{n} vínculos',
+  drawingOf: 'dibujando {n} de {m}',
+  viaRel: 'por {r}',
+  opening: 'Abriendo…',
+  partial: 'Demasiados vínculos para dibujarlos todos — cada relación recibe una parte igual.',
+  legendPheno: 'fenotipo',
+  legendPathway: 'ruta',
+  legendAnatomy: 'anatomía',
 
   hitsTitle: 'Alcanzados, y ya usados contra el cáncer',
   noiseTitle: 'Y el ruido que vino con ellos',

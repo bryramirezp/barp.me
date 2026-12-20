@@ -1,0 +1,118 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+
+const title = 'Sarkome — Walk the graph | barp.me';
+const description =
+  'Open any of the 129,375 nodes in PrimeKG — diseases, genes, drugs, phenotypes, pathways — see what it is attached to and how, and keep walking. 8,100,498 edges, read live.';
+const canonical = new URL('/sarkome/grafo/', Astro.site);
+const image = new URL('/social-preview.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="barp.me" />
+    <meta property="og:title" content="Sarkome — Walk the graph" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="page explorer">
+      <header class="topbar">
+        <a class="crumb" href="/"><span class="square" aria-hidden="true"></span><span>barp.me</span></a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a class="crumb" href="/sarkome/">Sarkome</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current" data-i18n="graphCrumb">Graph</span>
+        <div class="topbar-actions">
+          <a class="ghost" href="/sarkome/" data-i18n="theWalk">The walk</a>
+          <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
+          <button id="language" class="ghost" type="button" data-i18n="language">Español</button>
+        </div>
+      </header>
+
+      <section class="side">
+        <div class="search">
+          <label class="eyebrow" for="q" data-i18n="searchLabel">Search 129,375 nodes</label>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" />
+          <div id="facets" class="facets"></div>
+          <ul id="hits" class="hits"></ul>
+        </div>
+        <p id="note" class="state" hidden></p>
+        <div id="panel" class="panel"></div>
+      </section>
+
+      <div class="stage">
+        <canvas id="graph" aria-label="The node and everything attached to it"></canvas>
+        <div id="tip" class="tip" role="status"></div>
+        <div id="trail" class="trail"></div>
+      </div>
+
+      <footer class="legend">
+        <span><i style="background:#ed4e22"></i><span data-i18n="legendDisease">disease</span></span>
+        <span><i style="background:#eef1f6"></i><span data-i18n="legendGene">gene</span></span>
+        <span><i style="background:#9aa4b4"></i><span data-i18n="legendDrug">drug</span></span>
+        <span><i style="background:#ffb46b"></i><span data-i18n="legendPheno">phenotype</span></span>
+        <span><i style="background:#8f7bbd"></i><span data-i18n="legendPathway">pathway</span></span>
+        <span><i style="background:#c2a25a"></i><span data-i18n="legendAnatomy">anatomy</span></span>
+      </footer>
+    </div>
+
+    <dialog id="about" class="about" aria-labelledby="about-title">
+      <div class="about-head">
+        <h2 id="about-title" data-i18n="about">How it works</h2>
+        <button id="about-close" class="ghost" type="button" data-i18n="close">Close</button>
+      </div>
+
+      <div data-lang="en">
+        <h3>What you are looking at</h3>
+        <p>PrimeKG is Harvard’s precision-medicine knowledge graph: 129,375 nodes and 8,100,498 edges joining diseases, genes and proteins, drugs, phenotypes, pathways, exposures and anatomy. All of it sits in a SQLite database on Cloudflare D1 and is read by a Worker as you click. Nothing on this page was decided in advance.</p>
+
+        <h3>Reading the picture</h3>
+        <p>The node you opened is in the middle. Everything attached to it fans out in a wedge per <em>relation</em> — the list on the left names them and says how many of each there are. Distance from the centre is the neighbour’s own number of links, on a log scale, so the hubs sit at the rim. The faint lines between neighbours are edges among <em>them</em>: that is the part a list cannot show you, and the reason this is drawn rather than tabulated.</p>
+
+        <h3>Walking</h3>
+        <p>Click any node to open it; the trail under the canvas remembers where you came from. Clicking a relation on the left narrows the picture to just that relation. A node with thousands of links is not drawn whole — the panel says how many of how many you are seeing, and every relation gets an equal share of the drawing so a single huge relation never hides the small ones.</p>
+
+        <h3>Searching</h3>
+        <p>The search box runs a full-text index over every node name, so words can arrive in any order and the last one may be half-typed. Results rank by how well the name matches and, as a tie-breaker, by how connected the node is. The chips under the box say what else the same word hits — type <em>sarcoma</em> and you will see it is a disease name, a phenotype and an anatomical term at once.</p>
+
+        <h3>What this is not</h3>
+        <p>An edge means somebody recorded a link, once, in an experiment with its own purpose. It does not mean a mechanism, and a path between two nodes is not a finding. <strong>Nothing here is medical advice.</strong> PrimeKG is published under CC0: Chandak, Huang &amp; Zitnik, <em>Scientific Data</em> 2023, doi:10.7910/DVN/IXA7BM.</p>
+      </div>
+
+      <div data-lang="es" hidden>
+        <h3>Qué estás mirando</h3>
+        <p>PrimeKG es el grafo de conocimiento de medicina de precisión de Harvard: 129.375 nodos y 8.100.498 aristas que unen enfermedades, genes y proteínas, fármacos, fenotipos, rutas, exposiciones y anatomía. Está entero en una base SQLite sobre Cloudflare D1 y lo lee un Worker mientras haces clic. Nada de esta página se decidió de antemano.</p>
+
+        <h3>Cómo leer el dibujo</h3>
+        <p>El nodo que abriste está al centro. Todo lo que cuelga de él se abre en una cuña por <em>relación</em> — la lista de la izquierda las nombra y dice cuántas hay de cada una. La distancia al centro es el número de vínculos del propio vecino, en escala logarítmica, así que los concentradores quedan en el borde. Las líneas tenues entre vecinos son aristas <em>entre ellos</em>: eso es lo que una lista no puede mostrarte, y la razón de dibujar esto en vez de tabularlo.</p>
+
+        <h3>Caminar</h3>
+        <p>Haz clic en cualquier nodo para abrirlo; el rastro bajo el lienzo recuerda de dónde vienes. Al hacer clic en una relación de la izquierda, el dibujo se reduce a esa sola relación. Un nodo con miles de vínculos no se dibuja entero — el panel dice cuántos de cuántos estás viendo, y cada relación recibe una parte igual del dibujo para que una relación enorme nunca tape a las chicas.</p>
+
+        <h3>Buscar</h3>
+        <p>El buscador corre un índice de texto completo sobre todos los nombres, así que las palabras pueden venir en cualquier orden y la última puede estar a medio escribir. Los resultados se ordenan por cuán bien calza el nombre y, para desempatar, por cuán conectado está el nodo. Las fichas bajo la caja dicen qué más toca esa misma palabra — escribe <em>sarcoma</em> y verás que es a la vez nombre de enfermedad, fenotipo y término anatómico.</p>
+
+        <h3>Lo que esto no es</h3>
+        <p>Una arista significa que alguien registró un vínculo, una vez, en un experimento con su propio propósito. No significa un mecanismo, y un camino entre dos nodos no es un hallazgo. <strong>Nada de esto es consejo médico.</strong> PrimeKG se publica bajo CC0: Chandak, Huang y Zitnik, <em>Scientific Data</em> 2023, doi:10.7910/DVN/IXA7BM.</p>
+      </div>
+    </dialog>
+
+    <script>
+      import '../../sarkome/sarkome.css';
+      import '../../sarkome/explorer.ts';
+    </script>
+  </body>
+</html>

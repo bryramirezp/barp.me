@@ -47,6 +47,24 @@ const json = (body: unknown, status = 200, maxAge = 86400) =>
 
 const fail = (message: string, status = 400) => json({ error: message }, status, 0);
 
+/**
+ * What someone types, as an FTS5 query.
+ *
+ * FTS5's syntax treats `-`, `*`, `"`, `(`, `:` and the bare words AND, OR, NOT
+ * as operators, so a name like "Hodgkin's" or "non-small cell" is a syntax
+ * error rather than a search. Every token is therefore stripped to letters and
+ * digits and quoted as a phrase, which cannot be an operator; the last token
+ * also gets a `*`, because the last word of a search box is usually half-typed.
+ */
+function fts(term: string): string {
+  const tokens = term
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((t) => t.length > 0);
+  if (!tokens.length) return '';
+  return tokens.map((t, i) => (i === tokens.length - 1 ? `"${t}"*` : `"${t}"`)).join(' ');
+}
+
 /** `?rel=ppi,target` -> the ids those names have in the rel table. */
 async function relIds(kg: KG, spec: string | null): Promise<number[] | null> {
   if (!spec) return null;
@@ -125,7 +143,7 @@ export default {
           ...(totals.results[0] as object),
           kinds: kinds.results,
           relations: rels.results,
-          endpoints: ['/search?q=', '/node/:id', '/walk?from=&hops=', '/path?from=&to='],
+          endpoints: ['/search?q=', '/node/:id', '/around/:id', '/disease/:id', '/walk?from=&hops=', '/path?from=&to='],
         });
       }
 
@@ -134,17 +152,109 @@ export default {
         if (term.length < 2) return fail('q needs at least two characters');
         const kind = q.get('kind');
         const limit = Math.min(Number(q.get('limit')) || 25, 100);
-        // Prefix matches first: they are what a person typing usually means.
-        // Plain `?` in binding order — numbered params need every index bound,
-        // which breaks the moment the optional kind filter is left out.
-        const sql =
-          `SELECT n.id, n.name, k.name AS kind FROM node n JOIN kind k ON k.id = n.kind
-           WHERE n.name LIKE ? ${kind ? 'AND k.name = ? ' : ''}
-           ORDER BY (n.name LIKE ?) DESC, length(n.name) LIMIT ?`;
-        const { results } = await kg.prepare(sql)
-          .bind(`%${term}%`, ...(kind ? [kind] : []), `${term}%`, limit)
-          .all();
-        return json({ query: term, results });
+        const match = fts(term);
+        if (!match) return json({ query: term, results: [], kinds: [] });
+
+        // bm25 scores relevance and is negative-better; degree breaks the ties
+        // the way a reader would want them broken, since among a dozen nodes
+        // whose names match equally, the one the world has studied is the one
+        // being looked for. The weight is small enough that a hub never
+        // outranks an exact name.
+        const order = 'bm25(node_fts) - 0.35 * log(n.deg + 1)';
+        const [hits, facets] = await kg.batch([
+          kg
+            .prepare(
+              `SELECT n.id, n.name, k.name AS kind, n.deg
+                 FROM node_fts f JOIN node n ON n.id = f.rowid JOIN kind k ON k.id = n.kind
+                WHERE node_fts MATCH ? ${kind ? 'AND k.name = ? ' : ''}
+                ORDER BY ${order} LIMIT ?`,
+            )
+            .bind(match, ...(kind ? [kind] : []), limit),
+          // What else the word hits, so a search says how big its own answer is
+          kg
+            .prepare(
+              `SELECT k.name AS kind, count(*) AS n
+                 FROM node_fts f JOIN node n ON n.id = f.rowid JOIN kind k ON k.id = n.kind
+                WHERE node_fts MATCH ? GROUP BY k.name ORDER BY n DESC`,
+            )
+            .bind(match),
+        ]);
+        return json({ query: term, results: hits.results, kinds: facets.results });
+      }
+
+      // The neighbourhood of any node, as a graph rather than a list: the node,
+      // how many links it has of each kind, the neighbours worth drawing, and —
+      // the part that makes it a graph — the edges among those neighbours.
+      const near = path.match(/^\/around\/(\d+)$/);
+      if (near) {
+        const id = Number(near[1]);
+        const cap = Math.min(Math.max(Number(q.get('cap')) || 110, 10), 400);
+        const only = await relIds(kg, q.get('rel'));
+        const relFilter = only?.length ? ` AND e.rel IN (${only.join(',')})` : '';
+
+        const [self, groups, picks] = await kg.batch([
+          kg.prepare(
+            `SELECT n.id, n.name, n.deg, n.ref, n.src, k.name AS kind
+               FROM node n JOIN kind k ON k.id = n.kind WHERE n.id = ?`,
+          ).bind(id),
+          kg.prepare(
+            `SELECT r.name AS rel, count(*) AS n
+               FROM edge e JOIN rel r ON r.id = e.rel
+              WHERE e.x = ? GROUP BY r.name ORDER BY n DESC`,
+          ).bind(id),
+          // Every relation gets an equal share of the drawing, so a node with
+          // one strong relation and six weak ones still shows all seven; within
+          // a relation the best-connected come first. The share has to be
+          // counted in SQL, not guessed here: a node with a single relation
+          // should spend the whole budget on it, and the graph's biggest hub
+          // has exactly one.
+          kg.prepare(
+            `WITH k AS (SELECT count(DISTINCT e.rel) AS n FROM edge e WHERE e.x = ?1${relFilter})
+             SELECT id, name, kind, deg, rel FROM (
+               SELECT n.id, n.name, k2.name AS kind, n.deg, r.name AS rel,
+                      row_number() OVER (PARTITION BY e.rel ORDER BY n.deg DESC) AS rn
+                 FROM edge e
+                 JOIN node n ON n.id = e.y
+                 JOIN kind k2 ON k2.id = n.kind
+                 JOIN rel r ON r.id = e.rel
+                WHERE e.x = ?1${relFilter}
+             ) WHERE rn <= max(6, (SELECT ?2 / n FROM k)) ORDER BY deg DESC LIMIT ?2`,
+          ).bind(id, cap),
+        ]);
+        if (!self.results.length) return fail('no such node', 404);
+
+        const ring = picks.results as { id: number; name: string; kind: string; deg: number; rel: string }[];
+        const ids = ring.map((n) => n.id);
+        const at = new Map(ids.map((v, i) => [v, i]));
+
+        // Integer ids go into the SQL directly: D1 binds at most 100 parameters
+        // and this needs twice that, and a number parsed by Number() cannot
+        // carry anything but a number.
+        let links: [number, number, string][] = [];
+        if (ids.length > 1) {
+          const list = ids.join(',');
+          const { results } = await kg
+            .prepare(
+              `SELECT e.x, e.y, r.name AS rel FROM edge e JOIN rel r ON r.id = e.rel
+                WHERE e.x IN (${list}) AND e.y IN (${list})`,
+            )
+            .all<{ x: number; y: number; rel: string }>();
+          const seen = new Set<string>();
+          for (const e of results) {
+            const a = at.get(e.x)!, b = at.get(e.y)!;
+            // PrimeKG holds both directions; one line is enough to draw
+            const key = a < b ? `${a}:${b}:${e.rel}` : `${b}:${a}:${e.rel}`;
+            if (a !== b && !seen.has(key)) { seen.add(key); links.push([a, b, e.rel]); }
+          }
+        }
+
+        return json({
+          node: self.results[0],
+          groups: groups.results,
+          nodes: ring,
+          links,
+          shown: ring.length,
+        });
       }
 
       const one = path.match(/^\/node\/(\d+)$/);

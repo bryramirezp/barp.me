@@ -115,3 +115,59 @@ button, select { font: inherit; color: inherit; cursor: pointer; }
   .stage { height: 62vh; min-height: 360px; }
   .caution { margin-top: 12px; }
 }
+
+/* the way out of the story and into the graph itself */
+.onward { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; border: 1px solid var(--line); padding: 9px 13px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.onward:hover { color: var(--ink); border-color: var(--accent); }
+
+/* ---------- the explorer ----------
+   Same shell as the walk, but the left column is a search and a node's own
+   card rather than a story, and the legend names kinds instead of roles. */
+.explorer .side { gap: 14px; }
+.search { display: flex; flex-direction: column; gap: 8px; }
+.search input { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); color: inherit; font: inherit; font-size: 13px; padding: 9px 11px; width: 100%; }
+.search input:hover { border-color: rgba(255, 255, 255, 0.3); }
+.search input:focus-visible { outline: none; border-color: var(--accent); }
+.search input::placeholder { color: var(--faint); }
+
+/* what else the same word hits, as one chip per kind */
+.facets { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; background: none; border: 1px solid var(--line); padding: 3px 7px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.03em; color: var(--muted); }
+.chip:hover { border-color: rgba(255, 255, 255, 0.3); color: var(--ink); }
+.chip.on { border-color: var(--accent); color: var(--ink); }
+.chip i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+.chip b { color: var(--faint); font-weight: 400; }
+
+.hits { list-style: none; padding: 0; max-height: 40vh; overflow-y: auto; scrollbar-width: thin; }
+.hits button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 7px 2px; font-size: 13px; }
+.hits button:hover, .hits button.on { background: rgba(255, 255, 255, 0.05); }
+.hits i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.hits .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hits .dg { font-family: var(--mono); font-size: 10px; color: var(--faint); flex: none; }
+
+/* the open node */
+.panel h2 { font-size: 21px; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; margin: 3px 0 7px; overflow-wrap: anywhere; }
+.panel .meta { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+.rels { display: flex; flex-direction: column; margin: 12px 0; }
+.rel { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; background: none; border: none; border-top: 1px solid rgba(255, 255, 255, 0.07); padding: 7px 2px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.rel:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.rel:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+.rel.on { color: var(--accent); }
+.rel b { color: var(--ink); font-weight: 400; }
+
+/* where you came from */
+.trail { position: absolute; left: 16px; top: 14px; right: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--faint); z-index: 2; }
+.trail button { background: rgba(9, 12, 20, 0.7); border: 1px solid var(--line); padding: 3px 7px; font: inherit; color: var(--muted); }
+.trail button:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.3); }
+
+@media (max-width: 900px) {
+  .hits { max-height: none; }
+  .explorer .stage { height: 70vh; }
+  /* Six controls and three crumbs do not fit 375px on one line, and the
+     overflow drags the whole grid wider than the screen. */
+  .explorer .topbar { flex-wrap: wrap; padding: 8px 12px; row-gap: 6px; }
+  .explorer.page { grid-template-rows: auto auto auto auto; }
+  .explorer .topbar-actions { margin-left: 0; width: 100%; }
+  /* out from over the canvas, into the flow */
+  .explorer .legend { position: static; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+}

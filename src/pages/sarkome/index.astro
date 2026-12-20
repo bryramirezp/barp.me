@@ -34,6 +34,7 @@ const image = new URL('/social-preview.png', Astro.site);
         <span class="crumb-sep" aria-hidden="true">/</span>
         <span class="crumb-current">Sarkome</span>
         <div class="topbar-actions">
+          <a class="ghost" href="/sarkome/grafo/" data-i18n="graphCrumb">Graph</a>
           <button id="about-open" class="ghost" type="button" data-i18n="about">How it works</button>
           <button id="language" class="ghost" type="button" data-i18n="language">Español</button>
         </div>
@@ -60,6 +61,7 @@ const image = new URL('/social-preview.png', Astro.site);
         <div id="lists" class="lists"></div>
 
         <p class="caution" data-i18n="caution"></p>
+        <a class="onward" href="/sarkome/grafo/"><span data-i18n="exploreAll">Walk the whole graph</span> <span aria-hidden="true">→</span></a>
       </section>
 
       <div class="stage">
@@ -149,8 +151,8 @@ const image = new URL('/social-preview.png', Astro.site);
     </dialog>
 
     <script>
-      import '../sarkome/sarkome.css';
-      import '../sarkome/app.ts';
+      import '../../sarkome/sarkome.css';
+      import '../../sarkome/app.ts';
     </script>
   </body>
 </html>
