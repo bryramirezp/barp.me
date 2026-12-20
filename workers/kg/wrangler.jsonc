@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "primekg",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "KG",
+      "database_name": "primekg",
+      "database_id": "6beec86a-23ed-47e4-bc65-d343ebd33b09"
+    }
+  ]
+}

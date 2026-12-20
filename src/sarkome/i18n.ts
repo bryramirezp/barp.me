@@ -13,6 +13,12 @@ const en = {
     'PrimeKG is Harvard’s precision-medicine knowledge graph: 8,100,498 links between diseases, genes, drugs, proteins and pathways. Pick a disease and walk outward from it. The number of links the graph has for it is, roughly, how much of humanity’s attention it has had.',
 
   diseaseLabel: 'Disease',
+  findLabel: 'Any of the 17,080 diseases in the graph',
+  findHint: 'type two letters',
+  found: 'Pick one of the {n} matches.',
+  loading: 'Walking the graph…',
+  nothing2: 'Nothing by that name.',
+  offline: 'The graph is not answering. The five above still work.',
   stepLabel: 'The walk',
   next: 'Walk one step',
   restart: 'Start again',
@@ -44,7 +50,7 @@ const en = {
 
   s3Title: 'One hop further',
   s3Body:
-    'A gene does not work alone. These {genes} gene{genesP} touch {partners} other proteins — measured interactions, not guesses. Borrowing a neighbour’s biology is the only way around the hole.',
+    'A gene does not work alone. {genes} gene{genesP} touch{genesV} {partners} other proteins — measured interactions, not guesses. Borrowing a neighbour’s biology is the only way around the hole.',
 
   s4Title: 'Drugs at two hops',
   s4Body:
@@ -54,7 +60,13 @@ const en = {
   s5Body:
     'Most of that list is noise: glucose, copper, ammonia, lactose — molecules that bind everything. {hits} of the {hop2Drugs} are already used against cancer. Those are the only ones worth a human reading.',
   s5BodyAsps:
-    'Most of that list is noise: aluminium, glucose, ammonia, lactose — molecules that bind everything. Three of the 71 are already used against cancer. One is worth reading twice: Tazemetostat, an EZH2 inhibitor approved for epithelioid sarcoma, sitting two hops from ASPS. And VCP is on the list — the protein the project’s own whitepaper had argued for, which the graph found without being told.',
+    'Most of that list is noise: aluminium, glucose, ammonia, lactose — molecules that bind everything. Two of the 57 are already used against cancer. One is worth reading twice: Tazemetostat, an EZH2 inhibitor approved for epithelioid sarcoma, sitting two hops from ASPS. And VCP is on the list — the protein the project’s own whitepaper had argued for, which the graph found without being told.',
+
+  s4BodyNone:
+    'No drug points at any of them. The walk ends here — not because the biology is a dead end, but because this is where the graph stops knowing.',
+  s5BodyNone:
+    'There is nothing to sift. The graph runs out before it reaches a drug. That is the ordinary case for a rare disease, and it is the whole argument for making the graph bigger.',
+  capped: 'Too connected to walk whole: this follows {shown} of its {total} genes.',
 
   hitsTitle: 'Reached, and already used against cancer',
   noiseTitle: 'And the noise it came with',
@@ -87,6 +99,12 @@ const es: typeof en = {
     'PrimeKG es el grafo de conocimiento de medicina de precisión de Harvard: 8.100.498 vínculos entre enfermedades, genes, fármacos, proteínas y vías. Elige una enfermedad y camina hacia afuera desde ella. Cuántos vínculos tiene es, más o menos, cuánta atención le ha dado la humanidad.',
 
   diseaseLabel: 'Enfermedad',
+  findLabel: 'Cualquiera de las 17.080 enfermedades del grafo',
+  findHint: 'escribe dos letras',
+  found: 'Elige una de las {n} coincidencias.',
+  loading: 'Recorriendo el grafo…',
+  nothing2: 'Nada con ese nombre.',
+  offline: 'El grafo no responde. Las cinco de arriba siguen funcionando.',
   stepLabel: 'El recorrido',
   next: 'Avanzar un paso',
   restart: 'Empezar de nuevo',
@@ -104,7 +122,7 @@ const es: typeof en = {
 
   s1Title: 'Lo que el grafo sabe directamente',
   s1Body:
-    '{edges} vínculos. {genes} gen{genesP} asociado{genesP} a ella, {phenos} fenotipo{phenosP}, y su lugar en la familia de enfermedades.',
+    '{edges} vínculos. {genes} gen{genesP} asociado{genesA} a ella, {phenos} fenotipo{phenosP}, y su lugar en la familia de enfermedades.',
   s1BodyAsps:
     'Siete vínculos. Dos genes: ASPSCR1 y TFE3 — las dos mitades de la fusión que la causa, la translocación t(X;17). Dos fenotipos. Un padre, sarcoma de tejido blando, y dos hijos. Eso es todo. El cáncer de mama tiene 1.084.',
 
@@ -117,7 +135,7 @@ const es: typeof en = {
 
   s3Title: 'Un salto más',
   s3Body:
-    'Un gen no trabaja solo. Est{genesE} {genes} gen{genesP} tocan {partners} proteínas más — interacciones medidas, no suposiciones. Pedir prestada la biología del vecino es la única vuelta al hoyo.',
+    'Un gen no trabaja solo. {genes} gen{genesP} toca{genesV} {partners} proteínas más — interacciones medidas, no suposiciones. Pedir prestada la biología del vecino es la única vuelta al hoyo.',
 
   s4Title: 'Fármacos a dos saltos',
   s4Body:
@@ -127,7 +145,13 @@ const es: typeof en = {
   s5Body:
     'Casi toda esa lista es ruido: glucosa, cobre, amoníaco, lactosa — moléculas que se pegan a todo. {hits} de los {hop2Drugs} ya se usan contra el cáncer. Son los únicos que vale la pena que lea una persona.',
   s5BodyAsps:
-    'Casi toda esa lista es ruido: aluminio, glucosa, amoníaco, lactosa — moléculas que se pegan a todo. Tres de los 71 ya se usan contra el cáncer. Uno vale leerlo dos veces: Tazemetostat, un inhibidor de EZH2 aprobado para sarcoma epitelioide, a dos saltos del ASPS. Y en la lista aparece VCP — la proteína que el whitepaper del proyecto defendía, y que el grafo encontró sin que nadie se lo dijera.',
+    'Casi toda esa lista es ruido: aluminio, glucosa, amoníaco, lactosa — moléculas que se pegan a todo. Dos de los 57 ya se usan contra el cáncer. Uno vale leerlo dos veces: Tazemetostat, un inhibidor de EZH2 aprobado para sarcoma epitelioide, a dos saltos del ASPS. Y en la lista aparece VCP — la proteína que el whitepaper del proyecto defendía, y que el grafo encontró sin que nadie se lo dijera.',
+
+  s4BodyNone:
+    'Ningún fármaco apunta a ninguna de ellas. El recorrido termina acá — no porque la biología sea un callejón sin salida, sino porque es donde el grafo deja de saber.',
+  s5BodyNone:
+    'No hay nada que filtrar. El grafo se acaba antes de llegar a un fármaco. Es el caso corriente de una enfermedad rara, y es todo el argumento para hacer el grafo más grande.',
+  capped: 'Demasiado conectada para recorrerla entera: esto sigue {shown} de sus {total} genes.',
 
   hitsTitle: 'Alcanzados, y ya usados contra el cáncer',
   noiseTitle: 'Y el ruido que vino con ellos',

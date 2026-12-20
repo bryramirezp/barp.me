@@ -49,6 +49,13 @@ const image = new URL('/social-preview.png', Astro.site);
           <select id="disease"></select>
         </div>
 
+        <div class="picker">
+          <label class="eyebrow" for="find" data-i18n="findLabel">Any disease in the graph</label>
+          <input id="find" type="search" list="finds" autocomplete="off" spellcheck="false" />
+          <datalist id="finds"></datalist>
+        </div>
+        <p id="state" class="state" hidden></p>
+
         <div id="steps" class="steps" aria-live="polite"></div>
         <div id="lists" class="lists"></div>
 
@@ -90,7 +97,13 @@ const image = new URL('/social-preview.png', Astro.site);
         <p>Step 1 asks the graph what it holds about the disease directly: the genes marked <em>associated with</em> it, its phenotypes, its parents and children in the disease ontology. Step 2 asks the repurposing question — is there a drug with a <em>target</em> link to one of those genes? For alveolar soft part sarcoma the answer is zero, out of 7,957 drugs. Step 3 follows <em>protein–protein interaction</em> links out of those genes. Step 4 collects every drug targeting one of the proteins reached. Step 5 keeps only the drugs whose approved indications name a cancer.</p>
 
         <h3>What the graph found</h3>
-        <p>Alveolar soft part sarcoma has seven links. Its two genes, ASPSCR1 and TFE3, are the two halves of the t(X;17) fusion that defines it. Nothing is pointed at either. One hop further out they touch 49 proteins; eighteen of those carry drugs, 71 in all. Three of the 71 are cancer drugs, and one of them is interesting: <strong>Tazemetostat</strong>, an EZH2 inhibitor approved for epithelioid sarcoma, reached through EZH2’s interaction with ASPSCR1. <strong>VCP</strong> also appears on the list — the protein the project’s whitepaper had argued was the target, found here by a graph that was never told about it.</p>
+        <p>Alveolar soft part sarcoma has seven links. Its two genes, ASPSCR1 and TFE3, are the two halves of the t(X;17) fusion that defines it. Nothing is pointed at either. One hop further out they touch 49 proteins; eighteen of those carry drugs, 57 in all. Two of the 57 are cancer drugs, and one of them is interesting: <strong>Tazemetostat</strong>, an EZH2 inhibitor approved for epithelioid sarcoma, reached through EZH2’s interaction with ASPSCR1. <strong>VCP</strong> also appears on the list — the protein the project’s whitepaper had argued was the target, found here by a graph that was never told about it.</p>
+
+        <h3>Where the graph lives</h3>
+        <p>The whole of PrimeKG — 129,375 nodes and 8,100,498 edges — is loaded into a SQLite database on Cloudflare D1, 128 MB, and read by a Worker. Five diseases ship with the page so it draws something before the network answers; the search box reaches all 17,080. PrimeKG stores every edge in both directions, which means one index on <em>(from, relation, to)</em> answers every traversal and a walk only ever follows the <em>from</em> column. That is why a two-hop walk out of a rare disease comes back in single-digit milliseconds.</p>
+
+        <h3>What the caps mean</h3>
+        <p>A walk out of breast cancer would follow 1,074 genes to more than ten thousand proteins. The page follows 250 of them and says so on the line under the search box. For every disease with fewer than 250 genes — which is nearly all of them, and all the rare ones — nothing is capped and the counts are complete.</p>
 
         <h3>What this is not</h3>
         <p>A path between two nodes means somebody once recorded both links, in different experiments, for different reasons. It does not mean the drug works. Most of what the second hop returns is chemical noise: glucose, ammonia, copper, aluminium — promiscuous molecules that appear next to everything. The graph is a way to generate questions cheaply; answering one still costs a laboratory years. <strong>Nothing here is medical advice.</strong></p>
@@ -114,7 +127,13 @@ const image = new URL('/social-preview.png', Astro.site);
         <p>El paso 1 le pregunta al grafo qué guarda directamente sobre la enfermedad: los genes marcados como <em>asociados</em> a ella, sus fenotipos, sus padres e hijos en la ontología. El paso 2 hace la pregunta del reposicionamiento — ¿hay algún fármaco con un vínculo de <em>diana</em> hacia uno de esos genes? Para el sarcoma alveolar de partes blandas la respuesta es cero, entre 7.957 fármacos. El paso 3 sigue los vínculos de <em>interacción proteína–proteína</em> que salen de esos genes. El paso 4 junta todos los fármacos que apuntan a alguna de las proteínas alcanzadas. El paso 5 se queda solo con los que tienen una indicación aprobada que nombra un cáncer.</p>
 
         <h3>Lo que encontró el grafo</h3>
-        <p>El sarcoma alveolar de partes blandas tiene siete vínculos. Sus dos genes, ASPSCR1 y TFE3, son las dos mitades de la fusión t(X;17) que lo define. Nada apunta a ninguno de los dos. Un salto más afuera tocan 49 proteínas; dieciocho de ellas tienen fármacos, 71 en total. Tres de los 71 son oncológicos, y uno es interesante: <strong>Tazemetostat</strong>, un inhibidor de EZH2 aprobado para sarcoma epitelioide, alcanzado por la interacción de EZH2 con ASPSCR1. En la lista también aparece <strong>VCP</strong> — la proteína que el whitepaper del proyecto defendía como diana, encontrada aquí por un grafo al que nadie se lo dijo.</p>
+        <p>El sarcoma alveolar de partes blandas tiene siete vínculos. Sus dos genes, ASPSCR1 y TFE3, son las dos mitades de la fusión t(X;17) que lo define. Nada apunta a ninguno de los dos. Un salto más afuera tocan 49 proteínas; dieciocho de ellas tienen fármacos, 57 en total. Dos de los 57 son oncológicos, y uno es interesante: <strong>Tazemetostat</strong>, un inhibidor de EZH2 aprobado para sarcoma epitelioide, alcanzado por la interacción de EZH2 con ASPSCR1. En la lista también aparece <strong>VCP</strong> — la proteína que el whitepaper del proyecto defendía como diana, encontrada aquí por un grafo al que nadie se lo dijo.</p>
+
+        <h3>Dónde vive el grafo</h3>
+        <p>PrimeKG completo — 129.375 nodos y 8.100.498 aristas — está cargado en una base SQLite sobre Cloudflare D1, 128 MB, y lo lee un Worker. Cinco enfermedades vienen con la página para que dibuje algo antes de que conteste la red; el buscador alcanza las 17.080. PrimeKG guarda cada arista en los dos sentidos, así que un solo índice sobre <em>(desde, relación, hasta)</em> responde cualquier recorrido y basta con seguir siempre la columna <em>desde</em>. Por eso un recorrido de dos saltos desde una enfermedad rara vuelve en milisegundos de un dígito.</p>
+
+        <h3>Qué significan los topes</h3>
+        <p>Un recorrido desde el cáncer de mama seguiría 1.074 genes hasta más de diez mil proteínas. La página sigue 250 y lo dice en la línea bajo el buscador. Para toda enfermedad con menos de 250 genes — que son casi todas, y todas las raras — no se recorta nada y las cuentas están completas.</p>
 
         <h3>Lo que esto no es</h3>
         <p>Que haya un camino entre dos nodos significa que alguien registró ambos vínculos alguna vez, en experimentos distintos y por razones distintas. No significa que el fármaco funcione. Casi todo lo que devuelve el segundo salto es ruido químico: glucosa, amoníaco, cobre, aluminio — moléculas promiscuas que aparecen al lado de todo. El grafo sirve para generar preguntas barato; responder una sigue costándole años a un laboratorio. <strong>Nada de esto es consejo médico.</strong></p>

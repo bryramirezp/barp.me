@@ -15,6 +15,8 @@ type Disease = {
   name: string;
   degree: number;
   geneCount: number;
+  /** how many of those genes the walk actually followed; the rest are capped off */
+  geneShown?: number;
   genes: string[];
   phenotypes: string[];
   parents: string[];
@@ -76,7 +78,9 @@ const go = $<HTMLButtonElement>('#go');
 const d = () => DATA.diseases[key];
 const nf = () => new Intl.NumberFormat(lang === 'es' ? 'es-CL' : 'en-US');
 const fmt = (n: number) => nf().format(n);
-const label = (k: string) => LABELS[k][lang];
+// The five curated diseases have hand-written names in both languages; anything
+// found in the live graph carries PrimeKG's own name, which has no translation.
+const label = (k: string) => LABELS[k]?.[lang] ?? DATA.diseases[k]?.name ?? k;
 
 /* ---------- building the rings ---------- */
 
@@ -294,8 +298,11 @@ function stepCopy(i: number): { title: string; body: string } {
     disease: label(key),
     edges: fmt(dis.degree),
     genes: fmt(dis.geneCount),
-    genesP: dis.geneCount === 1 ? '' : 's',
-    genesE: dis.geneCount === 1 ? 'e' : 'os',
+    // Agreement differs by language: English plural "genes" takes a bare verb,
+    // Spanish "gen" pluralises to "genes" and the verb follows the subject.
+    genesP: dis.geneCount === 1 ? '' : lang === 'es' ? 'es' : 's',
+    genesV: dis.geneCount === 1 ? (lang === 'es' ? '' : 'es') : lang === 'es' ? 'n' : '',
+    genesA: dis.geneCount === 1 ? '' : 's',
     phenos: fmt(dis.phenotypes.length),
     phenosP: dis.phenotypes.length === 1 ? '' : 's',
     partners: fmt(dis.partnerCount),
@@ -318,8 +325,14 @@ function stepCopy(i: number): { title: string; body: string } {
     case 1: return { title: t(lang, 's1Title'), body: special('s1Body', 's1BodyAsps') };
     case 2: return { title: t(lang, 's2Title'), body: special('s2Body', 's2BodyAsps') };
     case 3: return { title: t(lang, 's3Title'), body: t(lang, 's3Body', v) };
-    case 4: return { title: t(lang, 's4Title'), body: t(lang, 's4Body', v) };
-    default: return { title: t(lang, 's5Title'), body: special('s5Body', 's5BodyAsps') };
+    case 4:
+      return dis.hop2DrugCount === 0
+        ? { title: t(lang, 's4Title'), body: t(lang, 's4BodyNone', v) }
+        : { title: t(lang, 's4Title'), body: t(lang, 's4Body', v) };
+    default:
+      return dis.hop2DrugCount === 0
+        ? { title: t(lang, 's5Title'), body: t(lang, 's5BodyNone', v) }
+        : { title: t(lang, 's5Title'), body: special('s5Body', 's5BodyAsps') };
   }
 }
 
@@ -467,7 +480,87 @@ select.addEventListener('change', () => {
   key = select.value;
   step = 1;
   render();
+  sayCap(d());
 });
+
+/* ---------- the live graph ----------
+ *
+ * The five diseases above ship with the page, so it works with the network off
+ * and draws something on the first frame. Everything else is fetched: all
+ * 17,080 diseases PrimeKG holds, from a Worker reading the whole graph —
+ * 129,375 nodes and 8,100,498 edges — out of D1. Same walk, same shape of
+ * answer; the only difference is that the walk happens when you ask for it.
+ */
+const API = 'https://primekg.caracara-plancus.workers.dev';
+
+const find = $<HTMLInputElement>('#find');
+const finds = $<HTMLDataListElement>('#finds');
+const state = $<HTMLParagraphElement>('#state');
+const hits = new Map<string, number>();
+
+const say = (k: Key | '', vars?: Record<string, string>) => {
+  state.textContent = k ? t(lang, k, vars) : '';
+  state.hidden = !k;
+};
+
+const sayCap = (dis: Disease) =>
+  dis.geneShown && dis.geneShown < dis.geneCount
+    ? say('capped', { shown: fmt(dis.geneShown), total: fmt(dis.geneCount) })
+    : say('');
+
+let typing: number | undefined;
+find.addEventListener('input', () => {
+  const q = find.value.trim();
+  window.clearTimeout(typing);
+  if (q.length < 2) return say('');
+  typing = window.setTimeout(async () => {
+    try {
+      const r = await fetch(`${API}/search?kind=disease&limit=12&q=${encodeURIComponent(q)}`);
+      const { results } = (await r.json()) as { results: { id: number; name: string }[] };
+      finds.innerHTML = '';
+      hits.clear();
+      for (const h of results) {
+        hits.set(h.name, h.id);
+        const o = document.createElement('option');
+        o.value = h.name;
+        finds.append(o);
+      }
+      say(results.length ? 'found' : 'nothing2', { n: String(results.length) });
+    } catch {
+      say('offline');
+    }
+  }, 220);
+});
+
+async function open(id: number) {
+  const k = `live:${id}`;
+  if (DATA.diseases[k]) {
+    key = k; step = 1; renderStatic(); render(); sayCap(DATA.diseases[k]);
+    return;
+  }
+  say('loading');
+  try {
+    const r = await fetch(`${API}/disease/${id}`);
+    if (!r.ok) throw new Error(String(r.status));
+    const dis = (await r.json()) as Disease & { id: number };
+    // parentDrugs is only in the shipped data; nothing reads it.
+    DATA.diseases[k] = { ...dis, parentDrugs: {} };
+    key = k;
+    step = 1;
+    renderStatic();
+    render();
+    sayCap(dis);
+  } catch {
+    say('offline');
+  }
+}
+
+const pick = () => {
+  const id = hits.get(find.value.trim());
+  if (id) { find.value = ''; void open(id); }
+};
+find.addEventListener('change', pick);
+find.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); });
 
 canvas.addEventListener('pointermove', (e) => {
   const r = canvas.getBoundingClientRect();

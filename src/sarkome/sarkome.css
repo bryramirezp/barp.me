@@ -48,6 +48,13 @@ button, select { font: inherit; color: inherit; cursor: pointer; }
 .picker { display: flex; flex-direction: column; gap: 6px; }
 .picker select { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); padding: 8px 10px; font-size: 13px; width: 100%; }
 .picker select:hover { border-color: rgba(255, 255, 255, 0.3); }
+.picker + .picker { margin-top: 10px; }
+.picker input { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); color: inherit; font: inherit; font-size: 13px; padding: 8px 10px; width: 100%; }
+.picker input:hover { border-color: rgba(255, 255, 255, 0.3); }
+.picker input:focus-visible { outline: none; border-color: var(--accent); }
+.picker input::placeholder { color: var(--dim); }
+/* the one line that says whether the graph answered */
+.state { color: var(--dim); font-size: 12px; margin: 8px 0 0; min-height: 1em; }
 
 .steps { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: 14px; }
 .step { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); opacity: 0.32; transition: opacity 240ms ease; }
