@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Flight, guidePitch, predict, lunarWindow, padPosition } from '../../src/lanzar/sim.ts';
 import { ROCKETS, liftoffMass, idealDeltaV } from '../../src/lanzar/rockets.ts';
-import { advice } from '../../src/lanzar/advice.ts';
+import { advice, moonAdvice } from '../../src/lanzar/advice.ts';
 import { norm } from '../../src/vuelo/vec.ts';
 
 const KSC = { lat: 28.6082, lon: -80.6041 };
@@ -71,6 +71,47 @@ for (const r of ROCKETS) {
     assert.ok(el.perigee > 140_000, `perigee ${(el.perigee / 1000).toFixed(0)} km at T+${f.t.toFixed(0)}, hints ${[...said]}`);
   });
 }
+
+for (const late of [0, 3]) test(`following the hints from the pad to the Moon gets within 10,000 km (SLS, cut ${late} s late)`, () => {
+  const r = ROCKETS[0];
+  const w = lunarWindow(KSC, 90, EPOCH)!;
+  const f = new Flight({ rocket: r, payload: r.payload.mass, site: KSC, azimuth: w.azimuth, epoch: w.epoch });
+  f.ignite();
+  const said = new Set<string>();
+  let wait = 0;
+  let cutSeen: number | undefined;
+  for (let i = 0; i < 400000 && !f.end && !f.has('moon') && f.t < 12 * 86400; i++) {
+    // Big steps while nothing is burning, as the player would speed up time.
+    const coasting = f.thrust === 0 && f.released;
+    const dt = coasting ? 20 : 0.1;
+    f.advance(dt);
+    if ((wait -= dt) > 0) continue;
+    wait = coasting ? 20 : 1;
+    const a = advice(f);
+    if (a) {
+      said.add(a.kind);
+      if (a.kind === 'stage') f.separate();
+      else if (a.kind === 'cut') f.throttle = 0;
+      else if (a.kind === 'kick') f.pitch = 84;
+      else if (a.kind === 'prograde') f.prograde = true;
+      continue;
+    }
+    const p = predict(f);
+    const m = moonAdvice(f, p.moonAlt, p.moonT);
+    if (!m) continue;
+    said.add(m.kind);
+    if (m.kind === 'stage') f.separate();
+    else if (m.kind === 'moonPrograde') f.prograde = true;
+    else if (m.kind === 'moonBurn') f.throttle = 1;
+    else if (m.kind === 'moonCut') {
+      cutSeen ??= f.t;
+      if (f.t - cutSeen >= late) f.throttle = 0;
+    }
+    else if (m.kind === 'moonFuel' || m.kind === 'moonMiss') break;
+  }
+  assert.equal(f.end, null, `ended: ${f.end?.kind}, hints ${[...said]}`);
+  assert.ok(f.has('moon'), `no Moon pass by T+${(f.t / 86400).toFixed(1)} d, hints ${[...said]}`);
+});
 
 test('SLS liftoff mass is the published 2,603 t (±0.2 %)', () => {
   const r = ROCKETS[0];

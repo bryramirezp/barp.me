@@ -3,7 +3,7 @@
 
 import { View, type CameraMode, type Frame } from './view.ts';
 import { Globe } from './globe.ts';
-import { advice, KICK, type Advice } from './advice.ts';
+import { advice, moonAdvice, KICK, MOON_LEAD, MOON_DV, MOON_READY, type Advice, type MoonAdvice } from './advice.ts';
 import vueloCss from '../vuelo/vuelo.css?url';
 import { Flight, MOON_GOAL, Q_ALPHA_LIMIT, inclinationFor, velocityReference, lunarWindow, padPosition, predict, spinAngle, type Prediction, type Setup, type Site } from './sim.ts';
 import { ROCKETS, idealDeltaV, liftoffMass, rocketByKey, thrustOf, type Rocket } from './rockets.ts';
@@ -67,7 +67,7 @@ const SITES: (Site & { key: string })[] = [
   { key: 'vandenberg', lat: 34.632, lon: -120.611 },
 ];
 
-const WARPS = [1, 2, 5, 10, 50, 100, 1000, 10_000, 100_000];
+const WARPS = [1, 2, 5, 10, 20, 50, 100, 1000, 10_000, 100_000];
 
 let missionKey: MissionKey = 'orbit';
 let rocketKey: Rocket['key'] = 'sls';
@@ -129,7 +129,8 @@ function nextDaylight(s: Site, from: number): number {
 function computeEpoch() {
   windowNote = '';
   flyAzimuth = azimuth;
-  if (missionKey === 'moon') {
+  // Orbit flies in the Moon's plane too, so that from the orbit the Moon is a burn away.
+  if (missionKey === 'moon' || missionKey === 'orbit') {
     const w = lunarWindow(site(), azimuth, Date.now());
     if (w) {
       epoch = w.epoch;
@@ -486,19 +487,24 @@ let assistOn = (() => {
     return true;
   }
 })();
+type Move = Advice | MoonAdvice;
+type MoveKind = Move['kind'];
 /** Seconds the autopilot leaves the player before it makes each move. */
-const GRACE: Partial<Record<Advice['kind'], number>> = { kick: 9, prograde: 9, stage: 7, cut: 6 };
+const GRACE: Partial<Record<MoveKind, number>> = { kick: 9, prograde: 9, stage: 7, cut: 6, moonPrograde: 9, moonBurn: 9, moonCut: 1 };
 /** When the autopilot last made each move: the player's key for it a moment later only confirms it. */
-const pilotAt: Partial<Record<Advice['kind'], number>> = {};
-const justPiloted = (kind: Advice['kind']) => performance.now() - (pilotAt[kind] ?? -1e9) < 4000;
-let nextKind: Advice['kind'] | null = null;
+const pilotAt: Partial<Record<MoveKind, number>> = {};
+const justPiloted = (kind: MoveKind) => performance.now() - (pilotAt[kind] ?? -1e9) < 4000;
+/** Moves that ask for nothing, or for waiting: they leave time as it is. */
+const CALM = new Set<MoveKind>(['ok', 'moonKeep', 'moonCoast', 'moonWait', 'moonFuel', 'moonMiss']);
+let nextKind: MoveKind | null = null;
 let nextSince = 0;
 
-function nextAdvice(f: Flight): Advice | null {
+function nextAdvice(f: Flight): Move | null {
   if (state !== 'flight' || missionKey === 'artemis' || paused) return null;
   const a = advice(f);
-  if (a?.kind === 'cut' && missionKey !== 'orbit') return null;
-  return a;
+  if (a) return a.kind === 'cut' && missionKey !== 'orbit' && missionKey !== 'moon' ? null : a;
+  if (missionKey === 'moon' && pred) return moonAdvice(f, pred.moonAlt, pred.moonT);
+  return null;
 }
 
 function assistStep(f: Flight) {
@@ -508,49 +514,80 @@ function assistStep(f: Flight) {
   if (kind !== nextKind) {
     nextKind = kind;
     nextSince = now;
+    // A new move to make: time back to normal, so neither the player nor the autopilot overshoots it.
+    if (kind && !CALM.has(kind) && warpIdx > 0) {
+      setWarp(0);
+      toast(t('warpBack'), 3000);
+    }
     return;
   }
   const grace = a && GRACE[a.kind];
   if (!assistOn || !a || grace == null || (now - nextSince) / 1000 < grace) return;
   nextSince = now;
   pilotAt[a.kind] = now;
+  if (a.kind === 'stage') pilotAt.stage = now;
   if (a.kind === 'kick') {
     f.prograde = false;
     f.pitch = KICK;
     coachDone.add('pitch');
     toast(t('pilotKick'), 5000);
-  } else if (a.kind === 'prograde') {
-    togglePrograde();
+  } else if (a.kind === 'prograde' || a.kind === 'moonPrograde') {
+    if (!f.prograde) togglePrograde();
+    pilotAt.prograde = now;
     toast(t('pilotPrograde'), 5000);
   } else if (a.kind === 'stage') {
     separate();
     toast(t('pilotStage'), 5000);
-  } else if (a.kind === 'cut') {
+  } else if (a.kind === 'cut' || a.kind === 'moonCut') {
     setThrottle(0);
     coachDone.add('cut');
-    toast(t('pilotCut'), 5000);
+    toast(t(a.kind === 'cut' ? 'pilotCut' : 'pilotMoonCut'), 5000);
+  } else if (a.kind === 'moonBurn') {
+    setThrottle(1);
+    toast(t('pilotMoonBurn'), 5000);
   }
 }
 
-const NEXT_KEYS: Record<Advice['kind'], string[]> = {
+const NEXT_KEYS: Record<MoveKind, string[]> = {
   stage: ['kbSpace'], cut: ['X'], kick: ['D'], prograde: ['F'], lower: ['D'], raise: ['A'], ok: [], falling: ['Z'],
+  moonWait: ['.'], moonFuel: [], moonPrograde: ['F'], moonBurn: ['Z'], moonKeep: [], moonReady: ['X'], moonCut: ['X'], moonCoast: ['.'], moonMiss: [],
 };
+
+/** Hours and minutes, or days, for a wait. */
+function span(s: number): string {
+  if (s >= 2 * 86400) return fill(t('daysN'), { n: nf(s / 86400, 1) });
+  const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+
+function moveText(a: Move): string {
+  switch (a.kind) {
+    case 'stage': return t('aStage');
+    case 'cut': return missionKey === 'moon' ? t('aCutPark') : t('aCut');
+    case 'kick': return fill(t('aKick'), { want: nf(a.want), now: nf(a.now) });
+    case 'prograde': return t('aPrograde');
+    case 'lower': return fill(t('aLower'), { want: nf(a.want), now: nf(a.now) });
+    case 'raise': return fill(t('aRaise'), { want: nf(a.want), now: nf(a.now) });
+    case 'ok': return t('aOnTrack');
+    case 'falling': return t('aFalling');
+    case 'moonWait': return fill(t('mWait'), { lead: nf(a.lead), want: nf(MOON_LEAD), wait: span(a.wait) });
+    case 'moonFuel': return fill(t('mFuel'), { left: kms(a.left), need: kms(MOON_DV) });
+    case 'moonPrograde': return t('mPrograde');
+    case 'moonBurn': return t('mBurn');
+    case 'moonKeep': return t('mKeep');
+    case 'moonReady': return t('mReady');
+    case 'moonCut': return t('mCut');
+    case 'moonCoast': return fill(t('mCoast'), { wait: span(a.days * 86400) });
+    case 'moonMiss': return t('mMiss');
+  }
+}
 
 function renderNext(f: Flight) {
   const a = nextAdvice(f);
-  const el = $('#g-next');
+  const el = $('#g-move');
   el.hidden = !a;
   if (!a) return;
-  let text = '';
-  if (a.kind === 'stage') text = t('aStage');
-  else if (a.kind === 'cut') text = t('aCut');
-  else if (a.kind === 'kick') text = fill(t('aKick'), { want: nf(a.want), now: nf(a.now) });
-  else if (a.kind === 'prograde') text = t('aPrograde');
-  else if (a.kind === 'lower') text = fill(t('aLower'), { want: nf(a.want), now: nf(a.now) });
-  else if (a.kind === 'raise') text = fill(t('aRaise'), { want: nf(a.want), now: nf(a.now) });
-  else if (a.kind === 'ok') text = t('aOnTrack');
-  else text = t('aFalling');
-  const keysEl = $('#g-next-keys');
+  const keysEl = $('#g-move-keys');
   const want = NEXT_KEYS[a.kind].map((k) => (k.startsWith('kb') ? t(k as Key) : k)).join(' ');
   if (keysEl.dataset.k !== want) {
     keysEl.dataset.k = want;
@@ -562,11 +599,11 @@ function renderNext(f: Flight) {
       }),
     );
   }
-  $('#g-next-text').textContent = text;
+  $('#g-move-text').textContent = moveText(a);
   const grace = GRACE[a.kind];
   const left = grace != null && nextKind === a.kind ? Math.ceil(grace - (performance.now() - nextSince) / 1000) : 0;
-  $('#g-next-auto').textContent = assistOn && grace != null && left > 0 ? fill(t('pilotIn'), { s: left }) : '';
-  el.classList.toggle('is-calm', a.kind === 'ok');
+  $('#g-move-auto').textContent = assistOn && grace != null && left > 0 ? fill(t('pilotIn'), { s: left }) : '';
+  el.classList.toggle('is-calm', a.kind === 'ok' || a.kind === 'moonKeep' || a.kind === 'moonCoast');
 }
 
 function setAssist(on: boolean) {
@@ -660,7 +697,9 @@ function separate() {
 function maxWarp(): number {
   const f = flight;
   if (!f || state !== 'flight') return 1;
-  if (f.thrust > 0 || f.altitude() < 120_000) return 10;
+  // The last seconds of a burn to the Moon decide whether the path meets it: no skipping them.
+  if (f.thrust > 0 && f.orbit().apogee > MOON_READY) return 1;
+  if (f.thrust > 0 || f.altitude() < 120_000) return 100;
   const m = f.moon.at(f.t);
   if (norm(sub(f.r, m)) < 90_000_000) return 1000;
   return WARPS.at(-1)!;
@@ -828,6 +867,7 @@ function showResult(won: boolean) {
   $('#g-result-stats').innerHTML = stats.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('');
   $('#g-next').hidden = !won || missionKey === 'moon';
   $('#g-keep').hidden = !won || !!f.end;
+  $('#g-tomoon').hidden = !(won && missionKey === 'orbit' && !f.end);
   $('#g-result').hidden = false;
   $<HTMLButtonElement>('#g-again').focus();
 }
@@ -840,6 +880,16 @@ $('#g-keys-toggle').addEventListener('click', () => {
   $('#g-keys-toggle').setAttribute('aria-expanded', String(!list.hidden));
 });
 $('#g-change2').addEventListener('click', () => toSetup());
+$('#g-tomoon').addEventListener('click', () => {
+  // Same flight, new goal: the orbit was launched in the Moon's plane, so the Moon is a burn away.
+  missionKey = 'moon';
+  const [name] = MISSION_TEXT[missionKey];
+  $('#g-fmission').textContent = `${t('mission')} · ${t(name)}`;
+  resultOpen = false;
+  paused = false;
+  keepFlying = false;
+  $('#g-result').hidden = true;
+});
 $('#g-keep').addEventListener('click', () => {
   keepFlying = true;
   resultOpen = false;
@@ -1024,7 +1074,6 @@ function renderHud() {
     const p = pred && pred.moonAlt < 380_000_000 ? pred.moonAlt : Infinity;
     goal = isFinite(p) ? fill(t('goalMoon'), { v: km(Math.max(0, p)) }) : t('goalMoonNone');
     bar = isFinite(p) ? 1 - Math.max(0, p - MOON_GOAL) / 380_000_000 : 0;
-    if (f.released && z > 140_000 && el.energy < 0 && el.apogee < 2_000_000) hint = t('moonHint');
   }
   if (state === 'pad' && !coachOn) hint = t('padHint');
   renderNext(f);
@@ -1229,7 +1278,7 @@ function applyLanguage() {
   for (const el of document.querySelectorAll<HTMLElement>('#g-about [data-t]')) el.textContent = t(el.dataset.t as Key);
   $('#g-parts-frame').title = t('partsLabel');
   setAssist(assistOn);
-  $('#g-next-keys').dataset.k = '';
+  $('#g-move-keys').dataset.k = '';
   for (const el of document.querySelectorAll<HTMLElement>('[data-glang]')) el.hidden = el.dataset.glang !== lang;
   $('#g-language').textContent = t('language');
   if (state === 'setup') {

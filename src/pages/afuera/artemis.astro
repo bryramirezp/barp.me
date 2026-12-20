@@ -69,9 +69,9 @@ const image = new URL('/social-preview.png', Astro.site);
       <div id="g-stage" class="g-stage">
         <div id="g-map" class="g-view" role="img" aria-label="The Earth and your rocket"></div>
         <canvas id="g-scene" class="g-view" role="img" aria-label="The Moon, the Earth and your rocket" hidden></canvas>
-        <div id="g-next" class="g-next" role="status" aria-live="polite" hidden>
-          <span id="g-next-keys" class="g-next-keys"></span>
-          <span class="g-next-body"><span id="g-next-text"></span> <span id="g-next-auto" class="g-next-auto"></span></span>
+        <div id="g-move" class="g-move" role="status" aria-live="polite" hidden>
+          <span id="g-move-keys" class="g-move-keys"></span>
+          <span class="g-move-body"><span id="g-move-text"></span> <span id="g-move-auto" class="g-move-auto"></span></span>
         </div>
         <p id="g-toast" class="g-toast" role="status" aria-live="polite"></p>
         <div class="g-left">
@@ -163,6 +163,7 @@ const image = new URL('/social-preview.png', Astro.site);
           <div class="g-row">
             <button id="g-again" class="g-go" type="button" data-t="restart">Again</button>
             <button id="g-next" class="ghost" type="button" data-t="next">Next mission</button>
+            <button id="g-tomoon" class="ghost" type="button" data-t="toMoon" hidden>Go to the Moon from here</button>
             <button id="g-keep" class="ghost" type="button" data-t="keep">Keep flying</button>
             <button id="g-change2" class="ghost" type="button" data-t="change">Change mission</button>
           </div>

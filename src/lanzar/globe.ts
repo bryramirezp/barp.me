@@ -301,6 +301,7 @@ export class Globe {
     });
     this.map.on('zoomend', () => syncTerrain(this.map));
     this.map.on('moveend', () => (this.flying = false));
+    this.map.on('move', () => this.nearPlane());
     this.map.on('click', (e) => {
       if (this.mode === 'setup') this.onPick?.(e.lngLat.lat, e.lngLat.lng);
     });
@@ -341,7 +342,7 @@ export class Globe {
       (e) => {
         if (this.mode !== 'rocket') return;
         e.preventDefault();
-        this.bias = Math.max(-9, Math.min(7, this.bias - e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0022)));
+        this.bias = Math.max(-9, Math.min(this.maxBias(), this.bias - e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0022)));
       },
       { passive: false },
     );
@@ -508,7 +509,7 @@ export class Globe {
       const alt = Math.max(0, base.alt);
       // Always the real size against the ground: higher up the camera backs off to show the Earth, and the wheel
       // brings it back in. When the rocket is a speck, a dot marks it.
-      const dist = (2.6 * this.length + 0.3 * alt) * 2 ** -this.bias;
+      const dist = Math.max(NEAREST * this.length, (2.6 * this.length + 0.3 * alt) * 2 ** -this.bias);
       const half = this.length * 0.5;
       const mid = geoOf([f.r[0] + f.dir[0] * half, f.r[1] + f.dir[1] * half, f.r[2] + f.dir[2] * half], f.spin);
       const step = Math.round(Math.min(1, alt / 70_000) * 20);
@@ -528,6 +529,7 @@ export class Globe {
         this.fly(2600);
         m.flyTo({ ...options, duration: 2600 });
       } else if (!this.flying) m.jumpTo(options);
+      this.nearPlane();
     } else {
       const ground: [number, number] = [base.lon, base.lat];
       if (!this.framed) {
@@ -541,6 +543,35 @@ export class Globe {
     }
     syncTerrain(m);
     m.triggerRepaint();
+  }
+
+  /**
+   * MapLibre's globe puts the near clipping plane at a fixed 0.5 px. With the camera a few hundred kilometres off
+   * the ground, as in orbit, that is hundreds of metres out: a rocket the wheel has brought closer vanishes. The
+   * chase camera pulls it in (the globe works out its own depth, so only the rocket's layer feels the change).
+   */
+  private nearPlane() {
+    const tr = this.map.transform as unknown as {
+      worldSize: number;
+      center: { lat: number };
+      cameraToCenterDistance: number;
+      autoCalculateNearFarZ: boolean;
+      overrideNearFarZ(near: number, far: number): void;
+      clearNearFarZOverride(): void;
+    };
+    if (this.mode !== 'rocket') {
+      if (!tr.autoCalculateNearFarZ) tr.clearNearFarZOverride();
+      return;
+    }
+    const radius = tr.worldSize / (2 * Math.PI) / Math.cos(tr.center.lat * DEG);
+    tr.overrideNearFarZ(0.02, tr.cameraToCenterDistance + 2 * radius);
+  }
+
+  /** As close as the wheel goes: the rocket fills the screen, at any height. */
+  private maxBias() {
+    const f = this.frame;
+    const alt = f ? Math.max(0, geoOf(f.r, f.spin).alt) : 0;
+    return Math.max(0, Math.log2((2.6 * this.length + 0.3 * alt) / (NEAREST * this.length)));
   }
 
   private setSky(k: number) {
@@ -673,6 +704,9 @@ const unit = (a: V3): V3 => {
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** Closest the chase camera comes, in rocket lengths: the rocket fills the screen, and nearer MapLibre clips it. */
+const NEAREST = 2.4;
 
 /**
  * MapLibre's camera for a chase view: the eye `dist` metres from `target`, looking at it from `bearing` and `pitch`

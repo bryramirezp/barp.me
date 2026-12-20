@@ -142,12 +142,12 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .g-actions .g-go { margin-top: 0; width: 100%; font-size: 13px; }
 .g-cams button { padding: 5px 8px; font-size: 12px; }
 
-.g-next { position: absolute; z-index: 3; left: 50%; top: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(620px, calc(100% - 32px)); padding: 10px 16px; background: rgba(9, 12, 20, 0.94); border: 1px solid var(--accent); font-size: 14.5px; line-height: 1.4; animation: g-fade 220ms var(--ease); }
-.g-next.is-calm { border-color: var(--line-strong); color: var(--muted); font-size: 13.5px; }
-.g-next-keys { display: flex; gap: 6px; flex: none; }
-.g-next-keys:empty { display: none; }
-.g-next-keys kbd { min-width: 34px; padding: 5px 10px; font-size: 15px; color: #fff; border-color: var(--accent); }
-.g-next-auto { color: var(--hot); white-space: nowrap; }
+.g-move { position: absolute; z-index: 3; left: 50%; top: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(620px, calc(100% - 32px)); padding: 10px 16px; background: rgba(9, 12, 20, 0.94); border: 1px solid var(--accent); font-size: 14.5px; line-height: 1.4; animation: g-fade 220ms var(--ease); }
+.g-move.is-calm { border-color: var(--line-strong); color: var(--muted); font-size: 13.5px; }
+.g-move-keys { display: flex; gap: 6px; flex: none; }
+.g-move-keys:empty { display: none; }
+.g-move-keys kbd { min-width: 34px; padding: 5px 10px; font-size: 15px; color: #fff; border-color: var(--accent); }
+.g-move-auto { color: var(--hot); white-space: nowrap; }
 .g-toast { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); max-width: min(560px, calc(100% - 32px)); padding: 8px 16px; background: var(--over); border: 1px solid var(--line); font-size: 13.5px; text-align: center; pointer-events: none; }
 .g-toast:empty { display: none; }
 
@@ -194,7 +194,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   .g-attitude canvas { width: 130px; height: 130px; }
   .g-actions { min-width: 0; flex: 1 1 180px; }
   .g-toast { top: 76px; }
-  .g-next { top: 8px; }
+  .g-move { top: 8px; }
   .g-result { position: fixed; }
   .g-parts { position: fixed; z-index: 20; }
   .g:not([data-state='setup']) .g-stage { margin: 0 8px; }
